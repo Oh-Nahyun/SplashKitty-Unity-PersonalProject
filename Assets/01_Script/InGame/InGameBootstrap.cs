@@ -98,6 +98,16 @@ namespace SplashKitty.InGame
         private static readonly Vector2 PondFillRatio = new(0.45f, 0.46f);
 
         /// <summary>
+        /// 검은 고양이 앞발 털 색
+        /// </summary>
+        private static readonly Color BlackPawColor = new(0.2f, 0.175f, 0.175f);
+
+        /// <summary>
+        /// 삼색 고양이 앞발 털 색
+        /// </summary>
+        private static readonly Color CalicoPawColor = new(1f, 0.96f, 0.9f);
+
+        /// <summary>
         /// 게임 시스템 묶음
         /// </summary>
         private GameContext _context;
@@ -121,6 +131,11 @@ namespace SplashKitty.InGame
         /// 메인 고양이
         /// </summary>
         private CatView _mainCat;
+
+        /// <summary>
+        /// 메인 고양이 앞발
+        /// </summary>
+        private PawStrikeView _mainPaw;
 
         /// <summary>
         /// 인게임 HUD
@@ -288,8 +303,10 @@ namespace SplashKitty.InGame
 
         private void LoadSkins()
         {
-            CatSkin blackCat = new(GetSprite(ArtCatalog.Keys.CatBlack), GetSprite(ArtCatalog.Keys.CatBlackHappy));
-            CatSkin calicoCat = new(GetSprite(ArtCatalog.Keys.CatCalico), GetSprite(ArtCatalog.Keys.CatCalicoHappy));
+            CatSkin blackCat = new(GetSprite(ArtCatalog.Keys.CatBlack), GetSprite(ArtCatalog.Keys.CatBlackHappy),
+                BlackPawColor);
+            CatSkin calicoCat = new(GetSprite(ArtCatalog.Keys.CatCalico), GetSprite(ArtCatalog.Keys.CatCalicoHappy),
+                CalicoPawColor);
 
             _skins = calicoCat.Idle != null ? new[] { blackCat, calicoCat } : new[] { blackCat };
         }
@@ -361,13 +378,14 @@ namespace SplashKitty.InGame
 
         private CatRider BuildMainRider(FloatBobbing mainCatFloat, SplashEffects splashes, Rect catBounds)
         {
-            PawStrikeView pawStrike = CreateChild<PawStrikeView>("PawStrike");
             CatRider rider = mainCatFloat.gameObject.AddComponent<CatRider>();
             Sprite handSprite = GetSprite(ArtCatalog.Keys.Paw);
             Sprite armSprite = GetSprite(ArtCatalog.Keys.PawArm);
 
-            pawStrike.Initialize(mainCatFloat.transform, handSprite, armSprite, 1f, MainCatSortingOrder);
-            rider.Initialize(mainCatFloat, _mainCat, pawStrike, splashes, catBounds, MainCatDashSpeed);
+            _mainPaw = CreateChild<PawStrikeView>("PawStrike");
+            _mainPaw.Initialize(mainCatFloat.transform, handSprite, armSprite, 1f, MainCatSortingOrder);
+            _mainPaw.SetFurColor(_skins[SavedSkinIndex()].Paw);
+            rider.Initialize(mainCatFloat, _mainCat, _mainPaw, splashes, catBounds, MainCatDashSpeed);
             return rider;
         }
 
@@ -384,7 +402,8 @@ namespace SplashKitty.InGame
             HelperCats helpers = CreateChild<HelperCats>("HelperCats");
             CatSkin[] helperSkins = { _skins[_skins.Length - 1], _skins[0] };
 
-            helpers.Initialize(_context, _spawner, catchService, splashes, area, catBounds, helperSkins);
+            helpers.Initialize(_context, _spawner, catchService, splashes, area, catBounds, helperSkins,
+                GetSprite(ArtCatalog.Keys.SwimRingBlue));
         }
 
         private void BuildHud(Camera targetCamera, CatchService catchService, EchoResonance echo)
@@ -408,6 +427,7 @@ namespace SplashKitty.InGame
 
             _context.Data.catSkinIndex = index;
             _mainCat.SetSkin(_skins[index].Idle, _skins[index].Happy);
+            _mainPaw.SetFurColor(_skins[index].Paw);
             _hud.SetSkinIcon(_skins[index].Idle);
             _saver.MarkDirty();
         }

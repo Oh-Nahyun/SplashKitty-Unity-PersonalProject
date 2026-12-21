@@ -17,10 +17,16 @@ namespace SplashKitty.InGame
         /// </summary>
         public readonly Sprite Happy;
 
-        public CatSkin(Sprite idle, Sprite happy)
+        /// <summary>
+        /// 앞발 털 색
+        /// </summary>
+        public readonly Color Paw;
+
+        public CatSkin(Sprite idle, Sprite happy, Color paw)
         {
             Idle = idle;
             Happy = happy;
+            Paw = paw;
         }
     }
 
@@ -37,22 +43,17 @@ namespace SplashKitty.InGame
         private const float MainCatSize = 2.1f;
 
         /// <summary>
-        /// 메인 고양이 기준 연잎 폭 (유닛)
+        /// 메인 고양이 기준 튜브 폭 (유닛)
         /// </summary>
-        private const float LilyPadWidth = 3.2f;
+        private const float RingWidth = 3.8f;
 
         /// <summary>
-        /// 위에서 비스듬히 본 연잎 세로 비율
+        /// 메인 고양이 기준 고양이 아래 튜브 높이 (유닛)
         /// </summary>
-        private const float LilyPadAspect = 0.72f;
+        private const float RingOffsetY = -0.6f;
 
         /// <summary>
-        /// 메인 고양이 기준 고양이 아래 연잎 높이 (유닛)
-        /// </summary>
-        private const float LilyPadOffsetY = -0.5f;
-
-        /// <summary>
-        /// 동료 고양이 정렬 순서, 연잎은 하나 아래
+        /// 동료 고양이 정렬 순서, 튜브는 하나 아래
         /// </summary>
         private const int HelperSortingOrder = 3;
 
@@ -142,6 +143,11 @@ namespace SplashKitty.InGame
         private CatSkin[] _skins;
 
         /// <summary>
+        /// 동료가 타는 튜브 스프라이트
+        /// </summary>
+        private Sprite _ringSprite;
+
+        /// <summary>
         /// 업그레이드 전 찰박 주기 (초)
         /// </summary>
         private float _baseInterval;
@@ -187,7 +193,8 @@ namespace SplashKitty.InGame
         }
 
         public void Initialize(GameContext context, FishSpawner spawner, CatchService catchService,
-            SplashEffects splashes, PondArea pond, Rect bounds, CatSkin[] skins)
+            SplashEffects splashes, PondArea pond, Rect bounds, CatSkin[] skins,
+            Sprite ringSprite)
         {
             GameTables tables = context.Tables;
 
@@ -198,6 +205,7 @@ namespace SplashKitty.InGame
             _pond = pond;
             _bounds = bounds;
             _skins = skins;
+            _ringSprite = ringSprite;
             _baseInterval = (float)tables.GetConst(GameConstKeys.HelperBaseInterval, DefaultBaseInterval);
             _pawRadius = (float)tables.GetConst(GameConstKeys.HelperPawRadius, DefaultPawRadius);
             context.Upgrades.Changed += SyncCount;
@@ -226,6 +234,7 @@ namespace SplashKitty.InGame
         private void AddRider()
         {
             int index = _riders.Count;
+            CatSkin skin = _skins[index % _skins.Length];
             FloatBobbing floatRoot = new GameObject($"HelperCat_{index + 1}").AddComponent<FloatBobbing>();
             Transform root = floatRoot.transform;
             PawStrikeView paw = new GameObject($"HelperPaw_{index + 1}").AddComponent<PawStrikeView>();
@@ -234,11 +243,12 @@ namespace SplashKitty.InGame
             root.SetParent(transform, false);
             paw.transform.SetParent(transform, false);
             floatRoot.SetOrigin(StartPosition(index));
-            CreateLilyPad(root);
+            CreateRing(root);
 
-            CatView cat = CreateCat(root, index);
+            CatView cat = CreateCat(root, skin);
 
             paw.Initialize(root, null, null, HelperScale, HelperSortingOrder);
+            paw.SetFurColor(skin.Paw);
             rider.Initialize(floatRoot, cat, paw, _splashes, _bounds, HelperDashSpeed);
             rider.Struck += (point, kind, radius) => HandleStruck(rider, point, radius);
             _riders.Add(rider);
@@ -255,23 +265,23 @@ namespace SplashKitty.InGame
             return new Vector3(x, y, 0f);
         }
 
-        private static void CreateLilyPad(Transform parent)
+        private void CreateRing(Transform parent)
         {
-            SpriteRenderer pad = new GameObject("LilyPad").AddComponent<SpriteRenderer>();
-            Sprite sprite = LilyPadArt.Sprite;
-            float width = LilyPadWidth * HelperScale / sprite.bounds.size.x;
+            if (_ringSprite == null) return;
 
-            pad.transform.SetParent(parent, false);
-            pad.transform.localPosition = new Vector3(0f, LilyPadOffsetY * HelperScale, 0f);
-            pad.transform.localScale = new Vector3(width, width * LilyPadAspect, 1f);
-            pad.sprite = sprite;
-            pad.sortingOrder = HelperSortingOrder - 1;
+            SpriteRenderer ring = new GameObject("SwimRing").AddComponent<SpriteRenderer>();
+            Transform ringTransform = ring.transform;
+
+            ringTransform.SetParent(parent, false);
+            ringTransform.localPosition = new Vector3(0f, RingOffsetY * HelperScale, 0f);
+            ringTransform.localScale = Vector3.one * (RingWidth * HelperScale / _ringSprite.bounds.size.x);
+            ring.sprite = _ringSprite;
+            ring.sortingOrder = HelperSortingOrder - 1;
         }
 
-        private CatView CreateCat(Transform parent, int index)
+        private static CatView CreateCat(Transform parent, CatSkin skin)
         {
             CatView cat = new GameObject("Cat").AddComponent<CatView>();
-            CatSkin skin = _skins.Length > 0 ? _skins[index % _skins.Length] : default;
 
             cat.transform.SetParent(parent, false);
             cat.Build(skin.Idle, skin.Happy, Color.white, MainCatSize * HelperScale, HelperSortingOrder);

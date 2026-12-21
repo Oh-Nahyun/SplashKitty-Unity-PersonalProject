@@ -50,29 +50,19 @@ namespace SplashKitty.InGame
         private const float EdgeSoftnessPixels = 1.5f;
 
         /// <summary>
-        /// 털 기본 색
+        /// 털 기본 명암, 고양이별 털 색을 곱해 사용
         /// </summary>
-        private static readonly Color Fur = new(0.16f, 0.14f, 0.14f);
+        private static readonly Color Fur = new(0.8f, 0.8f, 0.8f);
 
         /// <summary>
-        /// 털 가장자리 색
+        /// 털 가장자리, 발가락 홈 명암
         /// </summary>
-        private static readonly Color FurEdge = new(0.07f, 0.06f, 0.06f);
+        private static readonly Color FurEdge = new(0.4f, 0.4f, 0.4f);
 
         /// <summary>
-        /// 털 밝은 부분 색
+        /// 털 밝은 부분 명암
         /// </summary>
-        private static readonly Color FurLight = new(0.30f, 0.27f, 0.27f);
-
-        /// <summary>
-        /// 발바닥 젤리 색
-        /// </summary>
-        private static readonly Color Bean = new(0.36f, 0.34f, 0.36f);
-
-        /// <summary>
-        /// 발바닥 젤리 반사광 색
-        /// </summary>
-        private static readonly Color BeanLight = new(0.55f, 0.52f, 0.54f);
+        private static readonly Color FurLight = Color.white;
 
         /// <summary>
         /// 발끝 스프라이트와 휴식 앞발 스프라이트 피벗
@@ -100,7 +90,7 @@ namespace SplashKitty.InGame
         private static Sprite _rest;
 
         /// <summary>
-        /// 발바닥 젤리가 보이는 발끝 스프라이트
+        /// 발등과 발가락 홈이 보이는 발끝 스프라이트
         /// </summary>
         public static Sprite Hand
         {
@@ -160,42 +150,17 @@ namespace SplashKitty.InGame
 
             if (coverage <= 0f) return Color.clear;
 
-            Color color = PaintBeans(FurColor(x, y, d), x, y);
+            Color color = Color.Lerp(FurColor(x, y, d), FurEdge, ToeGrooveMask(x, y) * 0.9f);
 
             color.a = coverage;
             return color;
         }
 
-        private static Color PaintBeans(Color fur, float x, float y)
+                private static Color ShadeRest(float u, float v)
         {
-            float bean = BeanMask(x, y);
+            Color color = ShadeHand(u, v);
 
-            if (bean <= 0f) return fur;
-
-            float shineX = x + 0.03f;
-            float shineY = y - 0.42f;
-            float shine = Mathf.Clamp01(1f - (shineX * shineX + shineY * shineY) / 0.02f);
-            Color beanColor = Color.Lerp(Bean, BeanLight, shine * 0.6f);
-
-            return Color.Lerp(fur, beanColor, bean);
-        }
-
-        private static Color ShadeRest(float u, float v)
-        {
-            float x = u - 0.5f;
-            float y = v * HandHeightUnits;
-            float arm = ArmDistance(x, y);
-            float paw = EllipseDistance(x, y - 0.36f, 0.44f, 0.34f);
-            float furNoise = 0.0045f * Mathf.Sin(Mathf.Atan2(y - 0.6f, x) * 26f);
-            float d = SmoothMin(arm, paw, ArmPawBlend) + furNoise;
-            float coverage = EdgeCoverage(d);
-
-            if (coverage <= 0f) return Color.clear;
-
-            Color color = Color.Lerp(FurColor(x, y, d), FurEdge, ToeGrooveMask(x, y) * 0.9f);
-            float fadeTowardBody = Mathf.Clamp01((HandHeightUnits - y) / 0.25f);
-
-            color.a = coverage * fadeTowardBody;
+            color.a *= Mathf.Clamp01(HandHeightUnits * (1f - v) / 0.25f);
             return color;
         }
 
@@ -245,18 +210,7 @@ namespace SplashKitty.InGame
             return Color.Lerp(color, FurEdge, edge * 0.6f);
         }
 
-        private static float BeanMask(float x, float y)
-        {
-            float d = EllipseDistance(x, y - 0.40f, 0.15f, 0.11f);
-
-            d = Mathf.Min(d, EllipseDistance(x + 0.235f, y - 0.215f, 0.07f, 0.065f));
-            d = Mathf.Min(d, EllipseDistance(x + 0.09f, y - 0.135f, 0.072f, 0.068f));
-            d = Mathf.Min(d, EllipseDistance(x - 0.09f, y - 0.135f, 0.072f, 0.068f));
-            d = Mathf.Min(d, EllipseDistance(x - 0.235f, y - 0.215f, 0.07f, 0.065f));
-            return EdgeCoverage(d);
-        }
-
-        private static float EllipseDistance(float x, float y, float rx, float ry)
+                private static float EllipseDistance(float x, float y, float rx, float ry)
         {
             float k = Mathf.Sqrt(x * x / (rx * rx) + y * y / (ry * ry));
 

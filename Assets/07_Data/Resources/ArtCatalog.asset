@@ -19,6 +19,8 @@ MonoBehaviour:
     sprite: {fileID: 21300000, guid: c76bd4e3d939837f0ee36868102b99d7, type: 3}
   - key: swim_ring
     sprite: {fileID: 21300000, guid: 157d36c551673e4d5c89e5994101027f, type: 3}
+  - key: swim_ring_blue
+    sprite: {fileID: 21300000, guid: fc3dcdea4e581dc191e2037820797bad, type: 3}
   - key: cat_black
     sprite: {fileID: 21300000, guid: e507e8eb13544c30f8e5a59b091fd313, type: 3}
   - key: cat_black_happy

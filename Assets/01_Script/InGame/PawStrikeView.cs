@@ -151,6 +151,11 @@ namespace SplashKitty.InGame
         private float _scale = 1f;
 
         /// <summary>
+        /// 고양이 외형에 맞춘 앞발 털 색
+        /// </summary>
+        private Color _furColor = Color.white;
+
+        /// <summary>
         /// 팔, 올려 둔 앞발 정렬 순서
         /// </summary>
         private int _armOrder;
@@ -207,6 +212,15 @@ namespace SplashKitty.InGame
 
             _restLeft = CreateRestPaw("RestPawL", -1f);
             _restRight = CreateRestPaw("RestPawR", 1f);
+        }
+
+        public void SetFurColor(Color color)
+        {
+            _furColor = color;
+            _arm.color = color;
+            _hand.color = color;
+            _restLeft.color = color;
+            _restRight.color = color;
         }
 
         private SpriteRenderer CreateRenderer(string childName, Sprite sprite, int order)
@@ -333,7 +347,7 @@ namespace SplashKitty.InGame
         private void ApplyFadeOut()
         {
             float alpha = _age > Duration - FadeOutTime ? (Duration - _age) / FadeOutTime : 1f;
-            Color color = Color.white.WithAlpha(Mathf.Clamp01(alpha));
+            Color color = _furColor.WithAlpha(Mathf.Clamp01(alpha));
 
             _hand.color = color;
             _arm.color = color;

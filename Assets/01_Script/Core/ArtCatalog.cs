@@ -25,6 +25,11 @@ namespace SplashKitty.Core
             public const string SwimRing = "swim_ring";
 
             /// <summary>
+            /// 동료 고양이가 탄 파란 튜브 스프라이트 키
+            /// </summary>
+            public const string SwimRingBlue = "swim_ring_blue";
+
+            /// <summary>
             /// 검은 고양이 기본 스프라이트 키
             /// </summary>
             public const string CatBlack = "cat_black";
