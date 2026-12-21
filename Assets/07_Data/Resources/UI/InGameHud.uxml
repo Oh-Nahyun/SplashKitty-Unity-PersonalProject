@@ -1,0 +1,69 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" editor-extension-mode="False">
+    <Style src="InGameHud.uss" />
+    <ui:VisualElement name="hud-root" class="hud-root" picking-mode="Ignore">
+
+        <!-- 상단: 로고 · 잡은 수/코인 · 도구 버튼 -->
+        <ui:VisualElement name="top-bar" class="top-bar" picking-mode="Ignore">
+            <ui:VisualElement class="top-left" picking-mode="Ignore">
+                <ui:VisualElement name="logo" class="logo" picking-mode="Ignore" />
+                <ui:Button name="region-button" class="pill region-pill" text="동네 연못" />
+            </ui:VisualElement>
+            <ui:VisualElement class="top-center" picking-mode="Ignore">
+                <ui:VisualElement class="pill stat-pill" picking-mode="Ignore">
+                    <ui:VisualElement name="fish-icon" class="pill-icon" picking-mode="Ignore" />
+                    <ui:Label name="fish-count" class="stat-value" text="0" picking-mode="Ignore" />
+                    <ui:Label class="stat-unit" text="마리" picking-mode="Ignore" />
+                </ui:VisualElement>
+                <ui:VisualElement name="coin-pill" class="pill stat-pill" picking-mode="Ignore">
+                    <ui:VisualElement name="coin-icon" class="pill-icon" picking-mode="Ignore" />
+                    <ui:Label name="coin-label" class="stat-value" text="0" picking-mode="Ignore" />
+                </ui:VisualElement>
+            </ui:VisualElement>
+            <ui:VisualElement class="top-right" picking-mode="Ignore">
+                <ui:Button name="account-button" class="pill account-pill" text="회원가입" />
+                <ui:Button name="skin-button" class="tool-button">
+                    <ui:VisualElement name="skin-icon" class="tool-icon tool-icon--round" picking-mode="Ignore" />
+                </ui:Button>
+                <ui:Button name="book-button" class="tool-button">
+                    <ui:VisualElement name="book-icon" class="tool-icon" picking-mode="Ignore" />
+                </ui:Button>
+                <ui:Button name="sound-button" class="tool-button">
+                    <ui:VisualElement name="sound-icon" class="tool-icon" picking-mode="Ignore" />
+                </ui:Button>
+                <ui:Button name="pause-button" class="tool-button">
+                    <ui:VisualElement name="pause-icon" class="tool-icon" picking-mode="Ignore" />
+                </ui:Button>
+            </ui:VisualElement>
+        </ui:VisualElement>
+
+        <!-- 가운데: 연못(클릭 통과) + 알림 -->
+        <ui:VisualElement name="middle" class="middle" picking-mode="Ignore">
+            <ui:VisualElement class="toast-anchor" picking-mode="Ignore">
+                <ui:Label name="toast" class="toast" text="" picking-mode="Ignore" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+
+        <!-- 하단: 업그레이드 카드 -->
+        <ui:ScrollView name="upgrade-bar" class="upgrade-bar" mode="Horizontal" />
+
+        <ui:VisualElement name="popup-layer" class="popup-layer" picking-mode="Ignore" />
+
+        <!-- 창: 연못 이동 / 도감 -->
+        <ui:VisualElement name="modal-layer" class="modal-layer">
+            <ui:VisualElement name="region-modal" class="modal">
+                <ui:VisualElement class="modal-header">
+                    <ui:Label class="modal-title" text="연못 이동" />
+                    <ui:Button name="region-close" class="modal-close" text="닫기" />
+                </ui:VisualElement>
+                <ui:VisualElement name="region-list" class="region-list" />
+            </ui:VisualElement>
+            <ui:VisualElement name="collection-modal" class="modal modal--tall">
+                <ui:VisualElement class="modal-header">
+                    <ui:Label class="modal-title" text="물고기 도감" />
+                    <ui:Button name="collection-close" class="modal-close" text="닫기" />
+                </ui:VisualElement>
+                <ui:ScrollView name="collection-list" class="modal-scroll" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

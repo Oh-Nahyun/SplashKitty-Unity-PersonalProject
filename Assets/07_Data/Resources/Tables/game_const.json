@@ -1,0 +1,21 @@
+{ "rows": [
+  { "key": "base_spawn_interval", "value": 1.2 },
+  { "key": "min_spawn_interval", "value": 0.2 },
+  { "key": "base_max_fish", "value": 5 },
+  { "key": "fish_lifetime", "value": 10 },
+  { "key": "base_paw_radius", "value": 0.9 },
+  { "key": "helper_base_interval", "value": 3 },
+  { "key": "breakthrough_coin_multiplier", "value": 5 },
+  { "key": "tier_effect_multiplier", "value": 1.5 },
+  { "key": "milestone_every", "value": 10 },
+  { "key": "milestone_bonus", "value": 0.1 },
+  { "key": "region_complete_bonus", "value": 20 },
+  { "key": "autosave_interval", "value": 30 },
+  { "key": "combo_window", "value": 1.5 },
+  { "key": "combo_bonus_min", "value": 5 },
+  { "key": "combo_bonus_per_step", "value": 0.01 },
+  { "key": "combo_bonus_max", "value": 1.0 },
+  { "key": "echo_charge_required", "value": 3 },
+  { "key": "echo_delay", "value": 0.35 },
+  { "key": "echo_base_radius", "value": 1.6 }
+] }

@@ -1,0 +1,8 @@
+{ "rows": [
+  { "id": "common", "name": "일반", "rank": 1, "weight": 60, "valueMultiplier": 1, "color": "#D9D9D9" },
+  { "id": "uncommon", "name": "고급", "rank": 2, "weight": 25, "valueMultiplier": 3, "color": "#7BD389" },
+  { "id": "rare", "name": "희귀", "rank": 3, "weight": 10, "valueMultiplier": 10, "color": "#4DA3FF" },
+  { "id": "epic", "name": "영웅", "rank": 4, "weight": 4, "valueMultiplier": 40, "color": "#B57BFF" },
+  { "id": "legendary", "name": "전설", "rank": 5, "weight": 0.9, "valueMultiplier": 200, "color": "#FFC93C" },
+  { "id": "mythic", "name": "신화", "rank": 6, "weight": 0.1, "valueMultiplier": 1500, "color": "#FF5C8A" }
+] }

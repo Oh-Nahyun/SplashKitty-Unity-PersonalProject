@@ -1,0 +1,209 @@
+using SplashKitty.Core;
+using SplashKitty.Data;
+using UnityEngine;
+
+namespace SplashKitty.InGame
+{
+    public readonly struct PondArea
+    {
+        /// <summary>
+        /// 타원 중심 월드 위치
+        /// </summary>
+        public readonly Vector2 Center;
+
+        /// <summary>
+        /// 타원 가로, 세로 반지름 (유닛)
+        /// </summary>
+        public readonly Vector2 Radii;
+
+        public PondArea(Vector2 center, Vector2 radii)
+        {
+            Center = center;
+            Radii = radii;
+        }
+
+        public float NormalizedDistance(Vector2 point)
+        {
+            float dx = (point.x - Center.x) / Radii.x;
+            float dy = (point.y - Center.y) / Radii.y;
+            return Mathf.Sqrt(dx * dx + dy * dy);
+        }
+
+        public Vector2 RandomPoint(float margin, float randomA, float randomB)
+        {
+            float distance = Mathf.Sqrt(randomA) * margin;
+            float angle = randomB * Mathf.PI * 2f;
+            Vector2 offset = new(Mathf.Cos(angle) * Radii.x * distance, Mathf.Sin(angle) * Radii.y * distance);
+            return Center + offset;
+        }
+
+        public Vector2 PointOnRim(float angleDeg, float offset)
+        {
+            float rad = angleDeg * Mathf.Deg2Rad;
+            Vector2 rimOffset = new(Mathf.Cos(rad) * (Radii.x + offset), Mathf.Sin(rad) * (Radii.y + offset));
+            return Center + rimOffset;
+        }
+    }
+
+    public class PondView : MonoBehaviour
+    {
+        /// <summary>
+        /// 배경 일러스트 정렬 순서
+        /// </summary>
+        private const int BackgroundOrder = -40;
+
+        /// <summary>
+        /// 임시 연못 테두리 정렬 순서
+        /// </summary>
+        private const int RimOrder = -30;
+
+        /// <summary>
+        /// 임시 연못 물 정렬 순서
+        /// </summary>
+        private const int WaterOrder = -20;
+
+        /// <summary>
+        /// 임시 연못 반사광 정렬 순서
+        /// </summary>
+        private const int ShineOrder = -19;
+
+        /// <summary>
+        /// 테두리 색에 섞는 검정 비율
+        /// </summary>
+        private const float RimDarken = 0.35f;
+
+        /// <summary>
+        /// 반사광 알파
+        /// </summary>
+        private const float ShineAlpha = 0.08f;
+
+        /// <summary>
+        /// 반사광 크기의 연못 반지름 배율
+        /// </summary>
+        private const float ShineSizeRatio = 1.2f;
+
+        /// <summary>
+        /// 테두리가 물보다 큰 정도 (유닛)
+        /// </summary>
+        private static readonly Vector2 RimPadding = new(0.5f, 0.4f);
+
+        /// <summary>
+        /// 반사광 위치의 연못 반지름 비율
+        /// </summary>
+        private static readonly Vector2 ShineOffsetRatio = new(-0.25f, 0.3f);
+
+        /// <summary>
+        /// 배경 일러스트 렌더러
+        /// </summary>
+        private SpriteRenderer _background;
+
+        /// <summary>
+        /// 임시 연못 테두리 렌더러
+        /// </summary>
+        private SpriteRenderer _rim;
+
+        /// <summary>
+        /// 임시 연못 물 렌더러
+        /// </summary>
+        private SpriteRenderer _water;
+
+        /// <summary>
+        /// 임시 연못 반사광 렌더러
+        /// </summary>
+        private SpriteRenderer _shine;
+
+        /// <summary>
+        /// 배경색을 바꿀 카메라
+        /// </summary>
+        private Camera _camera;
+
+        public void Initialize(PondArea area, Camera targetCamera, Sprite backgroundSprite)
+        {
+            _camera = targetCamera;
+            if (backgroundSprite != null)
+            {
+                CreateBackground(backgroundSprite);
+            }
+            else
+            {
+                CreateFallbackPond(area);
+            }
+        }
+
+        private void CreateBackground(Sprite sprite)
+        {
+            GameObject go = new("Background");
+            go.transform.SetParent(transform, false);
+            _background = go.AddComponent<SpriteRenderer>();
+            _background.sprite = sprite;
+            _background.sortingOrder = BackgroundOrder;
+            FitToCameraView(go.transform, sprite);
+        }
+
+        private void FitToCameraView(Transform target, Sprite sprite)
+        {
+            float viewHeight = _camera.orthographicSize * 2f;
+            float viewWidth = viewHeight * _camera.aspect;
+            Vector3 spriteSize = sprite.bounds.size;
+            float scale = Mathf.Max(viewWidth / spriteSize.x, viewHeight / spriteSize.y);
+            Vector3 cameraPosition = _camera.transform.position;
+
+            target.position = new Vector3(cameraPosition.x, cameraPosition.y, 0f);
+            target.localScale = Vector3.one * scale;
+        }
+
+        private void CreateFallbackPond(PondArea area)
+        {
+            Vector2 waterSize = area.Radii * 2f;
+
+            transform.position = area.Center;
+            _rim = CreateLayer("Rim", waterSize + RimPadding, RimOrder);
+            _water = CreateLayer("Water", waterSize, WaterOrder);
+            _shine = CreateLayer("Shine", area.Radii * ShineSizeRatio, ShineOrder);
+            _shine.transform.localPosition = Vector2.Scale(area.Radii, ShineOffsetRatio);
+        }
+
+        private SpriteRenderer CreateLayer(string layerName, Vector2 size, int sortingOrder)
+        {
+            GameObject go = new(layerName);
+            go.transform.SetParent(transform, false);
+            go.transform.localScale = new Vector3(size.x, size.y, 1f);
+
+            SpriteRenderer layer = go.AddComponent<SpriteRenderer>();
+            layer.sprite = ProceduralSprites.Circle;
+            layer.sortingOrder = sortingOrder;
+            return layer;
+        }
+
+        public void ApplyRegion(RegionRow region)
+        {
+            if (_background != null)
+            {
+                _background.color = GetBackgroundTint(region);
+            }
+            else
+            {
+                ApplyFallbackPondColors(ColorUtil.Parse(region.waterColor));
+            }
+
+            if (_camera != null)
+            {
+                _camera.backgroundColor = ColorUtil.Parse(region.groundColor);
+            }
+        }
+
+        private static Color GetBackgroundTint(RegionRow region)
+        {
+            if (string.IsNullOrEmpty(region.backgroundTint)) return Color.white;
+
+            return ColorUtil.Parse(region.backgroundTint);
+        }
+
+        private void ApplyFallbackPondColors(Color water)
+        {
+            _water.color = water;
+            _rim.color = Color.Lerp(water, Color.black, RimDarken);
+            _shine.color = Color.white.WithAlpha(ShineAlpha);
+        }
+    }
+}

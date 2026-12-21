@@ -1,0 +1,6 @@
+{ "rows": [
+  { "count": 10, "bonusPercent": 10 },
+  { "count": 100, "bonusPercent": 25 },
+  { "count": 1000, "bonusPercent": 50 },
+  { "count": 10000, "bonusPercent": 100 }
+] }

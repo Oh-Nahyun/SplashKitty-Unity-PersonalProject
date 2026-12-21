@@ -1,0 +1,63 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ecc0444140d0b001d1c6f354d3ac879a, type: 3}
+  m_Name: ArtCatalog
+  m_EditorClassIdentifier: 
+  entries:
+  - key: logo
+    sprite: {fileID: 21300000, guid: 6bd36960a7636b5631def579b55e47b4, type: 3}
+  - key: pond_background
+    sprite: {fileID: 21300000, guid: c76bd4e3d939837f0ee36868102b99d7, type: 3}
+  - key: swim_ring
+    sprite: {fileID: 21300000, guid: 157d36c551673e4d5c89e5994101027f, type: 3}
+  - key: cat_black
+    sprite: {fileID: 21300000, guid: e507e8eb13544c30f8e5a59b091fd313, type: 3}
+  - key: cat_black_happy
+    sprite: {fileID: 21300000, guid: a61d1a19a1f10eb34d3cf4aab5b8cf48, type: 3}
+  - key: cat_calico
+    sprite: {fileID: 21300000, guid: 5c7296291e4bc58f76de562ff37afad7, type: 3}
+  - key: cat_calico_happy
+    sprite: {fileID: 21300000, guid: f91655e94ca65dde3c969e0db76d34e6, type: 3}
+  - key: fish_pink
+    sprite: {fileID: 21300000, guid: 0023e25c1115a7d0d910fb9b1f744b05, type: 3}
+  - key: fish_kohaku
+    sprite: {fileID: 21300000, guid: ef84c6f7a0233b2e3a7a3e99cbf8e8cc, type: 3}
+  - key: fish_blue
+    sprite: {fileID: 21300000, guid: b8a5cc2ef8fc2d3b119d39d31607d5b5, type: 3}
+  - key: fish_sanke
+    sprite: {fileID: 21300000, guid: c2ba4ff5c4df00f7cba9acd8eacef793, type: 3}
+  - key: fish_golden
+    sprite: {fileID: 21300000, guid: 34562ab558d10885872868919c14030a, type: 3}
+  - key: fish_ryukin
+    sprite: {fileID: 21300000, guid: 6e82b315275b2a1c6364a54b10cc9288, type: 3}
+  - key: icon_fish
+    sprite: {fileID: 21300000, guid: 6e82b315275b2a1c6364a54b10cc9288, type: 3}
+  - key: icon_coin
+    sprite: {fileID: 21300000, guid: 4ed9ee45f01e22fd32b247d8f039f1b9, type: 3}
+  - key: icon_book
+    sprite: {fileID: 21300000, guid: 92477bb5a56c5cfde99a6bbf3d9eb553, type: 3}
+  - key: icon_sound
+    sprite: {fileID: 21300000, guid: 3432eb99a8ee2aba722642a1a399b922, type: 3}
+  - key: icon_pause
+    sprite: {fileID: 21300000, guid: a71aba9b008a5501a2b60051a573ca65, type: 3}
+  - key: upgrade_paw
+    sprite: {fileID: 21300000, guid: 4e07d46264141e2da2bc3d518b732bb5, type: 3}
+  - key: upgrade_school
+    sprite: {fileID: 21300000, guid: d4ce5240f19b00bac9b81720f9171a6c, type: 3}
+  - key: upgrade_auto
+    sprite: {fileID: 21300000, guid: 41acdd2a5caed4e125dd7badd12ed4a8, type: 3}
+  - key: upgrade_lure
+    sprite: {fileID: 21300000, guid: f5516e30ea573e38495433ea6cf0bb53, type: 3}
+  - key: upgrade_pull
+    sprite: {fileID: 21300000, guid: 4455612bc26dc7e1114e678c7a211e73, type: 3}
+  - key: upgrade_echo
+    sprite: {fileID: 21300000, guid: 65e48df0d0f66e86921c7ce6e4ab1e15, type: 3}
