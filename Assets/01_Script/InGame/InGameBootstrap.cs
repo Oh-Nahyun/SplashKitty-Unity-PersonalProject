@@ -305,7 +305,7 @@ namespace SplashKitty.InGame
         {
             SplashEffects splashes = CreateChild<SplashEffects>("Effects");
 
-            splashes.Initialize(_mainCat.transform, playArea);
+            splashes.Initialize(_mainCat, playArea);
             return splashes;
         }
 

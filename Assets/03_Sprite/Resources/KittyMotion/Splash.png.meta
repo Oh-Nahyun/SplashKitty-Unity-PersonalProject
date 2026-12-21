@@ -1,0 +1,1807 @@
+fileFormatVersion: 2
+guid: f6bfe1d3f46d8f94f8d4d58fcb0124a7
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 7209622655568544861
+    second: Splash_0
+  - first:
+      213: -9015287279968768310
+    second: Splash_1
+  - first:
+      213: 6870744000029455657
+    second: Splash_2
+  - first:
+      213: 3538785334180038776
+    second: Splash_3
+  - first:
+      213: -1629924116304457530
+    second: Splash_4
+  - first:
+      213: 9220086067365940476
+    second: Splash_5
+  - first:
+      213: 8612010029636649879
+    second: Splash_6
+  - first:
+      213: 674102620742612770
+    second: Splash_7
+  - first:
+      213: -8781281780233588544
+    second: Splash_8
+  - first:
+      213: 1491353820111224382
+    second: Splash_9
+  - first:
+      213: -5346490189649165002
+    second: Splash_10
+  - first:
+      213: -1071628789489021743
+    second: Splash_11
+  - first:
+      213: -1316535513232388925
+    second: Splash_12
+  - first:
+      213: -4606467147417692175
+    second: Splash_13
+  - first:
+      213: -6063533040472932716
+    second: Splash_14
+  - first:
+      213: 3343672976851050745
+    second: Splash_15
+  - first:
+      213: 1386897897123455239
+    second: Splash_16
+  - first:
+      213: 785671528200794038
+    second: Splash_17
+  - first:
+      213: -1986222981532859115
+    second: Splash_18
+  - first:
+      213: -8460573552851619014
+    second: Splash_19
+  - first:
+      213: -1758051276914503099
+    second: Splash_20
+  - first:
+      213: 3854759975010587781
+    second: Splash_21
+  - first:
+      213: 8435344559268120534
+    second: Splash_22
+  - first:
+      213: 6894064447995611973
+    second: Splash_23
+  - first:
+      213: -3045570199118725858
+    second: Splash_24
+  - first:
+      213: 8365076003228267602
+    second: Splash_25
+  - first:
+      213: -3374125008349594638
+    second: Splash_26
+  - first:
+      213: -5401992149619825710
+    second: Splash_27
+  - first:
+      213: 4402075585066246291
+    second: Splash_28
+  - first:
+      213: 2206595932475682491
+    second: Splash_29
+  - first:
+      213: 9003589796872116368
+    second: Splash_30
+  - first:
+      213: -9147839038399301790
+    second: Splash_31
+  - first:
+      213: 7651724825568362449
+    second: Splash_32
+  - first:
+      213: -2936468535674260993
+    second: Splash_33
+  - first:
+      213: 5009297557152076775
+    second: Splash_34
+  - first:
+      213: 6451350004975643207
+    second: Splash_35
+  - first:
+      213: -1601165404142783764
+    second: Splash_36
+  - first:
+      213: -5227862112699837885
+    second: Splash_37
+  - first:
+      213: 5621301389057597184
+    second: Splash_38
+  - first:
+      213: -6555882781095595572
+    second: Splash_39
+  - first:
+      213: 3124051451426006254
+    second: Splash_40
+  - first:
+      213: -5696817896683698918
+    second: Splash_41
+  - first:
+      213: 4257724211030698211
+    second: Splash_42
+  - first:
+      213: 3581823889168976025
+    second: Splash_43
+  - first:
+      213: -2762108555623606496
+    second: Splash_44
+  - first:
+      213: -6107913902571908203
+    second: Splash_45
+  - first:
+      213: 5211081388386701340
+    second: Splash_46
+  - first:
+      213: 6237883975254210733
+    second: Splash_47
+  - first:
+      213: -7303881997910424371
+    second: Splash_48
+  - first:
+      213: -5739504441483463855
+    second: Splash_49
+  - first:
+      213: 6174498892316440888
+    second: Splash_50
+  - first:
+      213: -342544690549311543
+    second: Splash_51
+  - first:
+      213: -7541119601241664413
+    second: Splash_52
+  - first:
+      213: -5202704693658732492
+    second: Splash_53
+  - first:
+      213: 5786947210519878918
+    second: Splash_54
+  - first:
+      213: 578565776133590824
+    second: Splash_55
+  - first:
+      213: -4692283810292428977
+    second: Splash_56
+  - first:
+      213: 5882976935252577240
+    second: Splash_57
+  - first:
+      213: 8809839393075423680
+    second: Splash_58
+  - first:
+      213: 8260516726221298271
+    second: Splash_59
+  - first:
+      213: -6691953465682087259
+    second: Splash_60
+  - first:
+      213: 4267797445492736867
+    second: Splash_61
+  - first:
+      213: -3047743434620622909
+    second: Splash_62
+  - first:
+      213: -699193079084027345
+    second: Splash_63
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Android
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: Splash_0
+      rect:
+        serializedVersion: 2
+        x: 62
+        y: 1183
+        width: 36
+        height: 34
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d5485c56b99bd0460800000000000000
+      internalID: 7209622655568544861
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Splash_1
+      rect:
+        serializedVersion: 2
+        x: 220
+        y: 1181
+        width: 39
+        height: 37
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ace2d51ebf343e280800000000000000
+      internalID: -9015287279968768310
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Splash_2
+      rect:
+        serializedVersion: 2
+        x: 376
+        y: 1180
+        width: 45
+        height: 42
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 925f668e349c95f50800000000000000
+      internalID: 6870744000029455657
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Splash_3
+      rect:
+        serializedVersion: 2
+        x: 532
+        y: 1177
+        width: 52
+        height: 49
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 878c92c138a4c1130800000000000000
+      internalID: 3538785334180038776
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Splash_4
+      rect:
+        serializedVersion: 2
+        x: 688
+        y: 1174
+        width: 59
+        height: 56
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6c094d4e6a85169e0800000000000000
+      internalID: -1629924116304457530
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Splash_5
+      rect:
+        serializedVersion: 2
+        x: 844
+        y: 1171
+        width: 66
+        height: 62
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: cfc00eb9d6354ff70800000000000000
+      internalID: 9220086067365940476
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Splash_6
+      rect:
+        serializedVersion: 2
+        x: 1001
+        y: 1169
+        width: 71
+        height: 67
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 793089a5e71048770800000000000000
+      internalID: 8612010029636649879
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Splash_7
+      rect:
+        serializedVersion: 2
+        x: 1158
+        y: 1167
+        width: 77
+        height: 72
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 227f58313c4ea5900800000000000000
+      internalID: 674102620742612770
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Splash_8
+      rect:
+        serializedVersion: 2
+        x: 35
+        y: 1005
+        width: 82
+        height: 77
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0c031900fbe922680800000000000000
+      internalID: -8781281780233588544
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Splash_9
+      rect:
+        serializedVersion: 2
+        x: 192
+        y: 1002
+        width: 87
+        height: 83
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e3eb62ad56a52b410800000000000000
+      internalID: 1491353820111224382
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Splash_10
+      rect:
+        serializedVersion: 2
+        x: 349
+        y: 1001
+        width: 92
+        height: 86
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 635c9dadf737dc5b0800000000000000
+      internalID: -5346490189649165002
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Splash_11
+      rect:
+        serializedVersion: 2
+        x: 507
+        y: 999
+        width: 96
+        height: 91
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1dccc6f2b4fc021f0800000000000000
+      internalID: -1071628789489021743
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Splash_12
+      rect:
+        serializedVersion: 2
+        x: 665
+        y: 997
+        width: 100
+        height: 95
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3ccc89f0de9babde0800000000000000
+      internalID: -1316535513232388925
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Splash_13
+      rect:
+        serializedVersion: 2
+        x: 823
+        y: 996
+        width: 103
+        height: 98
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1f759a8198a8210c0800000000000000
+      internalID: -4606467147417692175
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Splash_14
+      rect:
+        serializedVersion: 2
+        x: 981
+        y: 994
+        width: 107
+        height: 101
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 49e34ce53d00adba0800000000000000
+      internalID: -6063533040472932716
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Splash_15
+      rect:
+        serializedVersion: 2
+        x: 1139
+        y: 993
+        width: 110
+        height: 104
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9f0a74e5bdc176e20800000000000000
+      internalID: 3343672976851050745
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Splash_16
+      rect:
+        serializedVersion: 2
+        x: 18
+        y: 832
+        width: 112
+        height: 106
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 701a7c11a404f3310800000000000000
+      internalID: 1386897897123455239
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Splash_17
+      rect:
+        serializedVersion: 2
+        x: 176
+        y: 831
+        width: 115
+        height: 108
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6bfeb8c971447ea00800000000000000
+      internalID: 785671528200794038
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Splash_18
+      rect:
+        serializedVersion: 2
+        x: 335
+        y: 830
+        width: 117
+        height: 110
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5154405c8b48f64e0800000000000000
+      internalID: -1986222981532859115
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Splash_19
+      rect:
+        serializedVersion: 2
+        x: 494
+        y: 830
+        width: 119
+        height: 111
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a33f6320e21069a80800000000000000
+      internalID: -8460573552851619014
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Splash_20
+      rect:
+        serializedVersion: 2
+        x: 654
+        y: 829
+        width: 119
+        height: 112
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 542d69e9da52a97e0800000000000000
+      internalID: -1758051276914503099
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Splash_21
+      rect:
+        serializedVersion: 2
+        x: 814
+        y: 829
+        width: 120
+        height: 112
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 58456ec16cbde7530800000000000000
+      internalID: 3854759975010587781
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Splash_22
+      rect:
+        serializedVersion: 2
+        x: 973
+        y: 829
+        width: 121
+        height: 112
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6d7433d2f2d501570800000000000000
+      internalID: 8435344559268120534
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Splash_23
+      rect:
+        serializedVersion: 2
+        x: 1133
+        y: 829
+        width: 121
+        height: 112
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 54b8d61d613acaf50800000000000000
+      internalID: 6894064447995611973
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Splash_24
+      rect:
+        serializedVersion: 2
+        x: 14
+        y: 668
+        width: 120
+        height: 113
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e1d330f3a06fbb5d0800000000000000
+      internalID: -3045570199118725858
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Splash_25
+      rect:
+        serializedVersion: 2
+        x: 174
+        y: 669
+        width: 119
+        height: 111
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 254b09b0e48b61470800000000000000
+      internalID: 8365076003228267602
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Splash_26
+      rect:
+        serializedVersion: 2
+        x: 335
+        y: 669
+        width: 118
+        height: 111
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2fb7f898e23bc21d0800000000000000
+      internalID: -3374125008349594638
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Splash_27
+      rect:
+        serializedVersion: 2
+        x: 495
+        y: 670
+        width: 117
+        height: 109
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2d3267ac2c44805b0800000000000000
+      internalID: -5401992149619825710
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Splash_28
+      rect:
+        serializedVersion: 2
+        x: 656
+        y: 670
+        width: 116
+        height: 108
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3902b42eb60571d30800000000000000
+      internalID: 4402075585066246291
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Splash_29
+      rect:
+        serializedVersion: 2
+        x: 818
+        y: 671
+        width: 113
+        height: 105
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: bbee80e3f476f9e10800000000000000
+      internalID: 2206595932475682491
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Splash_30
+      rect:
+        serializedVersion: 2
+        x: 979
+        y: 672
+        width: 111
+        height: 103
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 098d4e9973d23fc70800000000000000
+      internalID: 9003589796872116368
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Splash_31
+      rect:
+        serializedVersion: 2
+        x: 1140
+        y: 673
+        width: 109
+        height: 100
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 26732c5acd85c0180800000000000000
+      internalID: -9147839038399301790
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Splash_32
+      rect:
+        serializedVersion: 2
+        x: 23
+        y: 515
+        width: 104
+        height: 95
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1df3a033033603a60800000000000000
+      internalID: 7651724825568362449
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Splash_33
+      rect:
+        serializedVersion: 2
+        x: 184
+        y: 516
+        width: 102
+        height: 92
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ff13605cc619f37d0800000000000000
+      internalID: -2936468535674260993
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Splash_34
+      rect:
+        serializedVersion: 2
+        x: 346
+        y: 517
+        width: 98
+        height: 89
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7e3184c7699948540800000000000000
+      internalID: 5009297557152076775
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Splash_35
+      rect:
+        serializedVersion: 2
+        x: 508
+        y: 518
+        width: 95
+        height: 86
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 74aa94816acc78950800000000000000
+      internalID: 6451350004975643207
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Splash_36
+      rect:
+        serializedVersion: 2
+        x: 671
+        y: 520
+        width: 92
+        height: 82
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ce2bc6b5c8487c9e0800000000000000
+      internalID: -1601165404142783764
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Splash_37
+      rect:
+        serializedVersion: 2
+        x: 833
+        y: 521
+        width: 89
+        height: 78
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3429dcd5b17e277b0800000000000000
+      internalID: -5227862112699837885
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Splash_38
+      rect:
+        serializedVersion: 2
+        x: 994
+        y: 522
+        width: 88
+        height: 75
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 00f103694dfd20e40800000000000000
+      internalID: 5621301389057597184
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Splash_39
+      rect:
+        serializedVersion: 2
+        x: 1156
+        y: 523
+        width: 85
+        height: 73
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: cc172bb5853d405a0800000000000000
+      internalID: -6555882781095595572
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Splash_40
+      rect:
+        serializedVersion: 2
+        x: 40
+        y: 365
+        width: 80
+        height: 70
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ee46a4e3e3cda5b20800000000000000
+      internalID: 3124051451426006254
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Splash_41
+      rect:
+        serializedVersion: 2
+        x: 200
+        y: 364
+        width: 80
+        height: 72
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a1584165e46d0f0b0800000000000000
+      internalID: -5696817896683698918
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Splash_42
+      rect:
+        serializedVersion: 2
+        x: 359
+        y: 364
+        width: 82
+        height: 72
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3e8a01e8c99761b30800000000000000
+      internalID: 4257724211030698211
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Splash_43
+      rect:
+        serializedVersion: 2
+        x: 519
+        y: 363
+        width: 82
+        height: 74
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 998cce199d135b130800000000000000
+      internalID: 3581823889168976025
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Splash_44
+      rect:
+        serializedVersion: 2
+        x: 678
+        y: 363
+        width: 84
+        height: 74
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 027dcf627e40ba9d0800000000000000
+      internalID: -2762108555623606496
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Splash_45
+      rect:
+        serializedVersion: 2
+        x: 838
+        y: 363
+        width: 84
+        height: 74
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 593188eaaa45c3ba0800000000000000
+      internalID: -6107913902571908203
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Splash_46
+      rect:
+        serializedVersion: 2
+        x: 997
+        y: 362
+        width: 86
+        height: 76
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c10507ac9ea715840800000000000000
+      internalID: 5211081388386701340
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Splash_47
+      rect:
+        serializedVersion: 2
+        x: 1157
+        y: 362
+        width: 86
+        height: 76
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: da8f02ffc6a619650800000000000000
+      internalID: 6237883975254210733
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Splash_48
+      rect:
+        serializedVersion: 2
+        x: 36
+        y: 201
+        width: 88
+        height: 78
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: dc4cd21450663aa90800000000000000
+      internalID: -7303881997910424371
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Splash_49
+      rect:
+        serializedVersion: 2
+        x: 196
+        y: 201
+        width: 88
+        height: 78
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 153f992ae1f2950b0800000000000000
+      internalID: -5739504441483463855
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Splash_50
+      rect:
+        serializedVersion: 2
+        x: 356
+        y: 201
+        width: 88
+        height: 78
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8397096570a30b550800000000000000
+      internalID: 6174498892316440888
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Splash_51
+      rect:
+        serializedVersion: 2
+        x: 515
+        y: 200
+        width: 90
+        height: 80
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9c7bc183b690f3bf0800000000000000
+      internalID: -342544690549311543
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Splash_52
+      rect:
+        serializedVersion: 2
+        x: 675
+        y: 200
+        width: 90
+        height: 80
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 364514f5daf885790800000000000000
+      internalID: -7541119601241664413
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Splash_53
+      rect:
+        serializedVersion: 2
+        x: 834
+        y: 200
+        width: 92
+        height: 80
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 438b63f65a74cc7b0800000000000000
+      internalID: -5202704693658732492
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Splash_54
+      rect:
+        serializedVersion: 2
+        x: 994
+        y: 199
+        width: 92
+        height: 82
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 60d99f0d3dd5f4050800000000000000
+      internalID: 5786947210519878918
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Splash_55
+      rect:
+        serializedVersion: 2
+        x: 1154
+        y: 199
+        width: 92
+        height: 82
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 82f04ad028a770800800000000000000
+      internalID: 578565776133590824
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Splash_56
+      rect:
+        serializedVersion: 2
+        x: 33
+        y: 39
+        width: 94
+        height: 82
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f4f043e3cb8a1eeb0800000000000000
+      internalID: -4692283810292428977
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Splash_57
+      rect:
+        serializedVersion: 2
+        x: 193
+        y: 38
+        width: 94
+        height: 84
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8dbcb8f6a5884a150800000000000000
+      internalID: 5882976935252577240
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Splash_58
+      rect:
+        serializedVersion: 2
+        x: 353
+        y: 38
+        width: 94
+        height: 84
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0c9e0806046d24a70800000000000000
+      internalID: 8809839393075423680
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Splash_59
+      rect:
+        serializedVersion: 2
+        x: 512
+        y: 38
+        width: 96
+        height: 84
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f5ad797423043a270800000000000000
+      internalID: 8260516726221298271
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Splash_60
+      rect:
+        serializedVersion: 2
+        x: 672
+        y: 37
+        width: 96
+        height: 86
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5a2339847c76123a0800000000000000
+      internalID: -6691953465682087259
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Splash_61
+      rect:
+        serializedVersion: 2
+        x: 832
+        y: 37
+        width: 96
+        height: 86
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3630ae73a234a3b30800000000000000
+      internalID: 4267797445492736867
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Splash_62
+      rect:
+        serializedVersion: 2
+        x: 992
+        y: 37
+        width: 96
+        height: 86
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3c7a8ec6e7d34b5d0800000000000000
+      internalID: -3047743434620622909
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Splash_63
+      rect:
+        serializedVersion: 2
+        x: 1153
+        y: 37
+        width: 94
+        height: 86
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f22f8cb5997fb46f0800000000000000
+      internalID: -699193079084027345
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      Splash_0: 7209622655568544861
+      Splash_1: -9015287279968768310
+      Splash_10: -5346490189649165002
+      Splash_11: -1071628789489021743
+      Splash_12: -1316535513232388925
+      Splash_13: -4606467147417692175
+      Splash_14: -6063533040472932716
+      Splash_15: 3343672976851050745
+      Splash_16: 1386897897123455239
+      Splash_17: 785671528200794038
+      Splash_18: -1986222981532859115
+      Splash_19: -8460573552851619014
+      Splash_2: 6870744000029455657
+      Splash_20: -1758051276914503099
+      Splash_21: 3854759975010587781
+      Splash_22: 8435344559268120534
+      Splash_23: 6894064447995611973
+      Splash_24: -3045570199118725858
+      Splash_25: 8365076003228267602
+      Splash_26: -3374125008349594638
+      Splash_27: -5401992149619825710
+      Splash_28: 4402075585066246291
+      Splash_29: 2206595932475682491
+      Splash_3: 3538785334180038776
+      Splash_30: 9003589796872116368
+      Splash_31: -9147839038399301790
+      Splash_32: 7651724825568362449
+      Splash_33: -2936468535674260993
+      Splash_34: 5009297557152076775
+      Splash_35: 6451350004975643207
+      Splash_36: -1601165404142783764
+      Splash_37: -5227862112699837885
+      Splash_38: 5621301389057597184
+      Splash_39: -6555882781095595572
+      Splash_4: -1629924116304457530
+      Splash_40: 3124051451426006254
+      Splash_41: -5696817896683698918
+      Splash_42: 4257724211030698211
+      Splash_43: 3581823889168976025
+      Splash_44: -2762108555623606496
+      Splash_45: -6107913902571908203
+      Splash_46: 5211081388386701340
+      Splash_47: 6237883975254210733
+      Splash_48: -7303881997910424371
+      Splash_49: -5739504441483463855
+      Splash_5: 9220086067365940476
+      Splash_50: 6174498892316440888
+      Splash_51: -342544690549311543
+      Splash_52: -7541119601241664413
+      Splash_53: -5202704693658732492
+      Splash_54: 5786947210519878918
+      Splash_55: 578565776133590824
+      Splash_56: -4692283810292428977
+      Splash_57: 5882976935252577240
+      Splash_58: 8809839393075423680
+      Splash_59: 8260516726221298271
+      Splash_6: 8612010029636649879
+      Splash_60: -6691953465682087259
+      Splash_61: 4267797445492736867
+      Splash_62: -3047743434620622909
+      Splash_63: -699193079084027345
+      Splash_7: 674102620742612770
+      Splash_8: -8781281780233588544
+      Splash_9: 1491353820111224382
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

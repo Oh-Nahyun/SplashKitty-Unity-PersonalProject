@@ -1,4 +1,4 @@
-using SplashKitty.Core;
+﻿using SplashKitty.Core;
 using UnityEngine;
 
 namespace SplashKitty.InGame
@@ -11,6 +11,8 @@ namespace SplashKitty.InGame
             /// 찰박 가시 물보라
             /// </summary>
             Burst,
+            Drop,
+            Impact,
 
             /// <summary>
             /// 찰박 물결
@@ -69,27 +71,25 @@ namespace SplashKitty.InGame
             /// 재생 중 여부
             /// </summary>
             public bool IsActive;
+            public Vector2 Origin, Velocity;
+            public float Gravity;
         }
 
         /// <summary>
         /// 효과 렌더러 풀 크기
         /// </summary>
-        private const int PoolSize = 72;
+        private const int PoolSize = 192;
 
         /// <summary>
         /// 찰박 물보라 재생 시간 (초)
         /// </summary>
-        private const float PawBurstDuration = 0.4f;
+        private const float PawBurstDuration = .65f;
 
         /// <summary>
         /// 찰박 물결 재생 시간 (초)
         /// </summary>
-        private const float PawRippleDuration = 0.9f;
+        private const float PawRippleDuration = 1.28f;
 
-        /// <summary>
-        /// 찰박 두 번째 물결 지연 (초)
-        /// </summary>
-        private const float PawSecondRippleDelay = 0.12f;
 
         /// <summary>
         /// 대시 출발 물결 크기 (유닛)
@@ -171,20 +171,8 @@ namespace SplashKitty.InGame
         /// </summary>
         private const float SparkleSpin = 45f;
 
-        /// <summary>
-        /// 튜브 잔물결 생성 간격 (초)
-        /// </summary>
-        private const float AmbientRippleInterval = 1.4f;
 
-        /// <summary>
-        /// 튜브 잔물결 크기 (유닛)
-        /// </summary>
-        private const float AmbientRippleSize = 3.6f;
 
-        /// <summary>
-        /// 튜브 잔물결 재생 시간 (초)
-        /// </summary>
-        private const float AmbientRippleDuration = 2.6f;
 
         /// <summary>
         /// 튜브 잔물결 최대 알파
@@ -219,7 +207,7 @@ namespace SplashKitty.InGame
         /// <summary>
         /// 찰박 물결, 공명 파동 정렬 순서
         /// </summary>
-        private const int WaveOrder = 9;
+        private const int WaveOrder = 3;
 
         /// <summary>
         /// 배경 효과 정렬 순서
@@ -249,7 +237,7 @@ namespace SplashKitty.InGame
         /// <summary>
         /// 찰박 물결 가로, 세로 비율
         /// </summary>
-        private static readonly Vector3 RippleAspect = new(1f, 0.8f, 1f);
+        private static readonly Vector3 RippleAspect = new(1f, 0.87f, 1f);
 
         /// <summary>
         /// 공명 파동 가로, 세로 비율
@@ -261,14 +249,11 @@ namespace SplashKitty.InGame
         /// </summary>
         private static readonly Vector3 AmbientRippleAspect = new(1f, 0.7f, 1f);
 
-        /// <summary>
-        /// 고양이 기준 튜브 잔물결 위치
-        /// </summary>
-        private static readonly Vector3 AmbientRippleOffset = new(0f, -0.6f, 0f);
 
         /// <summary>
         /// 효과 풀
         /// </summary>
+        private readonly Sprite[] _splash = new Sprite[64];
         private readonly Effect[] _effects = new Effect[PoolSize];
 
         /// <summary>
@@ -279,7 +264,7 @@ namespace SplashKitty.InGame
         /// <summary>
         /// 튜브 잔물결 기준이 되는 메인 고양이
         /// </summary>
-        private Transform _pawOrigin;
+        private MainCatMotion _cat;
 
         /// <summary>
         /// 반짝임이 생기는 월드 영역
@@ -291,10 +276,6 @@ namespace SplashKitty.InGame
         /// </summary>
         private float _sparkleTimer;
 
-        /// <summary>
-        /// 다음 튜브 잔물결까지 남은 시간 (초)
-        /// </summary>
-        private float _ambientRippleTimer;
 
         private void Awake()
         {
@@ -309,16 +290,17 @@ namespace SplashKitty.InGame
             float dt = Time.deltaTime;
 
             TickSparkles(dt);
-            TickAmbientRipples(dt);
+
             for (int i = 0; i < PoolSize; i++)
             {
                 TickEffect(ref _effects[i], dt);
             }
         }
 
-        public void Initialize(Transform pawOrigin, Rect sparkleArea)
+        public void Initialize(MainCatMotion cat, Rect sparkleArea)
         {
-            _pawOrigin = pawOrigin;
+            _cat = cat;
+            for (int i=0; i<_splash.Length; i++) _splash[i] = PondArt.Get("Splash", i);
             _sparkleArea = sparkleArea;
         }
 
@@ -326,9 +308,21 @@ namespace SplashKitty.InGame
         {
             float diameter = radius * 2f;
 
-            Spawn(Kind.Burst, position, diameter, PawBurstDuration, 0f);
+            Spawn(Kind.Impact, position, diameter, PawBurstDuration, 0f);
             Spawn(Kind.Ripple, position, diameter, PawRippleDuration, 0f);
-            Spawn(Kind.Ripple, position, diameter, PawRippleDuration, -PawSecondRippleDelay);
+            Spawn(Kind.Ripple, position, diameter * .77f, PawRippleDuration, 0);
+            float u = _cat.Unit;
+            for (int i = 0; i < 24; i++)
+            {
+                float a = Random.value * Mathf.PI * 2;
+                float z = Random.Range(.45f, 1.15f) * u;
+                ref Effect drop = ref _effects[_next];
+                Spawn(Kind.Drop, position, z * Random.Range(3.4f, 8f), Random.Range(.34f,.69f), 0);
+                drop.Origin = position;
+                drop.Gravity = 310 * u;
+                drop.Velocity = z * new Vector2(Mathf.Cos(a)*Random.Range(70f,170f),
+                    Random.Range(60f,224f)-Mathf.Sin(a)*36);
+            }
         }
 
         public void PlayWake(Vector2 position) => Spawn(Kind.AmbientRipple, position, WakeSize, WakeDuration, 0f);
@@ -367,19 +361,9 @@ namespace SplashKitty.InGame
             Spawn(Kind.Sparkle, new Vector2(x, y), size, duration, 0f);
         }
 
-        private void TickAmbientRipples(float dt)
-        {
-            if (_sparkleArea.width <= 0f || _pawOrigin == null) return;
 
-            _ambientRippleTimer -= dt;
-            if (_ambientRippleTimer > 0f) return;
 
-            _ambientRippleTimer = AmbientRippleInterval;
-            Vector2 position = _pawOrigin.position + AmbientRippleOffset;
-            Spawn(Kind.AmbientRipple, position, AmbientRippleSize, AmbientRippleDuration, 0f);
-        }
-
-        private static void TickEffect(ref Effect fx, float dt)
+        private void TickEffect(ref Effect fx, float dt)
         {
             if (!fx.IsActive) return;
 
@@ -398,19 +382,30 @@ namespace SplashKitty.InGame
             Apply(ref fx, t);
         }
 
-        private static void Apply(ref Effect fx, float t)
+        private void Apply(ref Effect fx, float t)
         {
             Transform fxTransform = fx.Renderer.transform;
             float easeOut = 1f - (1f - t) * (1f - t);
 
             switch (fx.Kind)
             {
+                case Kind.Impact:
+                    float width = fx.Size * (160f / 84f);
+                    PondArt.Place(fx.Renderer, _splash[(int)(64*t)], width, width);
+                    fx.Renderer.color = Color.white;
+                    break;
+                case Kind.Drop:
+                    fxTransform.position = fx.Origin + fx.Age * (fx.Velocity - Vector2.up * (fx.Gravity * fx.Age));
+                    fxTransform.localScale = new Vector3(1,1.45f,1)*fx.Size;
+                    fxTransform.rotation = Quaternion.Euler(0,0,fx.Velocity.x * 6);
+                    fx.Renderer.color = new Color(.68f,.96f,1,1-t*t);
+                    break;
                 case Kind.Burst:
                     fxTransform.localScale = Vector3.one * (fx.Size * Mathf.Lerp(0.45f, 1.15f, easeOut));
                     fx.Renderer.color = SplashColor.WithAlpha(1f - t * t);
                     break;
                 case Kind.Ripple:
-                    fxTransform.localScale = RippleAspect * (fx.Size * Mathf.Lerp(0.6f, 2.1f, easeOut));
+                    fxTransform.localScale = RippleAspect * (fx.Size * (2.55f * Mathf.Pow(Mathf.Clamp01(t * 1.28f / 1.21f), .78f)));
                     fx.Renderer.color = RippleColor.WithAlpha(RippleAlpha * (1f - t));
                     break;
                 case Kind.EchoRing:
@@ -468,6 +463,7 @@ namespace SplashKitty.InGame
 
         private static Sprite GetSprite(Kind kind) => kind switch
         {
+            Kind.Drop => ProceduralSprites.Circle,
             Kind.Burst => ProceduralSprites.SpikyBurst,
             Kind.EchoRing => ProceduralSprites.Ring,
             Kind.Sparkle => ProceduralSprites.Star,
@@ -476,6 +472,8 @@ namespace SplashKitty.InGame
 
         private static int GetSortingOrder(Kind kind) => kind switch
         {
+            Kind.Impact => 10,
+            Kind.Drop => 13,
             Kind.Burst => BurstOrder,
             Kind.EchoRing => EchoRingOrder,
             Kind.EchoWave => WaveOrder,
