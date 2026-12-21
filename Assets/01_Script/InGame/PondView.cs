@@ -1,4 +1,4 @@
-using SplashKitty.Core;
+﻿using SplashKitty.Core;
 using SplashKitty.Data;
 using UnityEngine;
 
@@ -145,11 +145,18 @@ namespace SplashKitty.InGame
             float viewHeight = _camera.orthographicSize * 2f;
             float viewWidth = viewHeight * _camera.aspect;
             Vector3 spriteSize = sprite.bounds.size;
-            float scale = Mathf.Max(viewWidth / spriteSize.x, viewHeight / spriteSize.y);
+            bool portrait = viewHeight > viewWidth;
             Vector3 cameraPosition = _camera.transform.position;
 
             target.position = new Vector3(cameraPosition.x, cameraPosition.y, 0f);
-            target.localScale = Vector3.one * scale;
+            target.localRotation = Quaternion.Euler(0, 0, portrait ? -90 : 0);
+            target.localScale = new Vector3((portrait ? viewHeight : viewWidth) / spriteSize.x,
+                (portrait ? viewWidth : viewHeight) / spriteSize.y, 1);
+        }
+
+        private void LateUpdate()
+        {
+            if (_background) FitToCameraView(_background.transform, _background.sprite);
         }
 
         private void CreateFallbackPond(PondArea area)

@@ -316,7 +316,7 @@ namespace SplashKitty.InGame
         private void BuildPond(PondArea area, Camera targetCamera)
         {
             _pond = CreateChild<PondView>("Pond");
-            _pond.Initialize(area, targetCamera, GetSprite(ArtCatalog.Keys.PondBackground));
+            _pond.Initialize(area, targetCamera, PondArt.Get("Pond"));
         }
 
         private T CreateChild<T>(string childName) where T : Component
