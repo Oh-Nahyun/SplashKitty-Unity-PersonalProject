@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using SplashKitty.Data;
 using SplashKitty.OutGame;
@@ -74,20 +74,6 @@ namespace SplashKitty.InGame
 
     public class CatchService
     {
-        /// <summary>
-        /// 잡힌 물고기가 고양이 얼굴 위로 올라가는 높이 (유닛)
-        /// </summary>
-        private const float ClingLift = 0.15f;
-
-        /// <summary>
-        /// 잡힌 물고기의 최대 기울기 (deg)
-        /// </summary>
-        private const float MaxCatchSpinDeg = 70f;
-
-        /// <summary>
-        /// 잡힌 물고기가 매달리는 고양이 얼굴 주변 범위 (유닛)
-        /// </summary>
-        private static readonly Vector2 ClingRadius = new(0.8f, 0.5f);
 
         /// <summary>
         /// 게임 시스템 묶음
@@ -174,22 +160,13 @@ namespace SplashKitty.InGame
                 if (fish == null || !fish.IsCatchable) continue;
 
                 CatchResult result = _context.ResolveCatch(fish.Fish, fish.SizeIndex);
-                Vector3 clingOffset = RandomClingOffset();
-                float spin = UnityEngine.Random.Range(-MaxCatchSpinDeg, MaxCatchSpinDeg);
 
                 total += result.Value;
                 count++;
-                fish.BeginCatch(catcher, clingOffset, spin);
+                fish.BeginCatch(catcher);
             }
 
             return count;
-        }
-
-        private static Vector3 RandomClingOffset()
-        {
-            Vector2 offset = UnityEngine.Random.insideUnitCircle;
-
-            return new Vector3(offset.x * ClingRadius.x, offset.y * ClingRadius.y + ClingLift, 0f);
         }
 
         private int AdvanceCombo(int caught)

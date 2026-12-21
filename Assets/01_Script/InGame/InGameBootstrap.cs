@@ -218,10 +218,11 @@ namespace SplashKitty.InGame
             LoadArtCatalogIfMissing();
             LoadSkins();
             BuildPond(area, targetCamera);
-            BuildFishSpawner(area);
+            BuildFishSpawner();
 
             _mainCat = CreateChild<MainCatMotion>("MainCatFloat");
             _mainCat.Build(targetCamera, _spawner, SavedSkinIndex(), mainCatColor);
+            _spawner.BindCat(_mainCat);
             SplashEffects splashes = BuildSplashes(playArea);
             Rect catBounds = ComputeCatBounds(playArea);
             EchoResonance echo = BuildEcho(catchService, splashes);
@@ -290,12 +291,12 @@ namespace SplashKitty.InGame
             return go.AddComponent<T>();
         }
 
-        private void BuildFishSpawner(PondArea area)
+        private void BuildFishSpawner()
         {
             FishRoller roller = new(_context.Tables, _context.Upgrades, Environment.TickCount);
 
             _spawner = CreateChild<FishSpawner>("Fish");
-            _spawner.Initialize(_context, roller, area, artCatalog);
+            _spawner.Initialize(_context, roller);
         }
 
         private int SavedSkinIndex() => Mathf.Clamp(_context.Data.catSkinIndex, 0, _skins.Length - 1);

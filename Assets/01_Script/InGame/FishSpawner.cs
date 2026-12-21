@@ -1,4 +1,4 @@
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using SplashKitty.Core;
 using SplashKitty.Data;
 using SplashKitty.OutGame;
@@ -9,10 +9,6 @@ namespace SplashKitty.InGame
 {
     public class FishSpawner : MonoBehaviour
     {
-        /// <summary>
-        /// 생성 위치의 연못 반지름 비율
-        /// </summary>
-        private const float SpawnMargin = 0.75f;
 
         /// <summary>
         /// 희귀 등급 광채 알파
@@ -24,10 +20,6 @@ namespace SplashKitty.InGame
         /// </summary>
         private const int GlowMinRank = 3;
 
-        /// <summary>
-        /// 일러스트 스프라이트에 입히는 종 색 비율
-        /// </summary>
-        private const float ArtTintStrength = 0.2f;
 
         /// <summary>
         /// 물고기 풀 기본 크기
@@ -89,20 +81,12 @@ namespace SplashKitty.InGame
         /// </summary>
         private FishRoller _roller;
 
-        /// <summary>
-        /// 연못 영역
-        /// </summary>
-        private PondArea _pond;
 
         /// <summary>
         /// 물고기 오브젝트 풀
         /// </summary>
         private ObjectPool<FishActor> _pool;
 
-        /// <summary>
-        /// 일러스트 스프라이트 목록
-        /// </summary>
-        private ArtCatalog _art;
 
         /// <summary>
         /// 다음 생성까지 지난 시간 (초)
@@ -118,6 +102,23 @@ namespace SplashKitty.InGame
         /// 초기화 완료 여부
         /// </summary>
         private bool _isInitialized;
+        private MainCatMotion _cat;
+        public void BindCat(MainCatMotion cat)
+        {
+            _cat = cat;
+            Vector2[] starts = { new(.08f,.18f), new(.26f,.05f), new(.71f,.07f), new(.95f,.27f),
+                new(.22f,.49f), new(.8f,.47f), new(.43f,.78f), new(.12f,.85f), new(.89f,.85f), new(.63f,.94f) };
+            int count = MaxFish;
+            for (int i = 0; i < count; i++)
+            {
+                if (i >= starts.Length) { SpawnSchool(1); continue; }
+                var row = _roller.RollFish(_context.Regions.Current.id);
+                if (row == null) continue;
+                Vector2 p = starts[i];
+                p.y = 1 - p.y;
+                SpawnFish(row, Rect.NormalizedToPoint(cat.Water,p), _roller.NextFloat(), _roller.NextFloat());
+            }
+        }
 
         /// <summary>
         /// 업그레이드 전 생성 간격 (초)
@@ -181,12 +182,10 @@ namespace SplashKitty.InGame
             }
         }
 
-        public void Initialize(GameContext context, FishRoller roller, PondArea pond, ArtCatalog art)
+        public void Initialize(GameContext context, FishRoller roller)
         {
-            _art = art;
             _context = context;
             _roller = roller;
-            _pond = pond;
             LoadConsts(context.Tables);
             _pool = new ObjectPool<FishActor>(CreateFish, ActivateFish, DeactivateFish, DestroyFish,
                 collectionCheck: false, defaultCapacity: PoolDefaultCapacity, maxSize: PoolMaxSize);
@@ -237,7 +236,9 @@ namespace SplashKitty.InGame
             results.Clear();
             foreach (FishActor fish in _active)
             {
-                float distanceSqr = ((Vector2)fish.transform.position - point).sqrMagnitude;
+                Vector2 delta = (Vector2)fish.transform.position - point;
+                delta.y *= 1.12f;
+                float distanceSqr = delta.sqrMagnitude;
                 if (fish.IsCatchable && distanceSqr <= radiusSqr)
                 {
                     results.Add(fish);
@@ -281,7 +282,7 @@ namespace SplashKitty.InGame
             for (int i = _active.Count - 1; i >= 0; i--)
             {
                 FishActor fish = _active[i];
-                if (fish.Tick(dt, _roller.NextFloat())) continue;
+                if (fish.Tick(dt)) continue;
 
                 RemoveActiveAt(i);
                 _pool.Release(fish);
@@ -315,7 +316,18 @@ namespace SplashKitty.InGame
             FishRow row = _roller.RollFish(_context.Regions.Current.id);
             if (row == null) return;
 
-            Vector2 center = _pond.RandomPoint(SpawnMargin, _roller.NextFloat(), _roller.NextFloat());
+            Rect water = _cat.Water;
+            Vector2 center = water.center;
+            float best = -float.MaxValue;
+            for (int n = 0; n < 14; n++)
+            {
+                Vector2 candidate = Rect.NormalizedToPoint(water, new Vector2(_roller.NextFloat(), _roller.NextFloat()));
+                float gap = Vector2.Distance(candidate, _cat.Position + Vector2.up * (62*_cat.Unit)) - 74*_cat.Unit;
+                var nearest = FindNearestCatchable(candidate);
+                if (nearest) gap = Mathf.Min(gap, Vector2.Distance(nearest.transform.position, candidate));
+                if (gap > best) { best = gap; center = candidate; }
+                if (best > 46*_cat.Unit) break;
+            }
             float heading = _roller.NextFloat();
             float speed = _roller.NextFloat();
 
@@ -340,14 +352,11 @@ namespace SplashKitty.InGame
         private void SpawnFish(FishRow row, Vector2 position, float headingRandom, float speedRandom)
         {
             int sizeIndex = _roller.RollSizeIndex();
-            float sizeScale = _context.Tables.SizeGrades[sizeIndex].visualScale;
             Color? glow = GetGlowColor(row);
-            Sprite sprite = _art != null ? _art.Get(row.spriteKey) : null;
-            Color tint = GetBodyTint(row, sprite);
             FishActor fish = _pool.Get();
 
-            fish.Spawn(row, sprite, sizeIndex, sizeScale, tint, glow,
-                position, _lifetime, _pond, headingRandom, speedRandom);
+            fish.Spawn(row, sizeIndex, glow,
+                position, _lifetime, _cat, headingRandom, speedRandom);
             _active.Add(fish);
         }
 
@@ -359,10 +368,5 @@ namespace SplashKitty.InGame
             return ColorUtil.Parse(rarity.color).WithAlpha(GlowAlpha);
         }
 
-        private static Color GetBodyTint(FishRow row, Sprite sprite)
-        {
-            Color speciesColor = ColorUtil.Parse(row.color);
-            return sprite != null ? Color.Lerp(Color.white, speciesColor, ArtTintStrength) : speciesColor;
-        }
     }
 }

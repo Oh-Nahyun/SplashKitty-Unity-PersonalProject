@@ -1,452 +1,209 @@
-using SplashKitty.Core;
-using SplashKitty.Data;
+﻿using SplashKitty.Data;
 using UnityEngine;
+using static UnityEngine.Mathf;
 
 namespace SplashKitty.InGame
 {
     public class FishActor : MonoBehaviour
     {
-        private enum State
-        {
-            /// <summary>
-            /// 헤엄치는 중
-            /// </summary>
-            Swimming,
-
-            /// <summary>
-            /// 사라지는 중
-            /// </summary>
-            Leaving,
-
-            /// <summary>
-            /// 잡혀서 날아가는 중
-            /// </summary>
-            Flying,
-
-            /// <summary>
-            /// 고양이에게 매달린 중
-            /// </summary>
-            Clinging,
-        }
-
-        /// <summary>
-        /// 등장 페이드인 시간 (초)
-        /// </summary>
-        private const float FadeInTime = 0.35f;
-
-        /// <summary>
-        /// 퇴장 페이드아웃 시간 (초)
-        /// </summary>
-        private const float LeaveTime = 0.6f;
-
-        /// <summary>
-        /// 퇴장하며 줄어드는 크기 비율
-        /// </summary>
-        private const float LeaveShrink = 0.3f;
-
-        /// <summary>
-        /// 잡혀서 고양이에게 날아가는 시간 (초)
-        /// </summary>
-        private const float FlyTime = 0.32f;
-
-        /// <summary>
-        /// 날아가기 시작할 때 크기 배율
-        /// </summary>
-        private const float FlyStartScale = 1.15f;
-
-        /// <summary>
-        /// 날아가기 끝날 때 크기 배율
-        /// </summary>
-        private const float FlyEndScale = 0.75f;
-
-        /// <summary>
-        /// 날아가는 포물선 높이 (유닛)
-        /// </summary>
-        private const float CatchArcHeight = 0.9f;
-
-        /// <summary>
-        /// 고양이에게 매달려 있는 시간 (초)
-        /// </summary>
-        private const float ClingTime = 0.55f;
-
-        /// <summary>
-        /// 매달린 뒤 사라지는 페이드아웃 시간 (초)
-        /// </summary>
-        private const float ClingFadeTime = 0.25f;
-
-        /// <summary>
-        /// 매달려 흔들리는 속도 (rad/s)
-        /// </summary>
-        private const float WiggleSpeed = 40f;
-
-        /// <summary>
-        /// 매달려 흔들리는 최대 각도 (deg)
-        /// </summary>
-        private const float WiggleAngle = 6f;
-
-        /// <summary>
-        /// 크기 등급 배율을 곱하기 전 기본 크기 배율
-        /// </summary>
-        private const float BaseVisualScale = 0.9f;
-
-        /// <summary>
-        /// 몸통 스프라이트의 화면상 폭 (유닛)
-        /// </summary>
-        private const float BodyWorldWidth = 1.1f;
-
-        /// <summary>
-        /// 스프라이트 폭 하한 (유닛)
-        /// </summary>
-        private const float MinSpriteWidth = 0.01f;
-
-        /// <summary>
-        /// 방향 전환 속도 (deg/s)
-        /// </summary>
-        private const float TurnSpeed = 220f;
-
-        /// <summary>
-        /// 한 번에 꺾는 최대 각도 (deg)
-        /// </summary>
-        private const float MaxTurnAngle = 80f;
-
-        /// <summary>
-        /// 방향 전환 간격 최솟값 (초)
-        /// </summary>
-        private const float MinTurnInterval = 0.8f;
-
-        /// <summary>
-        /// 방향 전환 간격 최댓값 (초)
-        /// </summary>
-        private const float MaxTurnInterval = 2.5f;
-
-        /// <summary>
-        /// 헤엄 속도 최솟값 (유닛/초)
-        /// </summary>
-        private const float MinSpeed = 0.6f;
-
-        /// <summary>
-        /// 헤엄 속도 최댓값 (유닛/초)
-        /// </summary>
-        private const float MaxSpeed = 1.3f;
-
-        /// <summary>
-        /// 중심으로 방향을 돌리는 연못 정규화 거리
-        /// </summary>
-        private const float TurnBackDistance = 0.85f;
-
-        /// <summary>
-        /// 헤엄칠 때 몸통 정렬 순서
-        /// </summary>
-        private const int SwimOrder = 1;
-
-        /// <summary>
-        /// 잡혀서 날아갈 때 몸통 정렬 순서
-        /// </summary>
-        private const int CaughtOrder = 9;
-
-        /// <summary>
-        /// 광채 크기
-        /// </summary>
-        private static readonly Vector3 GlowScale = new(1.6f, 1.0f, 1f);
-
-        /// <summary>
-        /// 몸통 렌더러
-        /// </summary>
-        private SpriteRenderer _body;
-
-        /// <summary>
-        /// 희귀 등급 광채 렌더러
-        /// </summary>
-        private SpriteRenderer _glow;
-
-        /// <summary>
-        /// 현재 상태
-        /// </summary>
+        // Source sheet coordinates: pivot measured from the upper left of each crop.
+        private static readonly string[] Keys = { "fish_ryukin", "fish_kohaku", "fish_pink", "fish_blue", "fish_sanke", "fish_golden" };
+        private static readonly float[] Beats = {5.3f,4.6f,7.1f,6.2f,4.4f,4.1f};
+        private static readonly Vector4[] Crops = {
+            new(396,214,186,103), new(441,206,137,106), new(383,145,112,71),
+            new(425,149,147,71), new(411,193,136,87), new(448,194,187,92)
+        };
+        private static readonly Sprite[,] Parts = new Sprite[6,2];
+        private enum State { Swimming, Flying, Leaving }
         private State _state;
-
-        /// <summary>
-        /// 헤엄치는 연못 영역
-        /// </summary>
-        private PondArea _pond;
-
-        /// <summary>
-        /// 등장 뒤 지난 시간 (초)
-        /// </summary>
-        private float _age;
-
-        /// <summary>
-        /// 헤엄치다 퇴장하기까지의 시간 (초)
-        /// </summary>
-        private float _lifetime;
-
-        /// <summary>
-        /// 현재 상태로 바뀐 뒤 지난 시간 (초)
-        /// </summary>
-        private float _stateTime;
-
-        /// <summary>
-        /// 현재 진행 방향 (deg)
-        /// </summary>
-        private float _heading;
-
-        /// <summary>
-        /// 목표 진행 방향 (deg)
-        /// </summary>
-        private float _targetHeading;
-
-        /// <summary>
-        /// 헤엄 속도 (유닛/초)
-        /// </summary>
-        private float _speed;
-
-        /// <summary>
-        /// 다음 방향 전환까지 남은 시간 (초)
-        /// </summary>
-        private float _turnTimer;
-
-        /// <summary>
-        /// 크기 등급을 반영한 크기 배율
-        /// </summary>
-        private float _scale;
-
-        /// <summary>
-        /// 몸통 색
-        /// </summary>
-        private Color _bodyColor;
-
-        /// <summary>
-        /// 광채 색
-        /// </summary>
-        private Color _glowColor;
-
-        /// <summary>
-        /// 날아가기 시작한 위치
-        /// </summary>
-        private Vector3 _flyFrom;
-
-        /// <summary>
-        /// 매달릴 대상
-        /// </summary>
-        private Transform _clingAnchor;
-
-        /// <summary>
-        /// 매달릴 대상 기준 위치
-        /// </summary>
-        private Vector3 _clingOffset;
-
-        /// <summary>
-        /// 날아가기 시작할 때 각도 (deg)
-        /// </summary>
-        private float _flyRotationFrom;
-
-        /// <summary>
-        /// 매달렸을 때 각도 (deg)
-        /// </summary>
-        private float _clingRotation;
-
-        /// <summary>
-        /// 물고기 종 데이터
-        /// </summary>
+        private MainCatMotion _cat;
+        private SpriteRenderer _star;
+        private SpriteRenderer _body, _tail, _shade, _shadeTail, _wake, _glow;
+        private int _id;
+        private float _life;
+        private float _phase, _seed, _pace, _heading, _tailHeading, _age, _lifetime, _timer, _sign, _height;
+        private Vector2 _anchor, _from;
+        private Transform _catcher;
+        private Color _halo;
         public FishRow Fish { get; private set; }
-
-        /// <summary>
-        /// 크기 등급 인덱스
-        /// </summary>
         public int SizeIndex { get; private set; }
-
-        /// <summary>
-        /// 잡을 수 있는지 여부
-        /// </summary>
-        public int Generation { get; private set; }
-
         public bool IsCatchable => _state == State.Swimming;
-
-        /// <summary>
-        /// 매달릴 월드 위치
-        /// </summary>
-        private Vector3 ClingPosition => _clingAnchor != null ? _clingAnchor.position + _clingOffset : _flyFrom + _clingOffset;
+        public int Generation { get; private set; }
 
         public void Build()
         {
-            _glow = CreateRenderer("Glow", ProceduralSprites.SoftCircle);
-            _glow.transform.localScale = GlowScale;
-            _body = CreateRenderer("Body", null);
+            _body = PondArt.Layer(transform,"Body",2);
+            _tail = PondArt.Layer(transform,"Tail",1);
+            _shade = PondArt.Layer(transform,"Shadow",-3);
+            _shadeTail = PondArt.Layer(transform,"TailShadow",-4);
+            _wake = PondArt.Layer(transform,"Wake",2);
+            _glow = PondArt.Layer(transform,"Glow",0);
+            _star = PondArt.Layer(transform,"Glint",3);
+            _star.sprite = ProceduralSprites.Star;
+            _star.color = new Color(1,.94f,.62f);
+            _glow.sprite = ProceduralSprites.SoftCircle;
+            _glow.transform.localScale = new Vector3(80,50,1);
         }
 
-        private SpriteRenderer CreateRenderer(string childName, Sprite sprite)
+        private void SetParts()
         {
-            GameObject go = new(childName);
-            go.transform.SetParent(transform, false);
-            SpriteRenderer spriteRenderer = go.AddComponent<SpriteRenderer>();
-            spriteRenderer.sprite = sprite;
-            return spriteRenderer;
+            Vector4 crop = Crops[_id];
+            Texture2D tex = PondArt.Get("Fish"+_id).texture;
+            float joint = crop.z/crop.x;
+            float overlap = .012f;
+            for (int i=0;i<2;i++)
+            {
+                float left = i == 0 ? 0 : joint-overlap;
+                float width = i == 0 ? joint+overlap : 1-left;
+                if (!Parts[_id,i])
+                {
+                    var rect = new Rect(left*tex.width,0,width*tex.width,tex.height);
+                    var pivot = new Vector2((joint-left)/width,1-crop.w/crop.y);
+                    Parts[_id,i] = Sprite.Create(tex,rect,pivot,1,0,SpriteMeshType.FullRect);
+                }
+                var part = i == 0 ? _tail : _body;
+                var shade = i == 0 ? _shadeTail : _shade;
+                PondArt.Place(part,Parts[_id,i],60*width,60*crop.y/crop.x);
+                shade.sprite = part.sprite;
+                shade.transform.localScale = part.transform.localScale;
+                part.transform.localPosition = Vector2.right * (60*(joint-.57f));
+            }
         }
 
-        public void Spawn(FishRow fish, Sprite sprite, int sizeIndex, float sizeScale, Color bodyColor, Color? glowColor,
-            Vector2 position, float lifetime, PondArea pond, float randomA, float randomB)
+        public void Spawn(FishRow fish, int sizeIndex, Color? glow, Vector2 position, float lifetime,
+            MainCatMotion cat, float randomA, float randomB)
         {
             Generation++;
             Fish = fish;
             SizeIndex = sizeIndex;
-            _pond = pond;
-            _lifetime = lifetime;
-            _age = 0f;
+            _cat = cat;
+            _id = Max(0,System.Array.IndexOf(Keys,fish.spriteKey));
             _state = State.Swimming;
-            _scale = BaseVisualScale * sizeScale;
-            _bodyColor = bodyColor;
-            _glowColor = glowColor ?? Color.clear;
-            _glow.enabled = glowColor.HasValue;
-            SetSortingOrder(SwimOrder);
-            SetBodySprite(sprite);
-            _heading = randomA * 360f;
-            _targetHeading = _heading;
-            _speed = Mathf.Lerp(MinSpeed, MaxSpeed, randomB) / Mathf.Sqrt(sizeScale);
-            _turnTimer = Mathf.Lerp(MinTurnInterval, MaxTurnInterval, randomB);
-            transform.SetPositionAndRotation(position, Quaternion.Euler(0f, 0f, _heading));
-            transform.localScale = Vector3.one * _scale;
-            ApplyAlpha(0f);
+            _anchor = Rect.PointToNormalized(cat.Water,position);
+            // Stagger expiry so the opening school does not disappear on one frame.
+            _life = cat.Started ? 0 : -randomB * lifetime;
+            _lifetime = lifetime;
+            _age = cat.Started ? 0 : 2;
+            _seed = randomA*PI*2;
+            _phase = Random.value*PI*2;
+            _pace = 18+19*randomB;
+            Vector2 to = cat.Position + Vector2.up*(58*cat.Unit) - position;
+            _heading = _tailHeading = Atan2(-to.y,to.x)+(Random.value-.5f)*1.9f;
+            _halo = glow ?? Color.clear;
+            _glow.enabled = glow.HasValue;
+            _body.sortingOrder = 2;
+            _tail.sortingOrder = 1;
+            _shade.enabled = _shadeTail.enabled = true;
+            SetParts();
+            transform.position = position;
+            Tick(0);
         }
 
-        private void SetBodySprite(Sprite sprite)
-        {
-            _body.sprite = sprite != null ? sprite : ProceduralSprites.Fish;
-            float spriteWidth = Mathf.Max(MinSpriteWidth, _body.sprite.bounds.size.x);
-            _body.transform.localScale = Vector3.one * (BodyWorldWidth / spriteWidth);
-        }
+        private static float Wrap(float a) => Atan2(Sin(a),Cos(a));
 
-        public bool Tick(float deltaTime, float random)
+        public bool Tick(float dt)
         {
-            _age += deltaTime;
-            _stateTime += deltaTime;
-            switch (_state)
+            dt = Min(dt,.08f);
+            _timer += dt;
+            float u = _cat.Unit;
+            if (_state == State.Flying)
             {
-                case State.Swimming:
-                    return TickSwimming(deltaTime, random);
-                case State.Leaving:
-                    return TickLeaving(deltaTime, random);
-                case State.Flying:
-                    return TickFlying();
-                case State.Clinging:
-                    return TickClinging();
-                default:
-                    return false;
-            }
-        }
-
-        private bool TickSwimming(float deltaTime, float random)
-        {
-            Swim(deltaTime, random);
-            ApplyAlpha(Mathf.Clamp01(_age / FadeInTime));
-            if (_age >= _lifetime)
-            {
-                BeginLeave();
-            }
-            return true;
-        }
-
-        private bool TickLeaving(float deltaTime, float random)
-        {
-            float t = Mathf.Clamp01(_stateTime / LeaveTime);
-
-            Swim(deltaTime, random);
-            transform.localScale = Vector3.one * (_scale * (1f - LeaveShrink * t));
-            ApplyAlpha(1f - t);
-            return t < 1f;
-        }
-
-        private bool TickFlying()
-        {
-            float t = Mathf.Clamp01(_stateTime / FlyTime);
-            float eased = 1f - (1f - t) * (1f - t);
-            Vector3 position = Vector3.Lerp(_flyFrom, ClingPosition, eased);
-            float rotation = Mathf.LerpAngle(_flyRotationFrom, _clingRotation, eased);
-
-            position.y += Mathf.Sin(t * Mathf.PI) * CatchArcHeight;
-            transform.SetPositionAndRotation(position, Quaternion.Euler(0f, 0f, rotation));
-            transform.localScale = Vector3.one * (_scale * Mathf.Lerp(FlyStartScale, FlyEndScale, t));
-            ApplyAlpha(1f);
-            if (t >= 1f)
-            {
-                _state = State.Clinging;
-                _stateTime = 0f;
-            }
-            return true;
-        }
-
-        private bool TickClinging()
-        {
-            float wiggle = Mathf.Sin(_stateTime * WiggleSpeed) * WiggleAngle * (1f - _stateTime / ClingTime);
-            float fadeStart = ClingTime - ClingFadeTime;
-            float alpha = _stateTime < fadeStart ? 1f : 1f - (_stateTime - fadeStart) / ClingFadeTime;
-
-            transform.SetPositionAndRotation(ClingPosition, Quaternion.Euler(0f, 0f, _clingRotation + wiggle));
-            ApplyAlpha(alpha);
-            return _stateTime < ClingTime;
-        }
-
-        private void Swim(float deltaTime, float random)
-        {
-            _turnTimer -= deltaTime;
-            if (_turnTimer <= 0f)
-            {
-                _targetHeading = _heading + Mathf.Lerp(-MaxTurnAngle, MaxTurnAngle, random);
-                _turnTimer = Mathf.Lerp(MinTurnInterval, MaxTurnInterval, random);
+                float k = Clamp01(_timer/.56f);
+                Vector2 end = _catcher ? (Vector2)_catcher.position : _from;
+                Vector2 pos = Vector2.Lerp(_from,end+Vector2.up*(27*u),k);
+                pos += new Vector2(Sin(k*PI)*42*_sign,4*k*(1-k)*_height)*u;
+                transform.SetPositionAndRotation(pos,PondArt.Rotation(_heading+_sign*k*4.8f));
+                transform.localScale = Vector3.one*(u*(1-k*k));
+                _tail.transform.localRotation = PondArt.Rotation(.26f*Sin(_phase+k*9));
+                return k < 1;
             }
 
-            Vector2 position = transform.position;
-            if (_pond.NormalizedDistance(position) > TurnBackDistance)
+            bool idle = !_cat.Started;
+            _age += dt;
+            if (!idle) _life += dt;
+            if (_life >= _lifetime) BeginLeave();
+            float beat = Time.time*.78f+_seed;
+            Swim(dt,beat,idle,u);
+            _tailHeading += Wrap(_heading-_tailHeading)*(1-Exp(-7*dt));
+            _phase += dt*Beats[_id]*(idle?.76f:1)*(1+.14f*Sin(beat));
+            float alpha = _state == State.Leaving ? Clamp01(1-_timer/.4f) : 1;
+            float size = (_id == 5 ? 1.13f : .84f+_seed*.022f)*Min(1,_age*3+.28f);
+            transform.localScale = Vector3.one*(u*size);
+            transform.rotation = PondArt.Rotation(_heading+.055f*Sin(_phase-.85f));
+            float sweep = .26f*Sin(_phase)+Clamp(Wrap(_tailHeading-_heading),-.32f,.32f);
+            _tail.transform.localRotation = _shadeTail.transform.localRotation = PondArt.Rotation(sweep);
+            _body.color = _tail.color = new Color(1,1,1,alpha);
+            _glow.color = _halo*new Color(1,1,1,alpha);
+            float depth = 1+.16f*Sin(Time.time*1.1f+_seed);
+            Vector3 shadow = new Vector3(-6,-9,0)*(depth*u);
+            _shade.transform.position = _shadeTail.transform.position = _body.transform.position+shadow;
+            _shade.color = _shadeTail.color = new Color(.024f,.306f,.376f,.24f/depth*alpha);
+            float wave = Repeat(Time.time*.39f+_seed,1);
+            _wake.enabled = wave < .67f;
+            if (_wake.enabled)
             {
-                TurnTowardPondCenter(position);
+                float width = 80*(14+12*wave)/18;
+                PondArt.Place(_wake,PondArt.Get("Wake"),width,width);
+                _wake.transform.localPosition = Vector2.right*13;
+                _wake.color = new Color(1,1,1,.56f*Sin(wave/.67f*PI)*alpha);
             }
-
-            _heading = Mathf.MoveTowardsAngle(_heading, _targetHeading, TurnSpeed * deltaTime);
-            float rad = _heading * Mathf.Deg2Rad;
-            Vector2 velocity = new Vector2(Mathf.Cos(rad), Mathf.Sin(rad)) * _speed;
-            transform.SetPositionAndRotation(position + velocity * deltaTime, Quaternion.Euler(0f, 0f, _heading));
+            _star.enabled = _id == 5;
+            if (_star.enabled)
+            {
+                _star.transform.position = transform.position + new Vector3(-14,11,0)*u;
+                _star.transform.localScale = Vector3.one*((12+4*Sin(Time.time*5))/size);
+            }
+            return alpha > 0;
         }
 
-        private void TurnTowardPondCenter(Vector2 position)
+        private void Swim(float dt, float beat, bool idle, float u)
         {
-            Vector2 toCenter = _pond.Center - position;
-            _targetHeading = Mathf.Atan2(toCenter.y, toCenter.x) * Mathf.Rad2Deg;
+            if (idle)
+            {
+                float p = beat*.78f+_seed;
+                transform.position = Rect.NormalizedToPoint(_cat.Water,_anchor)+new Vector2(13*Sin(p),-10*Cos(p))*u;
+                _heading = Atan2(-10*Sin(p),13*Cos(p));
+                return;
+            }
+            Rect b = _cat.Water;
+            Vector2 pos = transform.position;
+            float Edge(float distance) => Clamp01(1-distance/(35*u));
+            Vector2 steer = new(Edge(pos.x-b.xMin)-Edge(b.xMax-pos.x),Edge(b.yMax-pos.y)-Edge(pos.y-b.yMin));
+            Vector2 away = new(pos.x-_cat.Position.x,1.19f*(_cat.Position.y-pos.y+64*u));
+            float gap = away.magnitude;
+            if (!_cat.IsDashing && gap>0 && gap<145*u)
+            {
+                steer += away*(Clamp01((145*u-gap)/(40*u))/gap);
+                if (gap<110*u) pos += new Vector2(away.x,-away.y/1.19f)*(Min(1,dt*5)*(110*u-gap)/gap);
+            }
+            float strength = steer.magnitude;
+            float turn = strength>.025f ? Wrap(Atan2(steer.y,steer.x)-_heading) : 0;
+            _heading += dt*(Clamp(turn*strength*3,-3.3f,3.3f)+.36f*Sin(beat*1.53f));
+            pos += new Vector2(Cos(_heading),-Sin(_heading))*(u*dt*_pace*(1+.19f*Sin(beat*2)));
+            transform.position = new Vector2(Clamp(pos.x,b.xMin,b.xMax),Clamp(pos.y,b.yMin,b.yMax));
+        }
+
+        public void BeginCatch(Transform anchor)
+        {
+            _state = State.Flying;
+            _timer = 0;
+            _from = transform.position;
+            _catcher = anchor;
+            _height = 82+Random.value*50;
+            _sign = Random.value>.5f ? 1 : -1;
+            _body.sortingOrder = 11;
+            _tail.sortingOrder = 10;
+            _body.color = _tail.color = Color.white;
+            _star.enabled = _shade.enabled = _shadeTail.enabled = _wake.enabled = _glow.enabled = false;
         }
 
         public void BeginLeave()
         {
-            if (_state != State.Swimming) return;
-
+            if (!IsCatchable) return;
             _state = State.Leaving;
-            _stateTime = 0f;
+            _timer = 0;
         }
 
-        public void BeginCatch(Transform anchor, Vector3 offset, float clingRotation)
-        {
-            _state = State.Flying;
-            _stateTime = 0f;
-            _flyFrom = transform.position;
-            _clingAnchor = anchor;
-            _clingOffset = offset;
-            _flyRotationFrom = _heading;
-            _clingRotation = clingRotation;
-            SetSortingOrder(CaughtOrder);
-        }
-
-        public void ResetForPool()
-        {
-            _clingAnchor = null;
-            transform.rotation = Quaternion.identity;
-        }
-
-        private void SetSortingOrder(int bodyOrder)
-        {
-            _body.sortingOrder = bodyOrder;
-            _glow.sortingOrder = bodyOrder - 1;
-        }
-
-        private void ApplyAlpha(float alpha)
-        {
-            _body.color = _bodyColor.WithAlpha(alpha);
-            _glow.color = _glowColor.WithAlpha(_glowColor.a * alpha);
-        }
+        public void ResetForPool() => _catcher = null;
     }
 }
