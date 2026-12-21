@@ -1,4 +1,4 @@
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using SplashKitty.Data;
 using SplashKitty.OutGame;
 using UnityEngine;
@@ -63,7 +63,7 @@ namespace SplashKitty.InGame
         /// <summary>
         /// 메인 고양이
         /// </summary>
-        private CatView _cat;
+        private MainCatMotion _cat;
 
         /// <summary>
         /// 파동 1회에 필요한 찰박 수
@@ -119,7 +119,7 @@ namespace SplashKitty.InGame
         }
 
         public void Initialize(GameContext context, FishSpawner spawner, CatchService catchService,
-            SplashEffects splashes, CatView cat)
+            SplashEffects splashes, MainCatMotion cat)
         {
             _context = context;
             _spawner = spawner;

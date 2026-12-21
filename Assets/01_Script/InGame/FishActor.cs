@@ -257,6 +257,8 @@ namespace SplashKitty.InGame
         /// <summary>
         /// 잡을 수 있는지 여부
         /// </summary>
+        public int Generation { get; private set; }
+
         public bool IsCatchable => _state == State.Swimming;
 
         /// <summary>
@@ -283,6 +285,7 @@ namespace SplashKitty.InGame
         public void Spawn(FishRow fish, Sprite sprite, int sizeIndex, float sizeScale, Color bodyColor, Color? glowColor,
             Vector2 position, float lifetime, PondArea pond, float randomA, float randomB)
         {
+            Generation++;
             Fish = fish;
             SizeIndex = sizeIndex;
             _pond = pond;

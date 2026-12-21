@@ -1,4 +1,4 @@
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using SplashKitty.Data;
 using SplashKitty.OutGame;
 using UnityEngine;
@@ -35,36 +35,10 @@ namespace SplashKitty.InGame
         /// <summary>
         /// 메인 고양이 대비 동료 고양이 크기 배율
         /// </summary>
-        private const float HelperScale = 0.6f;
-
-        /// <summary>
-        /// 메인 고양이 크기, 동료 크기 계산 기준 (유닛)
-        /// </summary>
-        private const float MainCatSize = 2.1f;
-
-        /// <summary>
-        /// 메인 고양이 기준 튜브 폭 (유닛)
-        /// </summary>
-        private const float RingWidth = 3.8f;
-
-        /// <summary>
-        /// 메인 고양이 기준 고양이 아래 튜브 높이 (유닛)
-        /// </summary>
-        private const float RingOffsetY = -0.6f;
-
-        /// <summary>
-        /// 동료 고양이 정렬 순서, 튜브는 하나 아래
-        /// </summary>
+        private const float HelperScale = .65f;
+        private const float HelperTravel = 30f;
         private const int HelperSortingOrder = 3;
 
-        /// <summary>
-        /// 동료 고양이 대시 속도 (유닛/초)
-        /// </summary>
-        private const float HelperDashSpeed = 9f;
-
-        /// <summary>
-        /// 동료 고양이 처음 배치 호 시작 각도 (deg)
-        /// </summary>
         private const float ArcStartDeg = -60f;
 
         /// <summary>
@@ -95,7 +69,7 @@ namespace SplashKitty.InGame
         /// <summary>
         /// 배치된 동료 고양이 목록
         /// </summary>
-        private readonly List<CatRider> _riders = new();
+        private readonly List<MainCatMotion> _riders = new();
 
         /// <summary>
         /// 동료별 다음 찰박까지 지난 시간 (초)
@@ -235,21 +209,12 @@ namespace SplashKitty.InGame
         {
             int index = _riders.Count;
             CatSkin skin = _skins[index % _skins.Length];
-            FloatBobbing floatRoot = new GameObject($"HelperCat_{index + 1}").AddComponent<FloatBobbing>();
-            Transform root = floatRoot.transform;
-            PawStrikeView paw = new GameObject($"HelperPaw_{index + 1}").AddComponent<PawStrikeView>();
-            CatRider rider = floatRoot.gameObject.AddComponent<CatRider>();
-
-            root.SetParent(transform, false);
-            paw.transform.SetParent(transform, false);
-            floatRoot.SetOrigin(StartPosition(index));
-            CreateRing(root);
-
-            CatView cat = CreateCat(root, skin);
-
-            paw.Initialize(root, null, null, HelperScale, HelperSortingOrder);
-            paw.SetFurColor(skin.Paw);
-            rider.Initialize(floatRoot, cat, paw, _splashes, _bounds, HelperDashSpeed);
+            var root = new GameObject($"HelperCat_{index + 1}");
+            root.transform.SetParent(transform, false);
+            root.AddComponent<UnityEngine.Rendering.SortingGroup>().sortingOrder = HelperSortingOrder;
+            var rider = root.AddComponent<MainCatMotion>();
+            rider.Build(Camera.main, _spawner, skin.Paw.r > .5f ? 1 : 0, Color.white,
+                HelperScale, HelperTravel, _ringSprite, StartPosition(index));
             rider.Struck += (point, kind, radius) => HandleStruck(rider, point, radius);
             _riders.Add(rider);
             _timers.Add(0f);
@@ -265,38 +230,15 @@ namespace SplashKitty.InGame
             return new Vector3(x, y, 0f);
         }
 
-        private void CreateRing(Transform parent)
-        {
-            if (_ringSprite == null) return;
-
-            SpriteRenderer ring = new GameObject("SwimRing").AddComponent<SpriteRenderer>();
-            Transform ringTransform = ring.transform;
-
-            ringTransform.SetParent(parent, false);
-            ringTransform.localPosition = new Vector3(0f, RingOffsetY * HelperScale, 0f);
-            ringTransform.localScale = Vector3.one * (RingWidth * HelperScale / _ringSprite.bounds.size.x);
-            ring.sprite = _ringSprite;
-            ring.sortingOrder = HelperSortingOrder - 1;
-        }
-
-        private static CatView CreateCat(Transform parent, CatSkin skin)
-        {
-            CatView cat = new GameObject("Cat").AddComponent<CatView>();
-
-            cat.transform.SetParent(parent, false);
-            cat.Build(skin.Idle, skin.Happy, Color.white, MainCatSize * HelperScale, HelperSortingOrder);
-            return cat;
-        }
-
-        private void HandleStruck(CatRider rider, Vector2 point, float radius)
+        private void HandleStruck(MainCatMotion rider, Vector2 point, float radius)
         {
             _splashes.PlayPawSplash(point, radius);
             _spawner.FindCatchablesInRadius(point, radius, _hits);
             if (_hits.Count == 0) return;
 
-            if (_catchService.CatchAll(_hits, rider.Cat.transform, point, CatchKind.Helper) > 0)
+            if (_catchService.CatchAll(_hits, rider.transform, point, CatchKind.Helper) > 0)
             {
-                rider.Cat.PlayCatch();
+                rider.PlayCatch();
             }
         }
 
@@ -305,7 +247,6 @@ namespace SplashKitty.InGame
             int last = _riders.Count - 1;
 
             Destroy(_riders[last].gameObject);
-            Destroy(_riders[last].Paw.gameObject);
             _riders.RemoveAt(last);
             _timers.RemoveAt(last);
         }

@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using SplashKitty.Data;
 using SplashKitty.OutGame;
@@ -66,7 +66,7 @@ namespace SplashKitty.InGame
         /// <summary>
         /// 튜브를 탄 메인 고양이
         /// </summary>
-        private CatRider _rider;
+        private MainCatMotion _rider;
 
         /// <summary>
         /// 화면 좌표가 UI 위인지 판단하는 함수
@@ -107,7 +107,7 @@ namespace SplashKitty.InGame
         /// 업그레이드를 반영한 앞발 반경 (유닛)
         /// </summary>
         private float PawRadius =>
-            _baseRadius * (1f + (float)(_context.Upgrades.GetEffect(UpgradeEffectType.PawRadius) / 100d));
+            42f * _rider.Unit * (_baseRadius / .9f) * (1f + (float)(_context.Upgrades.GetEffect(UpgradeEffectType.PawRadius) / 100d));
 
         /// <summary>
         /// 자동 찰박 속도 증가 (%)
@@ -145,7 +145,7 @@ namespace SplashKitty.InGame
         }
 
         public void Initialize(Camera targetCamera, GameContext context, FishSpawner spawner, CatchService catchService,
-            SplashEffects splashes, EchoResonance echo, CatRider rider, Func<Vector2, bool> isPointerOverUi)
+            SplashEffects splashes, EchoResonance echo, MainCatMotion rider, Func<Vector2, bool> isPointerOverUi)
         {
             GameTables tables = context.Tables;
 
@@ -167,6 +167,13 @@ namespace SplashKitty.InGame
         private bool TryReadClickPoint(out Vector2 point)
         {
             point = Vector2.zero;
+            if (Input.GetKeyDown(KeyCode.Space))
+            {
+                var fish = _spawner.FindNearestCatchable(_rider.Position);
+                if (!fish) return false;
+                point = fish.transform.position;
+                return true;
+            }
             if (!Input.GetMouseButtonDown(0)) return false;
 
             Vector2 screen = Input.mousePosition;
@@ -213,9 +220,9 @@ namespace SplashKitty.InGame
             _spawner.FindCatchablesInRadius(point, radius, _hits);
             if (_hits.Count == 0) return;
 
-            if (_catchService.CatchAll(_hits, _rider.Cat.transform, point, kind) > 0)
+            if (_catchService.CatchAll(_hits, _rider.transform, point, kind) > 0)
             {
-                _rider.Cat.PlayCatch();
+                _rider.PlayCatch();
             }
         }
     }

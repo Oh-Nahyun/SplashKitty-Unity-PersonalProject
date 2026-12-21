@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Threading;
 using System.Threading.Tasks;
 using SplashKitty.Core;
@@ -47,40 +47,6 @@ namespace SplashKitty.InGame
         /// </summary>
         private const float HudBottomPixels = 170f;
 
-        /// <summary>
-        /// 메인 고양이 크기 (유닛)
-        /// </summary>
-        private const float MainCatSize = 2.1f;
-
-        /// <summary>
-        /// 메인 고양이 정렬 순서
-        /// </summary>
-        private const int MainCatSortingOrder = 6;
-
-        /// <summary>
-        /// 메인 고양이 대시 속도 (유닛/초)
-        /// </summary>
-        private const float MainCatDashSpeed = 16f;
-
-        /// <summary>
-        /// 튜브 폭 (유닛)
-        /// </summary>
-        private const float SwimRingWidth = 3.8f;
-
-        /// <summary>
-        /// 고양이 기준 튜브 높이 (유닛)
-        /// </summary>
-        private const float SwimRingOffsetY = -0.6f;
-
-        /// <summary>
-        /// 튜브 정렬 순서
-        /// </summary>
-        private const int SwimRingSortingOrder = 5;
-
-        /// <summary>
-        /// 연못 중심에서 메인 고양이까지 왼쪽, 위쪽 거리의 반지름 비율
-        /// </summary>
-        private static readonly Vector2 MainCatOffset = new(0.12f, 0.3f);
 
         /// <summary>
         /// 고양이 이동 범위의 플레이 영역 대비 왼쪽, 오른쪽 여백 (유닛)
@@ -130,12 +96,9 @@ namespace SplashKitty.InGame
         /// <summary>
         /// 메인 고양이
         /// </summary>
-        private CatView _mainCat;
+        private MainCatMotion _mainCat;
 
-        /// <summary>
-        /// 메인 고양이 앞발
-        /// </summary>
-        private PawStrikeView _mainPaw;
+
 
         /// <summary>
         /// 인게임 HUD
@@ -257,15 +220,15 @@ namespace SplashKitty.InGame
             BuildPond(area, targetCamera);
             BuildFishSpawner(area);
 
-            FloatBobbing mainCatFloat = BuildMainCat(area);
+            _mainCat = CreateChild<MainCatMotion>("MainCatFloat");
+            _mainCat.Build(targetCamera, _spawner, SavedSkinIndex(), mainCatColor);
             SplashEffects splashes = BuildSplashes(playArea);
             Rect catBounds = ComputeCatBounds(playArea);
-            CatRider mainRider = BuildMainRider(mainCatFloat, splashes, catBounds);
             EchoResonance echo = BuildEcho(catchService, splashes);
 
             BuildHelperCats(catchService, splashes, area, catBounds);
             BuildHud(targetCamera, catchService, echo);
-            BuildMainCatPaw(targetCamera, catchService, splashes, echo, mainRider);
+            BuildMainCatPaw(targetCamera, catchService, splashes, echo, _mainCat);
             ApplyCurrentRegion();
         }
 
@@ -335,38 +298,7 @@ namespace SplashKitty.InGame
             _spawner.Initialize(_context, roller, area, artCatalog);
         }
 
-        private FloatBobbing BuildMainCat(PondArea area)
-        {
-            FloatBobbing floatRoot = CreateChild<FloatBobbing>("MainCatFloat");
-            Vector2 offset = new(-area.Radii.x * MainCatOffset.x, area.Radii.y * MainCatOffset.y);
-            CatSkin skin = _skins[SavedSkinIndex()];
-
-            floatRoot.SetOrigin(area.Center + offset);
-            CreateSwimRing(floatRoot.transform);
-
-            _mainCat = new GameObject("Cat").AddComponent<CatView>();
-            _mainCat.transform.SetParent(floatRoot.transform, false);
-            _mainCat.Build(skin.Idle, skin.Happy, mainCatColor, MainCatSize, MainCatSortingOrder);
-            return floatRoot;
-        }
-
         private int SavedSkinIndex() => Mathf.Clamp(_context.Data.catSkinIndex, 0, _skins.Length - 1);
-
-        private void CreateSwimRing(Transform floatRoot)
-        {
-            Sprite ringSprite = GetSprite(ArtCatalog.Keys.SwimRing);
-
-            if (ringSprite == null) return;
-
-            SpriteRenderer ring = new GameObject("SwimRing").AddComponent<SpriteRenderer>();
-            Transform ringTransform = ring.transform;
-
-            ringTransform.SetParent(floatRoot, false);
-            ringTransform.localPosition = new Vector3(0f, SwimRingOffsetY, 0f);
-            ringTransform.localScale = Vector3.one * (SwimRingWidth / ringSprite.bounds.size.x);
-            ring.sprite = ringSprite;
-            ring.sortingOrder = SwimRingSortingOrder;
-        }
 
         private SplashEffects BuildSplashes(Rect playArea)
         {
@@ -374,19 +306,6 @@ namespace SplashKitty.InGame
 
             splashes.Initialize(_mainCat.transform, playArea);
             return splashes;
-        }
-
-        private CatRider BuildMainRider(FloatBobbing mainCatFloat, SplashEffects splashes, Rect catBounds)
-        {
-            CatRider rider = mainCatFloat.gameObject.AddComponent<CatRider>();
-            Sprite handSprite = GetSprite(ArtCatalog.Keys.Paw);
-            Sprite armSprite = GetSprite(ArtCatalog.Keys.PawArm);
-
-            _mainPaw = CreateChild<PawStrikeView>("PawStrike");
-            _mainPaw.Initialize(mainCatFloat.transform, handSprite, armSprite, 1f, MainCatSortingOrder);
-            _mainPaw.SetFurColor(_skins[SavedSkinIndex()].Paw);
-            rider.Initialize(mainCatFloat, _mainCat, _mainPaw, splashes, catBounds, MainCatDashSpeed);
-            return rider;
         }
 
         private EchoResonance BuildEcho(CatchService catchService, SplashEffects splashes)
@@ -426,14 +345,13 @@ namespace SplashKitty.InGame
             int index = (_context.Data.catSkinIndex + 1) % _skins.Length;
 
             _context.Data.catSkinIndex = index;
-            _mainCat.SetSkin(_skins[index].Idle, _skins[index].Happy);
-            _mainPaw.SetFurColor(_skins[index].Paw);
+            _mainCat.SetSkin(index);
             _hud.SetSkinIcon(_skins[index].Idle);
             _saver.MarkDirty();
         }
 
         private void BuildMainCatPaw(Camera targetCamera, CatchService catchService, SplashEffects splashes,
-            EchoResonance echo, CatRider mainRider)
+            EchoResonance echo, MainCatMotion mainRider)
         {
             MainCatPaw paw = CreateChild<MainCatPaw>("MainCatPaw");
 

@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using UnityEngine;
 
 namespace SplashKitty.InGame
@@ -20,10 +20,6 @@ namespace SplashKitty.InGame
         /// </summary>
         private const float StandStillDistance = 0.15f;
 
-        /// <summary>
-        /// 어깨에서 내리치는 지점까지 기본 거리, 메인 고양이 기준 (유닛)
-        /// </summary>
-        private const float PawReach = 1.0f;
 
         /// <summary>
         /// 출발 지점에 물결이 생기는 최소 이동 거리 (유닛)
@@ -89,6 +85,15 @@ namespace SplashKitty.InGame
         /// 예약된 찰박까지 남은 시간 (초)
         /// </summary>
         private float _pendingTimer;
+        private float _duration;
+        private float _since = 1f;
+
+        private void LateUpdate()
+        {
+            float phase = _isStrikePending ? Mathf.Clamp01(1 - _pendingTimer / _duration) : 0;
+            float reach = _isStrikePending ? PawStrikeView.Extension(phase) : PawStrikeView.Recovery(_since);
+            _paw.Pose(_pendingSide, reach, Mathf.Sin(phase * Mathf.PI), 0);
+        }
 
         /// <summary>
         /// 앞발이 물에 닿은 순간 알림, 지점 / 주체 / 반경 (유닛)
@@ -100,10 +105,6 @@ namespace SplashKitty.InGame
         /// </summary>
         public CatView Cat => _cat;
 
-        /// <summary>
-        /// 앞발 내리치기 표시
-        /// </summary>
-        public PawStrikeView Paw => _paw;
 
         /// <summary>
         /// 탈것 현재 위치
@@ -117,6 +118,7 @@ namespace SplashKitty.InGame
 
         private void Update()
         {
+            _since += Time.deltaTime;
             if (!_isStrikePending) return;
 
             _pendingTimer -= Time.deltaTime;
@@ -146,7 +148,11 @@ namespace SplashKitty.InGame
 
             Vector3 from = _float.Origin;
             float side = point.x >= from.x ? 1f : -1f;
-            Vector3 target = ClampToBounds(_paw.OwnerPositionFor(point, side, PawReach), from.z);
+            if (point.x > _bounds.xMax) side = 1;
+            if (point.x < _bounds.xMin) side = -1;
+            Vector3 tip = new Vector3(side * _paw.ContactX, _paw.ContactY, 0);
+            Vector3 offset = _paw.transform.localPosition + tip * _paw.transform.localScale.x;
+            Vector3 target = ClampToBounds((Vector3)point - offset, from.z);
             float dashTime = DashTo(from, target);
 
             _isStrikePending = true;
@@ -154,7 +160,7 @@ namespace SplashKitty.InGame
             _pendingSide = side;
             _pendingRadius = radius;
             _pendingKind = kind;
-            _pendingTimer = dashTime;
+            _pendingTimer = _duration = dashTime;
             if (dashTime <= 0f)
             {
                 Strike();
@@ -189,7 +195,7 @@ namespace SplashKitty.InGame
         private void Strike()
         {
             _isStrikePending = false;
-            _paw.Play(_pendingPoint, _pendingSide, _pendingRadius);
+            _since = 0;
             _cat.PlaySwipe();
             Struck?.Invoke(_pendingPoint, _pendingKind, _pendingRadius);
         }
