@@ -17,5 +17,10 @@
   { "key": "combo_bonus_max", "value": 1.0 },
   { "key": "echo_charge_required", "value": 3 },
   { "key": "echo_delay", "value": 0.35 },
-  { "key": "echo_base_radius", "value": 1.6 }
+  { "key": "echo_base_radius", "value": 1.6 },
+  { "key": "auto_splash_interval", "value": 2.5 },
+  { "key": "auto_splash_min_interval", "value": 0.35 },
+  { "key": "auto_splash_idle_delay", "value": 1.2 },
+  { "key": "helper_paw_radius", "value": 0.6 },
+  { "key": "school_spread", "value": 0.7 }
 ] }

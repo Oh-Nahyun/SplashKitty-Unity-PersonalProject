@@ -27,53 +27,84 @@ namespace SplashKitty.InGame
     public class HelperCats : MonoBehaviour
     {
         /// <summary>
-        /// 동료 고양이 배치 호 시작 각도 (deg)
+        /// 메인 고양이 대비 동료 고양이 크기 배율
+        /// </summary>
+        private const float HelperScale = 0.6f;
+
+        /// <summary>
+        /// 메인 고양이 크기, 동료 크기 계산 기준 (유닛)
+        /// </summary>
+        private const float MainCatSize = 2.1f;
+
+        /// <summary>
+        /// 메인 고양이 기준 연잎 폭 (유닛)
+        /// </summary>
+        private const float LilyPadWidth = 3.2f;
+
+        /// <summary>
+        /// 위에서 비스듬히 본 연잎 세로 비율
+        /// </summary>
+        private const float LilyPadAspect = 0.72f;
+
+        /// <summary>
+        /// 메인 고양이 기준 고양이 아래 연잎 높이 (유닛)
+        /// </summary>
+        private const float LilyPadOffsetY = -0.5f;
+
+        /// <summary>
+        /// 동료 고양이 정렬 순서, 연잎은 하나 아래
+        /// </summary>
+        private const int HelperSortingOrder = 3;
+
+        /// <summary>
+        /// 동료 고양이 대시 속도 (유닛/초)
+        /// </summary>
+        private const float HelperDashSpeed = 9f;
+
+        /// <summary>
+        /// 동료 고양이 처음 배치 호 시작 각도 (deg)
         /// </summary>
         private const float ArcStartDeg = -60f;
 
         /// <summary>
-        /// 동료 고양이 배치 호 각도 범위 (deg)
+        /// 동료 고양이 처음 배치 호 각도 범위 (deg)
         /// </summary>
         private const float ArcSpanDeg = 300f;
 
         /// <summary>
-        /// 연못 둘레에서 안쪽으로 들어간 거리 (유닛)
+        /// 처음 배치 위치의 연못 둘레 안쪽 거리 (유닛)
         /// </summary>
-        private const float RimOffset = -0.6f;
+        private const float RimOffset = -1.2f;
 
         /// <summary>
-        /// 동료 고양이 크기 (유닛)
+        /// 동시에 배치될 수 있는 동료 수, 처음 배치 각도 계산용
         /// </summary>
-        private const float HelperSize = 0.75f;
+        private const int ArcSlots = 6;
 
         /// <summary>
-        /// 동료 고양이 정렬 순서
+        /// 동료 찰박 기본 주기 기본값 (초)
         /// </summary>
-        private const int HelperSortingOrder = 5;
+        private const double DefaultBaseInterval = 3;
 
         /// <summary>
-        /// 외형이 없을 때 임시 도형에 번갈아 칠할 색
+        /// 동료 앞발 반경 기본값 (유닛)
         /// </summary>
-        private static readonly Color[] Palette =
-        {
-            new(0.95f, 0.95f, 0.95f), new(0.35f, 0.35f, 0.38f), new(0.98f, 0.82f, 0.55f),
-            new(0.75f, 0.7f, 0.65f), new(0.98f, 0.66f, 0.4f),
-        };
+        private const double DefaultPawRadius = 0.6;
 
         /// <summary>
         /// 배치된 동료 고양이 목록
         /// </summary>
-        private readonly List<CatView> _cats = new();
+        private readonly List<CatRider> _riders = new();
 
         /// <summary>
-        /// 고양이별 포획 대기 시간 (초)
+        /// 동료별 다음 찰박까지 지난 시간 (초)
         /// </summary>
         private readonly List<float> _timers = new();
 
         /// <summary>
-        /// 한 마리 포획에 쓰는 물고기 목록
+        /// 찰박 범위 안 물고기 목록
         /// </summary>
-        private readonly List<FishActor> _single = new(1);
+        private readonly List<FishActor> _hits = new(8);
 
         /// <summary>
         /// 게임 시스템 묶음
@@ -91,44 +122,59 @@ namespace SplashKitty.InGame
         private CatchService _catchService;
 
         /// <summary>
+        /// 물보라 효과
+        /// </summary>
+        private SplashEffects _splashes;
+
+        /// <summary>
         /// 연못 영역
         /// </summary>
         private PondArea _pond;
 
         /// <summary>
-        /// 업그레이드 전 포획 주기 (초)
+        /// 동료가 대시로 갈 수 있는 월드 범위
         /// </summary>
-        private float _baseInterval;
+        private Rect _bounds;
 
         /// <summary>
-        /// 동료 고양이에게 번갈아 입힐 외형 목록
+        /// 동료에게 번갈아 입힐 외형 목록
         /// </summary>
         private CatSkin[] _skins;
 
         /// <summary>
-        /// 업그레이드를 반영한 포획 주기 (초)
+        /// 업그레이드 전 찰박 주기 (초)
+        /// </summary>
+        private float _baseInterval;
+
+        /// <summary>
+        /// 동료 앞발 반경 (유닛)
+        /// </summary>
+        private float _pawRadius;
+
+        /// <summary>
+        /// 업그레이드를 반영한 찰박 주기 (초)
         /// </summary>
         private float CatchInterval =>
             _baseInterval / (1f + (float)(_context.Upgrades.GetEffect(UpgradeEffectType.HelperSpeed) / 100d));
 
         private void Update()
         {
-            if (_context == null || _cats.Count == 0) return;
+            if (_context == null || _riders.Count == 0) return;
 
             float dt = Time.deltaTime;
             float interval = CatchInterval;
 
-            for (int i = 0; i < _cats.Count; i++)
+            for (int i = 0; i < _riders.Count; i++)
             {
                 _timers[i] += dt;
-                if (_timers[i] < interval) continue;
+                if (_timers[i] < interval || _riders[i].IsDashing) continue;
 
-                FishActor fish = _spawner.GetRandomCatchable();
+                FishActor fish = _spawner.FindNearestCatchable(_riders[i].Position);
 
                 if (fish == null) continue;
 
                 _timers[i] = 0f;
-                CatchSingle(_cats[i], fish);
+                _riders[i].RequestStrike(fish.transform.position, CatchKind.Helper, _pawRadius);
             }
         }
 
@@ -140,91 +186,127 @@ namespace SplashKitty.InGame
             }
         }
 
-        public void Initialize(GameContext context, FishSpawner spawner, CatchService catchService, PondArea pond,
-            CatSkin[] skins)
+        public void Initialize(GameContext context, FishSpawner spawner, CatchService catchService,
+            SplashEffects splashes, PondArea pond, Rect bounds, CatSkin[] skins)
         {
-            _skins = skins;
+            GameTables tables = context.Tables;
+
             _context = context;
             _spawner = spawner;
             _catchService = catchService;
+            _splashes = splashes;
             _pond = pond;
-            _baseInterval = (float)context.Tables.GetConst(GameConstKeys.HelperBaseInterval, 3);
-
+            _bounds = bounds;
+            _skins = skins;
+            _baseInterval = (float)tables.GetConst(GameConstKeys.HelperBaseInterval, DefaultBaseInterval);
+            _pawRadius = (float)tables.GetConst(GameConstKeys.HelperPawRadius, DefaultPawRadius);
             context.Upgrades.Changed += SyncCount;
             SyncCount();
-        }
-
-        private void CatchSingle(CatView cat, FishActor fish)
-        {
-            _single.Clear();
-            _single.Add(fish);
-            if (_catchService.CatchAll(_single, cat.transform, fish.transform.position, CatchKind.Helper) > 0)
-            {
-                cat.PlayCatch();
-            }
         }
 
         private void SyncCount()
         {
             int desired = (int)_context.Upgrades.GetEffect(UpgradeEffectType.HelperCount);
 
-            if (desired == _cats.Count) return;
+            if (desired == _riders.Count) return;
 
-            while (_cats.Count < desired)
+            while (_riders.Count < desired)
             {
-                AddCat();
+                AddRider();
             }
 
-            while (_cats.Count > desired)
+            while (_riders.Count > desired)
             {
-                RemoveLastCat();
+                RemoveLastRider();
             }
 
-            ArrangeAndStaggerTimers();
+            StaggerTimers();
         }
 
-        private void AddCat()
+        private void AddRider()
         {
-            GameObject go = new($"HelperCat_{_cats.Count + 1}");
+            int index = _riders.Count;
+            FloatBobbing floatRoot = new GameObject($"HelperCat_{index + 1}").AddComponent<FloatBobbing>();
+            Transform root = floatRoot.transform;
+            PawStrikeView paw = new GameObject($"HelperPaw_{index + 1}").AddComponent<PawStrikeView>();
+            CatRider rider = floatRoot.gameObject.AddComponent<CatRider>();
 
-            go.transform.SetParent(transform, false);
+            root.SetParent(transform, false);
+            paw.transform.SetParent(transform, false);
+            floatRoot.SetOrigin(StartPosition(index));
+            CreateLilyPad(root);
 
-            CatView cat = go.AddComponent<CatView>();
+            CatView cat = CreateCat(root, index);
 
-            if (_skins != null && _skins.Length > 0)
-            {
-                CatSkin skin = _skins[_cats.Count % _skins.Length];
-
-                cat.Build(skin.Idle, skin.Happy, Color.white, HelperSize, HelperSortingOrder);
-            }
-            else
-            {
-                cat.Build(null, null, Palette[_cats.Count % Palette.Length], HelperSize, HelperSortingOrder);
-            }
-
-            _cats.Add(cat);
+            paw.Initialize(root, null, null, HelperScale, HelperSortingOrder);
+            rider.Initialize(floatRoot, cat, paw, _splashes, _bounds, HelperDashSpeed);
+            rider.Struck += (point, kind, radius) => HandleStruck(rider, point, radius);
+            _riders.Add(rider);
             _timers.Add(0f);
         }
 
-        private void RemoveLastCat()
+        private Vector3 StartPosition(int index)
         {
-            int last = _cats.Count - 1;
+            float angle = ArcStartDeg + ArcSpanDeg * ((index % ArcSlots) + 0.5f) / ArcSlots;
+            Vector2 rim = _pond.PointOnRim(angle, RimOffset);
+            float x = Mathf.Clamp(rim.x, _bounds.xMin, _bounds.xMax);
+            float y = Mathf.Clamp(rim.y, _bounds.yMin, _bounds.yMax);
 
-            Destroy(_cats[last].gameObject);
-            _cats.RemoveAt(last);
+            return new Vector3(x, y, 0f);
+        }
+
+        private static void CreateLilyPad(Transform parent)
+        {
+            SpriteRenderer pad = new GameObject("LilyPad").AddComponent<SpriteRenderer>();
+            Sprite sprite = LilyPadArt.Sprite;
+            float width = LilyPadWidth * HelperScale / sprite.bounds.size.x;
+
+            pad.transform.SetParent(parent, false);
+            pad.transform.localPosition = new Vector3(0f, LilyPadOffsetY * HelperScale, 0f);
+            pad.transform.localScale = new Vector3(width, width * LilyPadAspect, 1f);
+            pad.sprite = sprite;
+            pad.sortingOrder = HelperSortingOrder - 1;
+        }
+
+        private CatView CreateCat(Transform parent, int index)
+        {
+            CatView cat = new GameObject("Cat").AddComponent<CatView>();
+            CatSkin skin = _skins.Length > 0 ? _skins[index % _skins.Length] : default;
+
+            cat.transform.SetParent(parent, false);
+            cat.Build(skin.Idle, skin.Happy, Color.white, MainCatSize * HelperScale, HelperSortingOrder);
+            return cat;
+        }
+
+        private void HandleStruck(CatRider rider, Vector2 point, float radius)
+        {
+            _splashes.PlayPawSplash(point, radius);
+            _spawner.FindCatchablesInRadius(point, radius, _hits);
+            if (_hits.Count == 0) return;
+
+            if (_catchService.CatchAll(_hits, rider.Cat.transform, point, CatchKind.Helper) > 0)
+            {
+                rider.Cat.PlayCatch();
+            }
+        }
+
+        private void RemoveLastRider()
+        {
+            int last = _riders.Count - 1;
+
+            Destroy(_riders[last].gameObject);
+            Destroy(_riders[last].Paw.gameObject);
+            _riders.RemoveAt(last);
             _timers.RemoveAt(last);
         }
 
-        private void ArrangeAndStaggerTimers()
+        private void StaggerTimers()
         {
             float interval = CatchInterval;
 
-            for (int i = 0; i < _cats.Count; i++)
+            for (int i = 0; i < _timers.Count; i++)
             {
-                float angle = ArcStartDeg + ArcSpanDeg * (i + 0.5f) / _cats.Count;
-
-                _cats[i].transform.position = _pond.PointOnRim(angle, RimOffset);
-                _timers[i] = interval * i / _cats.Count;
+                _timers[i] = interval * i / _timers.Count;
             }
         }
     }

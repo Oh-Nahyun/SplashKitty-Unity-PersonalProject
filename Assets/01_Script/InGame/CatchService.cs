@@ -22,6 +22,11 @@ namespace SplashKitty.InGame
         /// 동료 고양이
         /// </summary>
         Helper,
+
+        /// <summary>
+        /// 메인 고양이 자동 찰박
+        /// </summary>
+        Auto,
     }
 
     public readonly struct CatchBatch
@@ -149,7 +154,7 @@ namespace SplashKitty.InGame
 
             if (count == 0) return 0;
 
-            if (kind != CatchKind.Helper)
+            if (kind == CatchKind.Paw || kind == CatchKind.Echo)
             {
                 combo = AdvanceCombo(count);
                 bonus = PayComboBonus(total, combo);

@@ -60,6 +60,16 @@ namespace SplashKitty.OutGame
         /// 공명 범위 증가, 0이면 공명 미해금 (%)
         /// </summary>
         public const string EchoRadius = "EchoRadius";
+
+        /// <summary>
+        /// 자동 찰박 속도 증가, 0이면 자동 찰박 미해금 (%)
+        /// </summary>
+        public const string AutoSplash = "AutoSplash";
+
+        /// <summary>
+        /// 한 번에 함께 등장하는 물고기 추가 수
+        /// </summary>
+        public const string SchoolSize = "SchoolSize";
     }
 
     public enum UpgradeStatus

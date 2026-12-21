@@ -6,14 +6,14 @@ namespace SplashKitty.InGame
     public class PawStrikeView : MonoBehaviour
     {
         /// <summary>
-        /// 팔 정렬 순서
+        /// 고양이 정렬 순서 대비 팔, 올려 둔 앞발 정렬 순서 차이
         /// </summary>
-        private const int ArmOrder = 7;
+        private const int ArmOrderOffset = 1;
 
         /// <summary>
-        /// 발끝 정렬 순서
+        /// 고양이 정렬 순서 대비 발끝 정렬 순서 차이
         /// </summary>
-        private const int HandOrder = 8;
+        private const int HandOrderOffset = 2;
 
         /// <summary>
         /// 튜브에 올린 앞발 폭 (유닛)
@@ -146,6 +146,16 @@ namespace SplashKitty.InGame
         private float _handSize;
 
         /// <summary>
+        /// 메인 고양이 대비 앞발 크기 배율
+        /// </summary>
+        private float _scale = 1f;
+
+        /// <summary>
+        /// 팔, 올려 둔 앞발 정렬 순서
+        /// </summary>
+        private int _armOrder;
+
+        /// <summary>
         /// 내리칠 월드 위치
         /// </summary>
         private Vector3 _target;
@@ -178,19 +188,22 @@ namespace SplashKitty.InGame
             Apply();
         }
 
-        public void Initialize(Transform owner, Sprite handOverride, Sprite armOverride)
+        public void Initialize(Transform owner, Sprite handOverride, Sprite armOverride, float scale,
+            int catSortingOrder)
         {
             Sprite handSprite = handOverride != null ? handOverride : PawArt.Hand;
             Sprite armSprite = armOverride != null ? armOverride : PawArt.Arm;
 
             _owner = owner;
+            _scale = scale;
+            _armOrder = catSortingOrder + ArmOrderOffset;
             _handWidthUnits = Mathf.Max(MinSpriteSize, handSprite.bounds.size.x);
-            _handScale = HandWidth / _handWidthUnits;
+            _handScale = HandWidth * _scale / _handWidthUnits;
             _armUnitWidth = Mathf.Max(MinSpriteSize, armSprite.bounds.size.x);
             _armUnitLength = Mathf.Max(MinSpriteSize, armSprite.bounds.size.y);
 
-            _arm = CreateRenderer("PawArm", armSprite, ArmOrder);
-            _hand = CreateRenderer("PawHand", handSprite, HandOrder);
+            _arm = CreateRenderer("PawArm", armSprite, _armOrder);
+            _hand = CreateRenderer("PawHand", handSprite, catSortingOrder + HandOrderOffset);
 
             _restLeft = CreateRestPaw("RestPawL", -1f);
             _restRight = CreateRestPaw("RestPawR", 1f);
@@ -214,16 +227,19 @@ namespace SplashKitty.InGame
             Transform tr = renderer.transform;
 
             tr.SetParent(_owner, false);
-            tr.localPosition = new Vector3(ShoulderLocal.x * side, ShoulderLocal.y, 0f);
+            tr.localPosition = ShoulderOffset(side);
             tr.localRotation = Quaternion.Euler(0f, 0f, -RestTiltDeg * side);
-            tr.localScale = Vector3.one * (RestWidth / sprite.bounds.size.x);
+            tr.localScale = Vector3.one * (RestWidth * _scale / sprite.bounds.size.x);
             renderer.sprite = sprite;
-            renderer.sortingOrder = ArmOrder;
+            renderer.sortingOrder = _armOrder;
             return renderer;
         }
 
-        public static Vector3 OwnerPositionFor(Vector3 target, float side, float reach) =>
-            target - new Vector3(ShoulderLocal.x * side, ShoulderLocal.y - reach, 0f);
+        public Vector3 OwnerPositionFor(Vector3 target, float side, float reach) =>
+            target - ShoulderOffset(side) + Vector3.up * (reach * _scale);
+
+        private Vector3 ShoulderOffset(float side) =>
+            new(ShoulderLocal.x * side * _scale, ShoulderLocal.y * _scale, 0f);
 
         public void Play(Vector3 target, float side, float radius)
         {
@@ -233,7 +249,7 @@ namespace SplashKitty.InGame
             _target = target;
             _side = side;
             _age = 0f;
-            _handSize = _handScale * Mathf.Sqrt(Mathf.Max(MinRadiusRatio, radius / BaseRadius));
+            _handSize = _handScale * Mathf.Sqrt(Mathf.Max(MinRadiusRatio, radius / (BaseRadius * _scale)));
             Apply();
         }
 
@@ -268,7 +284,7 @@ namespace SplashKitty.InGame
         }
 
         private Vector3 GetShoulder(float side) =>
-            _owner.TransformPoint(new Vector3(ShoulderLocal.x * side, ShoulderLocal.y, 0f));
+            _owner.TransformPoint(ShoulderOffset(side));
 
         private float CalculateExtend()
         {

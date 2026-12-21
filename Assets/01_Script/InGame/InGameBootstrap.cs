@@ -58,6 +58,11 @@ namespace SplashKitty.InGame
         private const int MainCatSortingOrder = 6;
 
         /// <summary>
+        /// 메인 고양이 대시 속도 (유닛/초)
+        /// </summary>
+        private const float MainCatDashSpeed = 16f;
+
+        /// <summary>
         /// 튜브 폭 (유닛)
         /// </summary>
         private const float SwimRingWidth = 3.8f;
@@ -239,12 +244,13 @@ namespace SplashKitty.InGame
 
             FloatBobbing mainCatFloat = BuildMainCat(area);
             SplashEffects splashes = BuildSplashes(playArea);
-            PawStrikeView pawStrike = BuildPawStrike(mainCatFloat);
+            Rect catBounds = ComputeCatBounds(playArea);
+            CatRider mainRider = BuildMainRider(mainCatFloat, splashes, catBounds);
             EchoResonance echo = BuildEcho(catchService, splashes);
 
-            BuildHelperCats(catchService, area);
+            BuildHelperCats(catchService, splashes, area, catBounds);
             BuildHud(targetCamera, catchService, echo);
-            BuildPawInput(targetCamera, catchService, splashes, pawStrike, echo, mainCatFloat, playArea);
+            BuildMainCatPaw(targetCamera, catchService, splashes, echo, mainRider);
             ApplyCurrentRegion();
         }
 
@@ -353,14 +359,16 @@ namespace SplashKitty.InGame
             return splashes;
         }
 
-        private PawStrikeView BuildPawStrike(FloatBobbing mainCatFloat)
+        private CatRider BuildMainRider(FloatBobbing mainCatFloat, SplashEffects splashes, Rect catBounds)
         {
             PawStrikeView pawStrike = CreateChild<PawStrikeView>("PawStrike");
+            CatRider rider = mainCatFloat.gameObject.AddComponent<CatRider>();
             Sprite handSprite = GetSprite(ArtCatalog.Keys.Paw);
             Sprite armSprite = GetSprite(ArtCatalog.Keys.PawArm);
 
-            pawStrike.Initialize(mainCatFloat.transform, handSprite, armSprite);
-            return pawStrike;
+            pawStrike.Initialize(mainCatFloat.transform, handSprite, armSprite, 1f, MainCatSortingOrder);
+            rider.Initialize(mainCatFloat, _mainCat, pawStrike, splashes, catBounds, MainCatDashSpeed);
+            return rider;
         }
 
         private EchoResonance BuildEcho(CatchService catchService, SplashEffects splashes)
@@ -371,19 +379,12 @@ namespace SplashKitty.InGame
             return echo;
         }
 
-        private void BuildHelperCats(CatchService catchService, PondArea area)
+        private void BuildHelperCats(CatchService catchService, SplashEffects splashes, PondArea area, Rect catBounds)
         {
             HelperCats helpers = CreateChild<HelperCats>("HelperCats");
+            CatSkin[] helperSkins = { _skins[_skins.Length - 1], _skins[0] };
 
-            helpers.Initialize(_context, _spawner, catchService, area, CreateHelperSkins());
-        }
-
-        private CatSkin[] CreateHelperSkins()
-        {
-            CatSkin firstSkin = _skins[0];
-            CatSkin lastSkin = _skins[_skins.Length - 1];
-
-            return firstSkin.Idle != null ? new[] { lastSkin, firstSkin } : new CatSkin[0];
+            helpers.Initialize(_context, _spawner, catchService, splashes, area, catBounds, helperSkins);
         }
 
         private void BuildHud(Camera targetCamera, CatchService catchService, EchoResonance echo)
@@ -411,13 +412,12 @@ namespace SplashKitty.InGame
             _saver.MarkDirty();
         }
 
-        private void BuildPawInput(Camera targetCamera, CatchService catchService, SplashEffects splashes,
-            PawStrikeView pawStrike, EchoResonance echo, FloatBobbing mainCatFloat, Rect playArea)
+        private void BuildMainCatPaw(Camera targetCamera, CatchService catchService, SplashEffects splashes,
+            EchoResonance echo, CatRider mainRider)
         {
-            PawInput paw = CreateChild<PawInput>("PawInput");
+            MainCatPaw paw = CreateChild<MainCatPaw>("MainCatPaw");
 
-            paw.Initialize(targetCamera, _context, _spawner, catchService, splashes, pawStrike, echo, _mainCat,
-                mainCatFloat, ComputeCatBounds(playArea), _hud.IsPointerOverUi);
+            paw.Initialize(targetCamera, _context, _spawner, catchService, splashes, echo, mainRider, _hud.IsPointerOverUi);
         }
 
         private static Rect ComputeCatBounds(Rect playArea)

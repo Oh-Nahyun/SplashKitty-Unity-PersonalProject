@@ -100,6 +100,31 @@ namespace SplashKitty.Data
         /// 메아리 기본 반지름 키
         /// </summary>
         public const string EchoBaseRadius = "echo_base_radius";
+
+        /// <summary>
+        /// 자동 찰박 기본 주기 키
+        /// </summary>
+        public const string AutoSplashInterval = "auto_splash_interval";
+
+        /// <summary>
+        /// 자동 찰박 최소 주기 키
+        /// </summary>
+        public const string AutoSplashMinInterval = "auto_splash_min_interval";
+
+        /// <summary>
+        /// 직접 찰박 후 자동 찰박이 쉬는 시간 키
+        /// </summary>
+        public const string AutoSplashIdleDelay = "auto_splash_idle_delay";
+
+        /// <summary>
+        /// 동료 고양이 앞발 반경 키
+        /// </summary>
+        public const string HelperPawRadius = "helper_paw_radius";
+
+        /// <summary>
+        /// 물고기 떼가 퍼지는 반경 키
+        /// </summary>
+        public const string SchoolSpread = "school_spread";
     }
 
     public class GameTables

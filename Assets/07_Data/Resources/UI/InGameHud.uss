@@ -1,10 +1,12 @@
-/* 프로토타입 톤: 크림색 알약/카드 + 진한 청록 글자 */
+/* 동화책 수채화 톤: 아이보리 종이 + 갈색 잉크 테두리 (프레임 PNG 는 9-slice) */
+/* 잉크 색: 진한 rgb(84, 56, 34) / 중간 rgb(126, 94, 66) / 연한 rgb(156, 128, 100) */
 
 /* ───── 레이아웃 ───── */
 .hud-root {
     flex-grow: 1;
     flex-direction: column;
     -unity-font-style: bold;
+    color: rgb(84, 56, 34);
 }
 
 .top-bar {
@@ -34,18 +36,22 @@
     flex-grow: 1;
 }
 
-/* ───── 공용: 크림색 알약 ───── */
+/* ───── 공용: 종이 알약 ───── */
 .pill {
     flex-direction: row;
     align-items: center;
     height: 60px;
     margin: 0 8px;
-    padding: 0 24px;
-    border-width: 3px;
-    border-radius: 30px;
-    border-color: rgb(232, 217, 184);
-    background-color: rgb(255, 248, 232);
-    color: rgb(47, 59, 64);
+    padding: 0 26px 2px 26px;
+    border-width: 0;
+    border-radius: 0;
+    background-color: rgba(0, 0, 0, 0);
+    background-image: resource("UI/Paper_Pill");
+    -unity-slice-left: 26;
+    -unity-slice-right: 26;
+    -unity-slice-top: 22;
+    -unity-slice-bottom: 22;
+    color: rgb(84, 56, 34);
     font-size: 26px;
 }
 
@@ -56,9 +62,9 @@
 }
 
 .region-pill {
-    height: 46px;
-    padding: 0 18px;
-    font-size: 18px;
+    height: 48px;
+    padding: 0 22px 2px 22px;
+    font-size: 19px;
 }
 
 .pill-icon {
@@ -70,19 +76,19 @@
 
 .stat-value {
     font-size: 28px;
-    color: rgb(47, 59, 64);
+    color: rgb(84, 56, 34);
 }
 
 .stat-unit {
     margin-left: 6px;
     font-size: 18px;
-    color: rgb(110, 118, 120);
+    color: rgb(156, 128, 100);
 }
 
 /* ───── 상단 도구 버튼 ───── */
 .account-pill {
     height: 50px;
-    padding: 0 18px;
+    padding: 0 22px 2px 22px;
     font-size: 18px;
 }
 
@@ -90,21 +96,38 @@
     width: 62px;
     height: 62px;
     margin: 0 4px;
-    padding: 9px;
-    border-width: 3px;
-    border-radius: 31px;
-    border-color: rgb(232, 217, 184);
-    background-color: rgb(255, 248, 232);
+    padding: 11px 11px 13px 11px;
+    border-width: 0;
+    border-radius: 0;
+    background-color: rgba(0, 0, 0, 0);
+    background-image: resource("UI/Paper_Round");
+    transition-property: translate, scale;
+    transition-duration: 0.12s;
+}
+
+/* 기본 테마의 버튼 배경색이 종이 프레임 뒤로 비치지 않게 */
+.pill:hover,
+.pill:active,
+.pill:hover:active,
+.pill:focus,
+.tool-button:hover,
+.tool-button:active,
+.tool-button:hover:active,
+.tool-button:focus {
+    background-color: rgba(0, 0, 0, 0);
 }
 
 .pill:hover,
 .tool-button:hover {
-    background-color: rgb(255, 252, 243);
+    translate: 0px -2px;
 }
 
 .pill:active,
-.tool-button:active {
-    background-color: rgb(244, 233, 208);
+.tool-button:active,
+.pill:hover:active,
+.tool-button:hover:active {
+    translate: 0px 0px;
+    -unity-background-image-tint-color: rgb(236, 222, 196);
 }
 
 .tool-icon {
@@ -113,18 +136,19 @@
 }
 
 .tool-icon--round {
-    border-radius: 22px;
+    border-radius: 20px;
 }
 
 .tool-button--off {
-    opacity: 0.45;
+    opacity: 0.5;
 }
 
-.tool-button--on {
-    background-color: rgb(255, 214, 120);
+.tool-button--on,
+.tool-button--on:hover {
+    -unity-background-image-tint-color: rgb(255, 212, 140);
 }
 
-/* ───── 알림 ───── */
+/* ───── 알림: 세피아 잉크 알약 ───── */
 .toast-anchor {
     position: absolute;
     left: 0;
@@ -134,11 +158,16 @@
 }
 
 .toast {
-    padding: 10px 26px;
-    border-radius: 24px;
-    background-color: rgba(31, 72, 82, 0.92);
-    color: rgb(255, 255, 255);
+    min-height: 50px;
+    padding: 10px 30px 12px 30px;
+    background-image: resource("UI/Ink_Pill");
+    -unity-slice-left: 24;
+    -unity-slice-right: 24;
+    -unity-slice-top: 22;
+    -unity-slice-bottom: 22;
+    color: rgb(255, 246, 224);
     font-size: 22px;
+    -unity-text-align: middle-center;
 }
 
 /* ───── 하단 업그레이드 카드 ───── */
@@ -149,29 +178,68 @@
 
 .upgrade-bar .unity-scroll-view__content-container {
     flex-direction: row;
-    padding: 4px 20px 0 20px;
+    padding: 12px 24px 0 24px;
+}
+
+/* 가로 스크롤 막대: 화살표 숨기고 갈색 잉크 막대로 */
+.upgrade-bar .unity-scroller--horizontal {
+    margin: 0 30px;
+    border-width: 0;
+    background-color: rgba(0, 0, 0, 0);
+}
+
+.upgrade-bar .unity-scroller__low-button,
+.upgrade-bar .unity-scroller__high-button {
+    display: none;
+}
+
+.upgrade-bar .unity-base-slider__tracker {
+    border-width: 0;
+    border-radius: 4px;
+    background-color: rgba(84, 56, 34, 0.18);
+}
+
+.upgrade-bar .unity-base-slider__dragger {
+    border-width: 0;
+    border-radius: 4px;
+    background-color: rgba(120, 84, 52, 0.7);
 }
 
 .upgrade-card {
     width: 178px;
-    height: 150px;
+    height: 142px;
     margin: 0 5px;
-    padding: 10px 12px 10px 12px;
+    padding: 10px 12px 12px 12px;
     flex-shrink: 0;
     flex-direction: column;
     justify-content: space-between;
-    border-width: 3px;
-    border-radius: 18px;
-    border-color: rgb(232, 217, 184);
-    background-color: rgb(255, 248, 232);
+    border-width: 0;
+    border-radius: 0;
+    background-color: rgba(0, 0, 0, 0);
+    background-image: resource("UI/Paper_Card");
+    -unity-slice-left: 24;
+    -unity-slice-right: 24;
+    -unity-slice-top: 24;
+    -unity-slice-bottom: 24;
+    transition-property: translate, scale;
+    transition-duration: 0.12s;
+}
+
+.upgrade-card:hover,
+.upgrade-card:active,
+.upgrade-card:hover:active,
+.upgrade-card:focus {
+    background-color: rgba(0, 0, 0, 0);
 }
 
 .upgrade-card:hover {
-    background-color: rgb(255, 252, 243);
+    translate: 0px -3px;
 }
 
-.upgrade-card:active {
-    background-color: rgb(244, 233, 208);
+.upgrade-card:active,
+.upgrade-card:hover:active {
+    translate: 0px 0px;
+    scale: 0.97 0.97;
 }
 
 .card-top {
@@ -180,8 +248,8 @@
 }
 
 .card-icon {
-    width: 50px;
-    height: 50px;
+    width: 48px;
+    height: 48px;
     margin-right: 8px;
     flex-shrink: 0;
     -unity-background-scale-mode: scale-to-fit;
@@ -194,30 +262,36 @@
 
 .card-name {
     font-size: 18px;
-    color: rgb(47, 59, 64);
+    color: rgb(84, 56, 34);
     white-space: normal;
 }
 
 .card-level {
     font-size: 13px;
-    color: rgb(120, 126, 128);
+    color: rgb(156, 128, 100);
     -unity-font-style: normal;
 }
 
 .card-desc {
     font-size: 13px;
-    color: rgb(96, 104, 106);
+    color: rgb(126, 94, 66);
     -unity-font-style: normal;
     white-space: normal;
 }
 
+/* 리본 가격표: 카드 양옆으로 살짝 삐져나옴 */
 .card-price {
     flex-direction: row;
     align-items: center;
     justify-content: center;
-    height: 30px;
-    border-radius: 15px;
-    background-color: rgb(239, 231, 214);
+    height: 32px;
+    margin: 0 -9px;
+    padding-bottom: 1px;
+    background-image: resource("UI/Ribbon_Neutral");
+    -unity-slice-left: 22;
+    -unity-slice-right: 22;
+    -unity-slice-top: 0;
+    -unity-slice-bottom: 0;
 }
 
 .card-price-icon {
@@ -229,65 +303,90 @@
 
 .card-price-label {
     font-size: 17px;
-    color: rgb(107, 94, 69);
+    color: rgb(150, 118, 86);
 }
 
+/* 구매 가능: 초록 리본 + 배지 */
 .upgrade-card--affordable .card-price {
-    background-color: rgb(155, 229, 138);
+    background-image: resource("UI/Ribbon_Green");
 }
 
 .upgrade-card--affordable .card-price-label {
-    color: rgb(30, 80, 40);
+    color: rgb(44, 92, 34);
 }
 
+/* 최고 레벨: 바랜 종이 + 황금 리본 */
+.upgrade-card--maxed,
+.upgrade-card--maxed:hover {
+    -unity-background-image-tint-color: rgb(240, 232, 216);
+}
+
+.upgrade-card--maxed .card-price {
+    background-image: resource("UI/Ribbon_Gold");
+}
+
+.upgrade-card--maxed .card-price-label {
+    color: rgb(124, 88, 22);
+}
+
+/* 돌파 필요: 주황 리본 */
 .upgrade-card--breakthrough .card-price {
-    background-color: rgb(255, 196, 140);
+    background-image: resource("UI/Ribbon_Orange");
 }
 
 .upgrade-card--breakthrough .card-price-label {
-    color: rgb(120, 60, 20);
+    color: rgb(134, 62, 20);
 }
 
 .card-plus {
     position: absolute;
-    top: -10px;
-    right: -10px;
-    width: 30px;
-    height: 30px;
-    border-width: 3px;
-    border-radius: 15px;
-    border-color: rgb(255, 248, 232);
-    background-color: rgb(95, 205, 80);
-    color: rgb(255, 255, 255);
-    font-size: 20px;
+    top: -9px;
+    right: -8px;
+    width: 34px;
+    height: 34px;
+    padding: 0 0 2px 0;
+    margin: 0;
+    background-image: resource("UI/Badge_Plus");
+    color: rgb(255, 250, 232);
+    font-size: 22px;
+    -unity-text-outline-width: 1px;
+    -unity-text-outline-color: rgb(60, 104, 40);
     -unity-text-align: middle-center;
     display: none;
+}
+
+.upgrade-card--affordable .card-plus {
+    display: flex;
 }
 
 /* 메아리 발: 공명 충전 막대 (카드 위쪽 테두리 안) */
 .card-charge {
     position: absolute;
-    left: 14px;
-    right: 14px;
-    top: 4px;
+    left: 18px;
+    right: 18px;
+    top: 6px;
     height: 6px;
+    border-width: 1px;
     border-radius: 3px;
-    background-color: rgb(232, 222, 245);
+    border-color: rgba(110, 76, 140, 0.45);
+    background-color: rgba(214, 196, 236, 0.7);
 }
 
 .card-charge-fill {
     height: 100%;
     width: 0;
-    border-radius: 3px;
-    background-color: rgb(160, 110, 235);
+    border-radius: 2px;
+    background-color: rgb(150, 102, 204);
 }
 
-.upgrade-card--ready {
-    border-color: rgb(180, 140, 240);
+/* 공명 직전: 라벤더 물든 종이 */
+.upgrade-card--ready,
+.upgrade-card--ready:hover {
+    -unity-background-image-tint-color: rgb(230, 214, 255);
 }
 
-.upgrade-card--affordable .card-plus {
-    display: flex;
+.upgrade-card--ready .card-charge-fill {
+    background-color: rgb(170, 104, 236);
 }
 
 /* ───── 포획 팝업 · 날아가는 코인 ───── */
@@ -303,24 +402,26 @@
     position: absolute;
     translate: -50% -50%;
     font-size: 32px;
-    color: rgb(255, 226, 122);
+    color: rgb(255, 234, 156);
     -unity-text-outline-width: 2px;
-    -unity-text-outline-color: rgb(70, 52, 24);
+    -unity-text-outline-color: rgb(92, 58, 30);
+    text-shadow: 0px 2px 0px rgba(60, 36, 18, 0.45);
     -unity-text-align: middle-center;
     white-space: nowrap;
 }
 
-/* 연속 보너스: 본 문구 아래 주황 */
+/* 연속 보너스: 본 문구 아래 살구빛 */
 .catch-popup--combo {
     font-size: 26px;
-    color: rgb(255, 170, 90);
+    color: rgb(255, 180, 112);
 }
 
-/* 공명: 보랏빛 */
+/* 공명: 라벤더 */
 .catch-popup--echo {
     font-size: 34px;
-    color: rgb(225, 195, 255);
-    -unity-text-outline-color: rgb(70, 35, 110);
+    color: rgb(230, 208, 255);
+    -unity-text-outline-color: rgb(84, 46, 112);
+    text-shadow: 0px 2px 0px rgba(52, 26, 72, 0.45);
 }
 
 .catch-popup--small {
@@ -335,7 +436,7 @@
     -unity-background-scale-mode: scale-to-fit;
 }
 
-/* ───── 창(연못 이동 · 도감) ───── */
+/* ───── 창(연못 이동 · 도감): 큰 종이 한 장 ───── */
 .modal-layer {
     position: absolute;
     left: 0;
@@ -344,17 +445,19 @@
     bottom: 0;
     align-items: center;
     justify-content: center;
-    background-color: rgba(0, 0, 0, 0.45);
+    background-color: rgba(46, 32, 18, 0.5);
     display: none;
 }
 
 .modal {
     width: 980px;
-    padding: 24px;
-    border-width: 4px;
-    border-radius: 28px;
-    border-color: rgb(232, 217, 184);
-    background-color: rgb(255, 248, 232);
+    padding: 30px 36px 34px 36px;
+    border-width: 0;
+    background-image: resource("UI/Paper_Modal");
+    -unity-slice-left: 56;
+    -unity-slice-right: 56;
+    -unity-slice-top: 56;
+    -unity-slice-bottom: 56;
     display: none;
 }
 
@@ -366,30 +469,63 @@
     flex-direction: row;
     justify-content: space-between;
     align-items: center;
-    margin-bottom: 16px;
+    margin-bottom: 14px;
+    padding-bottom: 10px;
+    border-bottom-width: 2px;
+    border-color: rgba(126, 94, 66, 0.3);
 }
 
 .modal-title {
-    font-size: 32px;
-    color: rgb(47, 59, 64);
+    font-size: 34px;
+    color: rgb(84, 56, 34);
 }
 
 .modal-close {
     height: 48px;
-    padding: 0 22px;
+    margin: 0;
+    padding: 0 26px 2px 26px;
     border-width: 0;
-    border-radius: 24px;
-    background-color: rgb(31, 72, 82);
-    color: rgb(255, 255, 255);
+    border-radius: 0;
+    background-color: rgba(0, 0, 0, 0);
+    background-image: resource("UI/Ink_Pill");
+    -unity-slice-left: 24;
+    -unity-slice-right: 24;
+    -unity-slice-top: 22;
+    -unity-slice-bottom: 22;
+    color: rgb(255, 246, 224);
     font-size: 20px;
 }
 
+.modal-close:hover,
+.modal-close:active,
+.modal-close:hover:active,
+.modal-close:focus {
+    background-color: rgba(0, 0, 0, 0);
+}
+
 .modal-close:hover {
-    background-color: rgb(45, 95, 108);
+    -unity-background-image-tint-color: rgb(255, 236, 214);
+}
+
+.modal-close:active,
+.modal-close:hover:active {
+    -unity-background-image-tint-color: rgb(210, 190, 170);
 }
 
 .modal-scroll {
     flex-grow: 1;
+}
+
+.modal-scroll .unity-base-slider__tracker {
+    border-width: 0;
+    border-radius: 4px;
+    background-color: rgba(84, 56, 34, 0.14);
+}
+
+.modal-scroll .unity-base-slider__dragger {
+    border-width: 0;
+    border-radius: 4px;
+    background-color: rgba(120, 84, 52, 0.6);
 }
 
 /* 연못 이동 */
@@ -403,47 +539,69 @@
     width: 280px;
     height: 110px;
     margin: 8px;
-    border-width: 3px;
-    border-radius: 20px;
-    border-color: rgb(232, 217, 184);
-    background-color: rgb(255, 255, 255);
-    color: rgb(47, 59, 64);
+    padding: 6px 14px 8px 14px;
+    border-width: 0;
+    border-radius: 0;
+    background-color: rgba(0, 0, 0, 0);
+    background-image: resource("UI/Paper_Card");
+    -unity-slice-left: 24;
+    -unity-slice-right: 24;
+    -unity-slice-top: 24;
+    -unity-slice-bottom: 24;
+    color: rgb(84, 56, 34);
     font-size: 22px;
     white-space: normal;
     -unity-text-align: middle-center;
+    transition-property: translate;
+    transition-duration: 0.12s;
+}
+
+.region-button:hover,
+.region-button:active,
+.region-button:hover:active,
+.region-button:focus {
+    background-color: rgba(0, 0, 0, 0);
 }
 
 .region-button:hover {
-    background-color: rgb(250, 250, 245);
+    translate: 0px -3px;
 }
 
+/* 지금 있는 연못: 햇살 노랑 */
 .region-button--current,
 .region-button--current:hover {
-    border-color: rgb(255, 190, 60);
-    background-color: rgb(255, 232, 170);
+    -unity-background-image-tint-color: rgb(255, 226, 150);
+    color: rgb(112, 70, 18);
 }
 
+/* 잠김: 회갈색으로 바램 */
 .region-button--locked,
 .region-button--locked:hover {
-    color: rgb(150, 150, 150);
-    background-color: rgb(236, 232, 222);
+    -unity-background-image-tint-color: rgb(214, 206, 194);
+    color: rgb(150, 134, 116);
 }
 
-.region-button--affordable {
-    border-color: rgb(95, 205, 80);
+/* 해금 가능: 연두 물든 종이 */
+.region-button--affordable,
+.region-button--affordable:hover {
+    -unity-background-image-tint-color: rgb(206, 236, 184);
+    color: rgb(50, 94, 36);
 }
 
 /* 도감 */
 .collection-summary {
     margin: 0 4px 8px 4px;
     font-size: 22px;
-    color: rgb(47, 59, 64);
+    color: rgb(84, 56, 34);
 }
 
 .collection-region-title {
     margin: 14px 4px 6px 4px;
+    padding-bottom: 4px;
+    border-bottom-width: 2px;
+    border-color: rgba(126, 94, 66, 0.25);
     font-size: 20px;
-    color: rgb(31, 72, 82);
+    color: rgb(126, 82, 44);
 }
 
 .collection-grid {
@@ -451,16 +609,22 @@
     flex-wrap: wrap;
 }
 
+/* 왼쪽 테두리 색은 C# 에서 희귀도 색으로 지정 */
 .collection-cell {
     width: 31.3%;
     height: 96px;
     margin: 1%;
-    padding: 8px;
+    padding: 8px 10px 10px 8px;
     flex-direction: row;
     align-items: center;
     border-left-width: 6px;
-    border-radius: 14px;
-    background-color: rgb(255, 255, 255);
+    border-top-left-radius: 10px;
+    border-bottom-left-radius: 10px;
+    background-image: resource("UI/Paper_Card");
+    -unity-slice-left: 24;
+    -unity-slice-right: 24;
+    -unity-slice-top: 24;
+    -unity-slice-bottom: 24;
 }
 
 .collection-icon {
@@ -479,17 +643,21 @@
 .collection-name {
     font-size: 18px;
     white-space: normal;
-    color: rgb(47, 59, 64);
+    color: rgb(84, 56, 34);
 }
 
 .collection-detail {
     margin-top: 4px;
     font-size: 14px;
     white-space: normal;
-    color: rgb(110, 118, 120);
+    color: rgb(150, 122, 94);
     -unity-font-style: normal;
 }
 
+.collection-cell--unknown {
+    -unity-background-image-tint-color: rgb(226, 220, 208);
+}
+
 .collection-cell--unknown .collection-name {
-    color: rgb(170, 170, 170);
+    color: rgb(172, 156, 138);
 }
