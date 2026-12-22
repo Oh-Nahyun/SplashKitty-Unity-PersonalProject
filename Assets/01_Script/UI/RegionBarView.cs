@@ -92,6 +92,7 @@ namespace SplashKitty.UI
         {
             if (isCurrent) return "현재 위치";
             if (isUnlocked) return "이동";
+            if (blocker == RegionLockReason.ComingSoon) return "준비 중";
             if (blocker == RegionLockReason.NeedPrestige) return $"환생 {row.requiredPrestige}회 필요";
             if (blocker == RegionLockReason.NeedPreviousRegion) return "이전 지역 필요";
 

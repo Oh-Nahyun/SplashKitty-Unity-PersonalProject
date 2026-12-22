@@ -64,6 +64,11 @@ namespace SplashKitty.Data
         /// 연못 꾸밈 이름 (비어 있으면 기본 연잎 연못)
         /// </summary>
         public string pondStyle;
+
+        /// <summary>
+        /// 아직 준비 중이라 해금할 수 없는 지역인지
+        /// </summary>
+        public bool locked;
     }
 
     [Serializable]

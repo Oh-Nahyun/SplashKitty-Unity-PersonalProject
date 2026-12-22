@@ -24,6 +24,11 @@ namespace SplashKitty.OutGame
         /// 이전 지역 미해금
         /// </summary>
         NeedPreviousRegion,
+
+        /// <summary>
+        /// 아직 준비 중인 지역
+        /// </summary>
+        ComingSoon,
     }
 
     public class RegionSystem
@@ -62,10 +67,18 @@ namespace SplashKitty.OutGame
         }
 
         public bool IsUnlocked(string regionId) =>
-            !string.IsNullOrEmpty(regionId) && _data.unlockedRegionIds.Contains(regionId);
+            !string.IsNullOrEmpty(regionId) && _data.unlockedRegionIds.Contains(regionId) && !IsComingSoon(regionId);
+
+        private bool IsComingSoon(string regionId)
+        {
+            RegionRow region = _tables.GetRegion(regionId);
+
+            return region != null && region.locked;
+        }
 
         public RegionLockReason GetUnlockBlocker(RegionRow region)
         {
+            if (region.locked) return RegionLockReason.ComingSoon;
             if (!IsPreviousRegionUnlocked(region)) return RegionLockReason.NeedPreviousRegion;
             if (_data.prestigeCount < region.requiredPrestige) return RegionLockReason.NeedPrestige;
             if (!_currency.CanAfford(region.unlockCost)) return RegionLockReason.NotEnoughCoins;
