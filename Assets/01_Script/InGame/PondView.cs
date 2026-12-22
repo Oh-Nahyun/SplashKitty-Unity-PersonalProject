@@ -227,6 +227,8 @@ namespace SplashKitty.InGame
 
                 _background.color = tint;
                 _decor.SetTint(tint);
+                // 물빛과 빛 그물도 배경과 같은 지역 색으로 물듦
+                if (_waterSurface) _waterSurface.color = new Color(tint.r, tint.g, tint.b, 1f);
             }
             else
             {

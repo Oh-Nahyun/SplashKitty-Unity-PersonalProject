@@ -73,8 +73,8 @@ Shader "SplashKitty/WaterSurface"
                 float light = Caustic(uv, _Time.y * _Speed + 23.0);
                 float tintAlpha = _Tint.a * i.color.a;
                 float lightAlpha = light * _Highlight.a * i.color.a;
-                // 미리 곱한 알파: 물빛으로 살짝 덮고 코스틱은 밝게 더함
-                fixed3 rgb = _Tint.rgb * i.color.rgb * tintAlpha + _Highlight.rgb * lightAlpha;
+                // 미리 곱한 알파: 물빛으로 살짝 덮고 코스틱은 밝게 더한 뒤 지역 색으로 물들임
+                fixed3 rgb = (_Tint.rgb * tintAlpha + _Highlight.rgb * lightAlpha) * i.color.rgb;
                 return fixed4(rgb, tintAlpha);
             }
             ENDCG
