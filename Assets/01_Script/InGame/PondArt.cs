@@ -24,6 +24,17 @@ namespace SplashKitty.InGame
             return sprite;
         }
 
+        public static Sprite GetLower(string name, float fraction)
+        {
+            string key = name + ":lower:" + fraction;
+            if (Cache.TryGetValue(key, out var sprite) && sprite) return sprite;
+            Texture2D texture = Resources.Load<Texture2D>("KittyMotion/" + name);
+            Rect rect = new(0, 0, texture.width, texture.height * fraction);
+            sprite = Sprite.Create(texture, rect, new Vector2(.5f, .5f / fraction), 1, 0, SpriteMeshType.FullRect);
+            Cache[key] = sprite;
+            return sprite;
+        }
+
         public static SpriteRenderer Layer(Transform parent, string label, int order)
         {
             var layer = new GameObject(label).AddComponent<SpriteRenderer>();

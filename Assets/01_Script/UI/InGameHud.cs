@@ -60,6 +60,31 @@ namespace SplashKitty.UI
         private const string ToolButtonOffClass = "tool-button--off";
 
         /// <summary>
+        /// 피버 타임 중 게이지 USS 클래스
+        /// </summary>
+        private const string FeverActiveClass = "fever-gauge--active";
+
+        /// <summary>
+        /// 충전 중 피버 게이지 문구
+        /// </summary>
+        private const string FeverChargingText = "피버";
+
+        /// <summary>
+        /// 피버 게이지가 다시 그려지는 최소 변화량
+        /// </summary>
+        private const float FeverRedrawEpsilon = 0.002f;
+
+        /// <summary>
+        /// 피버 중 게이지가 두근거리는 속도
+        /// </summary>
+        private const float FeverPulseSpeed = 9f;
+
+        /// <summary>
+        /// 피버 중 게이지가 두근거릴 때 커지는 비율
+        /// </summary>
+        private const float FeverPulseScale = 0.05f;
+
+        /// <summary>
         /// 켜진 일시정지 버튼 USS 클래스
         /// </summary>
         private const string ToolButtonOnClass = "tool-button--on";
@@ -200,6 +225,31 @@ namespace SplashKitty.UI
         private bool _isPaused;
 
         /// <summary>
+        /// 피버 타임 상태
+        /// </summary>
+        private FeverTime _fever;
+
+        /// <summary>
+        /// 피버 게이지 틀
+        /// </summary>
+        private VisualElement _feverGauge;
+
+        /// <summary>
+        /// 피버 게이지 채움
+        /// </summary>
+        private VisualElement _feverFill;
+
+        /// <summary>
+        /// 피버 게이지 문구
+        /// </summary>
+        private Label _feverLabel;
+
+        /// <summary>
+        /// 화면에 표시 중인 피버 게이지 비율
+        /// </summary>
+        private float _shownFever = -1f;
+
+        /// <summary>
         /// 고양이 선택 버튼 클릭 이벤트
         /// </summary>
         public event Action SkinButtonClicked;
@@ -213,6 +263,7 @@ namespace SplashKitty.UI
             _popups.Tick(dt);
             TickToast(dt);
             TickCoinPulse(dt);
+            TickFever();
 
             _refreshTimer += dt;
             if (_refreshTimer < RefreshInterval || !_isDirty) return;
@@ -233,6 +284,11 @@ namespace SplashKitty.UI
             _context.Changed -= MarkDirty;
             _context.Collection.Changed -= MarkCollectionDirty;
             _context.FishCaught -= OnFishCaught;
+            if (_fever != null)
+            {
+                _fever.Started -= OnFeverStarted;
+                _fever.Ended -= OnFeverEnded;
+            }
         }
 
         public void Initialize(GameContext context, CatchService catchService, Camera targetCamera, ArtCatalog art,
@@ -314,6 +370,9 @@ namespace SplashKitty.UI
             _fishCountLabel = _root.Q<Label>("fish-count");
             _coinPill = _root.Q("coin-pill");
             _skinIcon = _root.Q("skin-icon");
+            _feverGauge = _root.Q("fever-gauge");
+            _feverFill = _root.Q("fever-fill");
+            _feverLabel = _root.Q<Label>("fever-label");
             _toast = _root.Q<Label>("toast");
             _toast.style.opacity = 0f;
             _regionButton = _root.Q<Button>("region-button");
@@ -345,6 +404,47 @@ namespace SplashKitty.UI
             _upgradeBar = new UpgradeCardBarView(_root.Q<ScrollView>("upgrade-bar"), _context, art, message => ShowToast(message));
             _collectionPanel = new CollectionPanelView(_root.Q<ScrollView>("collection-list"), _context, art);
             _popups = new CatchPopupLayer(_root.Q("popup-layer"), _camera, _coinPill, coinSprite, StartCoinPulse);
+        }
+
+        public void BindFever(FeverTime fever)
+        {
+            _fever = fever;
+            fever.Started += OnFeverStarted;
+            fever.Ended += OnFeverEnded;
+        }
+
+        private void OnFeverStarted()
+        {
+            string multiplier = _fever.ValueMultiplier.ToString("0.#");
+
+            _feverGauge.AddToClassList(FeverActiveClass);
+            _feverLabel.text = $"피버 타임! 포획 가치 ×{multiplier}";
+            ShowToast($"피버 타임! 포획 가치 {multiplier}배다냥!");
+        }
+
+        private void OnFeverEnded()
+        {
+            _feverGauge.RemoveFromClassList(FeverActiveClass);
+            _feverGauge.style.scale = new Scale(Vector3.one);
+            _feverLabel.text = FeverChargingText;
+        }
+
+        private void TickFever()
+        {
+            if (_fever == null) return;
+
+            if (_fever.IsActive)
+            {
+                float pulse = 1f + FeverPulseScale * Mathf.Abs(Mathf.Sin(Time.time * FeverPulseSpeed));
+                _feverGauge.style.scale = new Scale(new Vector3(pulse, pulse, 1f));
+            }
+
+            float gauge = _fever.Gauge01;
+
+            if (Mathf.Abs(gauge - _shownFever) < FeverRedrawEpsilon) return;
+
+            _shownFever = gauge;
+            _feverFill.style.width = Length.Percent(gauge * 100f);
         }
 
         public void SetSkinIcon(Sprite sprite)

@@ -7,7 +7,11 @@ namespace SplashKitty.InGame
     public sealed class PawStrikeView : MonoBehaviour
     {
         private const float RestHeight = 33;
+        private const float PaddleSpeed = 26f;
+        private const float PaddleLow = 0f, PaddleHigh = .3f;
         private float _travel;
+        public Vector2 Offset { get; set; }
+        public Vector2 PawOffset { get; set; }
         public float ContactX => 34 + 14 * _travel / 58f;
         public float ContactY => RestHeight - _travel;
 
@@ -41,6 +45,40 @@ namespace SplashKitty.InGame
             }
         }
 
+        public void SetPawOrder(int order)
+        {
+            for (int i = 0; i < 2; i++)
+                _paws[i].sortingOrder = order;
+        }
+
+        public void SetVisible(bool visible)
+        {
+            for (int i = 0; i < 2; i++)
+                _arms[i].enabled = _paws[i].enabled = visible;
+        }
+
+        public float PaddleDepth(int arm) => Lerp(PaddleLow, PaddleHigh, .5f + .5f * Sin(Time.time * PaddleSpeed + arm * PI));
+
+        public void PosePaddle()
+        {
+            for (int i = 0; i < 2; i++)
+            {
+                int s = i * 2 - 1;
+                float extend = PaddleDepth(i) * (_travel / 58f);
+                float y = -RestHeight + extend * 58;
+                Place(i, s, 34 + extend * 10, y, s * -.22f * extend, 0);
+            }
+        }
+
+        private void Place(int i, int s, float x, float y, float rotation, float shake)
+        {
+            float armY = y - (PawOffset.y - Offset.y);
+            _arms[i].sprite = _frames[RoundToInt(InverseLerp(-47, 27, armY) * 63)];
+            _arms[i].transform.localPosition = new Vector2(s * (40 + shake * 3), 12) + Offset;
+            _paws[i].transform.localPosition = new Vector2(s * x, -y) + PawOffset;
+            _paws[i].transform.localRotation = PondArt.Rotation(rotation);
+        }
+
         public void Pose(float side, float reach, float lift, float flick)
         {
             for (int i = 0; i < 2; i++)
@@ -52,10 +90,7 @@ namespace SplashKitty.InGame
                 float y = -RestHeight + extend * 58 - (s == side ? lift * 12 : 0)
                     + Sin(Time.time * 2 + s) * 1.3f;
                 // The baked sleeves span canvas y = -47 to +27. Keep the shoulder fixed.
-                _arms[i].sprite = _frames[RoundToInt(InverseLerp(-47, 27, y) * 63)];
-                _arms[i].transform.localPosition = new Vector2(s * (40 + shake * 3), 12);
-                _paws[i].transform.localPosition = new Vector2(s * x, -y);
-                _paws[i].transform.localRotation = PondArt.Rotation(s * (-.18f * extend + shake * .4f));
+                Place(i, s, x, y, s * (-.18f * extend + shake * .4f), shake);
             }
         }
     }

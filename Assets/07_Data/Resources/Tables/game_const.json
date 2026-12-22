@@ -22,5 +22,10 @@
   { "key": "auto_splash_min_interval", "value": 0.35 },
   { "key": "auto_splash_idle_delay", "value": 1.2 },
   { "key": "helper_paw_radius", "value": 0.6 },
-  { "key": "school_spread", "value": 0.7 }
+  { "key": "school_spread", "value": 0.7 },
+  { "key": "fever_gauge_catches", "value": 30 },
+  { "key": "fever_duration", "value": 10 },
+  { "key": "fever_value_multiplier", "value": 2 },
+  { "key": "fever_strike_time_scale", "value": 0.7 },
+  { "key": "fever_strike_cooldown", "value": 0.03 }
 ] }

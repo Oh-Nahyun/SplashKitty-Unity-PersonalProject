@@ -229,6 +229,7 @@ namespace SplashKitty.InGame
 
             BuildHelperCats(catchService, splashes, area, catBounds);
             BuildHud(targetCamera, catchService);
+            BuildFever(catchService);
             BuildMainCatPaw(targetCamera, catchService, splashes, echo, _mainCat);
             ApplyCurrentRegion();
         }
@@ -348,6 +349,17 @@ namespace SplashKitty.InGame
             _mainCat.SetSkin(index);
             _hud.SetSkinIcon(_skins[index].Idle);
             _saver.MarkDirty();
+        }
+
+        private void BuildFever(CatchService catchService)
+        {
+            FeverTime fever = CreateChild<FeverTime>("Fever");
+
+            fever.Initialize(_context.Tables);
+            catchService.BindFever(fever);
+            fever.Started += () => _mainCat.BeginFever(fever.StrikeTimeScale, fever.StrikeCooldown);
+            fever.Ended += _mainCat.EndFever;
+            _hud.BindFever(fever);
         }
 
         private void BuildMainCatPaw(Camera targetCamera, CatchService catchService, SplashEffects splashes,

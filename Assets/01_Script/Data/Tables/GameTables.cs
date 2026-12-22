@@ -125,6 +125,31 @@ namespace SplashKitty.Data
         /// 물고기 떼가 퍼지는 반경 키
         /// </summary>
         public const string SchoolSpread = "school_spread";
+
+        /// <summary>
+        /// 피버 게이지를 채우는 데 필요한 포획 수 키
+        /// </summary>
+        public const string FeverGaugeCatches = "fever_gauge_catches";
+
+        /// <summary>
+        /// 피버 타임 지속 시간 키
+        /// </summary>
+        public const string FeverDuration = "fever_duration";
+
+        /// <summary>
+        /// 피버 타임 포획 가치 배율 키
+        /// </summary>
+        public const string FeverValueMultiplier = "fever_value_multiplier";
+
+        /// <summary>
+        /// 피버 타임 앞발 타격 시간 배율 키
+        /// </summary>
+        public const string FeverStrikeTimeScale = "fever_strike_time_scale";
+
+        /// <summary>
+        /// 피버 타임 다음 타격까지 대기 시간 키
+        /// </summary>
+        public const string FeverStrikeCooldown = "fever_strike_cooldown";
     }
 
     public class GameTables

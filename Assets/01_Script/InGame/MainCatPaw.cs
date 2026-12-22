@@ -29,6 +29,16 @@ namespace SplashKitty.InGame
         private const double DefaultAutoSplashIdleDelay = 1.2;
 
         /// <summary>
+        /// 피버가 끝나 물에 빠질 때 물보라 크기 배율
+        /// </summary>
+        private const float PlungeSplashScale = 1.8f;
+
+        /// <summary>
+        /// 다시 떠오를 때 물보라 크기 배율
+        /// </summary>
+        private const float SurfaceSplashScale = 0.9f;
+
+        /// <summary>
         /// 찰박 범위 안 물고기 목록
         /// </summary>
         private readonly List<FishActor> _hits = new(16);
@@ -141,6 +151,8 @@ namespace SplashKitty.InGame
             if (_rider != null)
             {
                 _rider.Struck -= HandleStruck;
+                _rider.Plunged -= HandlePlunged;
+                _rider.Surfaced -= HandleSurfaced;
             }
         }
 
@@ -162,7 +174,13 @@ namespace SplashKitty.InGame
             _autoMinInterval = (float)tables.GetConst(GameConstKeys.AutoSplashMinInterval, DefaultAutoSplashMinInterval);
             _autoIdleDelay = (float)tables.GetConst(GameConstKeys.AutoSplashIdleDelay, DefaultAutoSplashIdleDelay);
             _rider.Struck += HandleStruck;
+            _rider.Plunged += HandlePlunged;
+            _rider.Surfaced += HandleSurfaced;
         }
+
+        private void HandlePlunged(Vector2 point) => _splashes.PlayPawSplash(point, PawRadius * PlungeSplashScale);
+
+        private void HandleSurfaced(Vector2 point) => _splashes.PlayPawSplash(point, PawRadius * SurfaceSplashScale);
 
         private bool TryReadClickPoint(out Vector2 point)
         {
@@ -193,7 +211,7 @@ namespace SplashKitty.InGame
 
         private void TryAutoSplash()
         {
-            if (AutoSplashBonus <= 0f || _rider.IsDashing) return;
+            if (AutoSplashBonus <= 0f || _rider.IsDashing || _rider.IsPlunging) return;
             if (_sinceManualStrike < _autoIdleDelay || _sinceLastStrike < AutoSplashInterval) return;
 
             FishActor fish = _spawner.FindNearestCatchable(_rider.Position);

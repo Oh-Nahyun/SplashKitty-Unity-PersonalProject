@@ -101,6 +101,11 @@ namespace SplashKitty.InGame
         private readonly double _comboBonusMax;
 
         /// <summary>
+        /// 피버 타임 상태
+        /// </summary>
+        private FeverTime _fever;
+
+        /// <summary>
         /// 마지막으로 기록한 연속 수
         /// </summary>
         private int _combo;
@@ -131,6 +136,8 @@ namespace SplashKitty.InGame
             _comboBonusMax = tables.GetConst(GameConstKeys.ComboBonusMax, 1.0);
         }
 
+        public void BindFever(FeverTime fever) => _fever = fever;
+
         public int CatchAll(IReadOnlyList<FishActor> fishList, Transform catcher, Vector3 effectPosition,
             CatchKind kind)
         {
@@ -144,6 +151,12 @@ namespace SplashKitty.InGame
             {
                 combo = AdvanceCombo(count);
                 bonus = PayComboBonus(total, combo);
+            }
+
+            total += PayFeverBonus(total);
+            if (kind != CatchKind.Helper && _fever != null)
+            {
+                _fever.AddCatches(count);
             }
 
             BatchCaught?.Invoke(new CatchBatch(count, total, bonus, effectPosition, combo, kind));
@@ -174,6 +187,20 @@ namespace SplashKitty.InGame
             _combo = LiveCombo + caught;
             _lastComboTime = Time.time;
             return _combo;
+        }
+
+        private double PayFeverBonus(double value)
+        {
+            if (_fever == null || !_fever.IsActive) return 0;
+
+            double bonus = value * (_fever.ValueMultiplier - 1d);
+
+            if (bonus > 0)
+            {
+                _context.Currency.Add(bonus);
+            }
+
+            return bonus;
         }
 
         private double PayComboBonus(double value, int combo)

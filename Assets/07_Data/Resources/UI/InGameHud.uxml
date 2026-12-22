@@ -9,14 +9,20 @@
                 <ui:Button name="region-button" class="pill region-pill" text="동네 연못" />
             </ui:VisualElement>
             <ui:VisualElement class="top-center" picking-mode="Ignore">
-                <ui:VisualElement class="pill stat-pill" picking-mode="Ignore">
-                    <ui:VisualElement name="fish-icon" class="pill-icon" picking-mode="Ignore" />
-                    <ui:Label name="fish-count" class="stat-value" text="0" picking-mode="Ignore" />
-                    <ui:Label class="stat-unit" text="마리" picking-mode="Ignore" />
+                <ui:VisualElement class="stat-row" picking-mode="Ignore">
+                    <ui:VisualElement class="pill stat-pill" picking-mode="Ignore">
+                        <ui:VisualElement name="fish-icon" class="pill-icon" picking-mode="Ignore" />
+                        <ui:Label name="fish-count" class="stat-value" text="0" picking-mode="Ignore" />
+                        <ui:Label class="stat-unit" text="마리" picking-mode="Ignore" />
+                    </ui:VisualElement>
+                    <ui:VisualElement name="coin-pill" class="pill stat-pill" picking-mode="Ignore">
+                        <ui:VisualElement name="coin-icon" class="pill-icon" picking-mode="Ignore" />
+                        <ui:Label name="coin-label" class="stat-value" text="0" picking-mode="Ignore" />
+                    </ui:VisualElement>
                 </ui:VisualElement>
-                <ui:VisualElement name="coin-pill" class="pill stat-pill" picking-mode="Ignore">
-                    <ui:VisualElement name="coin-icon" class="pill-icon" picking-mode="Ignore" />
-                    <ui:Label name="coin-label" class="stat-value" text="0" picking-mode="Ignore" />
+                <ui:VisualElement name="fever-gauge" class="fever-gauge" picking-mode="Ignore">
+                    <ui:VisualElement name="fever-fill" class="fever-fill" picking-mode="Ignore" />
+                    <ui:Label name="fever-label" class="fever-label" text="피버" picking-mode="Ignore" />
                 </ui:VisualElement>
             </ui:VisualElement>
             <ui:VisualElement class="top-right" picking-mode="Ignore">
