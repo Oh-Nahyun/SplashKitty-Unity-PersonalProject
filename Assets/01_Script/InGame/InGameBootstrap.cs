@@ -392,6 +392,7 @@ namespace SplashKitty.InGame
         {
             _currentRegionId = _context.Regions.Current.id;
             _pond.ApplyRegion(_context.Regions.Current);
+            _spawner.SetTint(_pond.Tint);
         }
 
         private void OnRegionChanged()
@@ -402,6 +403,7 @@ namespace SplashKitty.InGame
             {
                 _currentRegionId = region.id;
                 _pond.ApplyRegion(region);
+                _spawner.SetTint(_pond.Tint);
                 _spawner.DismissAll();
             }
 

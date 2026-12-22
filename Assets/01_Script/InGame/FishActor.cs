@@ -26,6 +26,7 @@ namespace SplashKitty.InGame
         private Transform _catcher;
         private Color _halo;
         public FishRow Fish { get; private set; }
+        public Color Tint { get; set; } = Color.white;
         public int SizeIndex { get; private set; }
         public bool IsCatchable => _state == State.Swimming;
         public int Generation { get; private set; }
@@ -132,7 +133,7 @@ namespace SplashKitty.InGame
             transform.rotation = PondArt.Rotation(_heading+.055f*Sin(_phase-.85f));
             float sweep = .26f*Sin(_phase)+Clamp(Wrap(_tailHeading-_heading),-.32f,.32f);
             _tail.transform.localRotation = _shadeTail.transform.localRotation = PondArt.Rotation(sweep);
-            _body.color = _tail.color = new Color(1,1,1,alpha);
+            _body.color = _tail.color = new Color(Tint.r,Tint.g,Tint.b,alpha);
             _glow.color = _halo*new Color(1,1,1,alpha);
             float depth = 1+.16f*Sin(Time.time*1.1f+_seed);
             Vector3 shadow = new Vector3(-6,-9,0)*(depth*u);
@@ -193,7 +194,7 @@ namespace SplashKitty.InGame
             _sign = Random.value>.5f ? 1 : -1;
             _body.sortingOrder = 11;
             _tail.sortingOrder = 10;
-            _body.color = _tail.color = Color.white;
+            _body.color = _tail.color = new Color(Tint.r,Tint.g,Tint.b,1);
             _star.enabled = _shade.enabled = _shadeTail.enabled = _wake.enabled = _glow.enabled = false;
         }
 

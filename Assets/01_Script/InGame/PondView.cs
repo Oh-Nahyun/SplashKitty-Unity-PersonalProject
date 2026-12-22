@@ -219,6 +219,9 @@ namespace SplashKitty.InGame
             return layer;
         }
 
+        // 배경과 같은 지역 색 (물고기 등 연못 위 요소를 같은 분위기로 물들일 때 사용)
+        public Color Tint => _background ? _background.color : Color.white;
+
         public void ApplyRegion(RegionRow region)
         {
             if (_background != null)

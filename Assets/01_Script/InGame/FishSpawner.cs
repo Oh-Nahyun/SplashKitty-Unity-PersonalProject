@@ -72,6 +72,11 @@ namespace SplashKitty.InGame
         private readonly List<FishActor> _active = new();
 
         /// <summary>
+        /// 지역 분위기에 맞춰 물고기에 입히는 색
+        /// </summary>
+        private Color _tint = Color.white;
+
+        /// <summary>
         /// 게임 상태 묶음
         /// </summary>
         private GameContext _context;
@@ -280,6 +285,15 @@ namespace SplashKitty.InGame
             return nearest;
         }
 
+        public void SetTint(Color tint)
+        {
+            _tint = tint;
+            foreach (FishActor fish in _active)
+            {
+                fish.Tint = tint;
+            }
+        }
+
         public FishActor GetRandomCatchable()
         {
             int catchable = CountCatchable();
@@ -372,6 +386,7 @@ namespace SplashKitty.InGame
             Color? glow = GetGlowColor(row);
             FishActor fish = _pool.Get();
 
+            fish.Tint = _tint;
             fish.Spawn(row, sizeIndex, glow,
                 position, _lifetime, _cat, headingRandom, speedRandom);
             _active.Add(fish);
