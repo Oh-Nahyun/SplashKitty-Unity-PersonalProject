@@ -6,6 +6,11 @@ namespace SplashKitty.InGame
 {
     public sealed class MainCatMotion : MonoBehaviour
     {
+        /// <summary>
+        /// 허탕 뒤 앞발 털기가 끝날 때까지 앞발을 바라보는 시간
+        /// </summary>
+        private const float MissWatchDuration = .68f;
+
         private struct Aim
         {
             public Vector2 point;
@@ -172,8 +177,9 @@ namespace SplashKitty.InGame
             _since += dt;
             _joy -= dt;
             // Match watchFish(): sample the aim before updating its tracked position.
-            var near = _moving ? null : _school.FindNearestCatchable(Position);
-            Vector2 focus = _moving ? _current.point : near ? (Vector2)near.transform.position : Position;
+            bool watchPaw = _moving || (_missed && _since < MissWatchDuration);
+            FishActor near = watchPaw ? null : _school.FindNearestCatchable(Position);
+            Vector2 focus = watchPaw ? _current.point : near ? (Vector2)near.transform.position : Position;
             Vector2 d = focus - Position - Vector2.up * (68 * Unit);
             _look = Vector2.Lerp(_look, d / Max(24*Unit, d.magnitude), 1 - Exp(-12*dt));
             if (!_moving && _next.HasValue && _since > .09f) Begin(_next.Value);
