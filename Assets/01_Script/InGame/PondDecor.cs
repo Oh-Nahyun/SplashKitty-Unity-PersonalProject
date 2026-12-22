@@ -85,6 +85,42 @@ namespace SplashKitty.InGame
         public const string SakuraStyle = "sakura";
 
         /// <summary>
+        /// 안개 호수 연못 꾸밈 이름
+        /// </summary>
+        public const string MistStyle = "mist";
+
+        /// <summary>
+        /// 안개 호수의 왼쪽 위 물가에서 늘어진 버드나무 텍스처 이름과 배경 중심 기준 위치 (배경 px)
+        /// 물고기를 잡는 연못 타원 바깥에 있고, 줄기 끝만 안쪽으로 살짝 걸침
+        /// </summary>
+        private static readonly (string Name, Vector2 Center)[] MistLayout =
+        {
+            ("MistWillow", new Vector2(-449.5f, 236.5f)),
+        };
+
+        /// <summary>
+        /// 버드나무 물그림자 위치 (배경 px)
+        /// </summary>
+        private static readonly Vector3 MistShadowOffset = new(36f, -90f, 0f);
+
+        /// <summary>
+        /// 버드나무 물그림자 색 (안개 낀 물에 옅게 비침)
+        /// </summary>
+        private static readonly Color MistShadowColor = new(0.12f, 0.16f, 0.3f, 0.34f);
+
+        /// <summary>
+        /// 버드나무 흔들림 (위쪽 가지는 그대로, 늘어진 줄기 끝으로 갈수록 크게)
+        /// </summary>
+        private static readonly SwayArt.Settings WillowSway = new()
+        {
+            Anchor = 1f,
+            Reach = 1f,
+            Amplitude = 0.018f,
+            Speed = 0.9f,
+            Wave = 4f,
+        };
+
+        /// <summary>
         /// 기본 연못의 연잎, 연꽃 텍스처 이름과 배경 중심 기준 위치 (배경 px)
         /// </summary>
         private static readonly (string Name, Vector2 Center)[] LotusLayout =
@@ -113,14 +149,14 @@ namespace SplashKitty.InGame
         };
 
         /// <summary>
-        /// 벚나무 가지 정렬 순서 (고양이, 튀어 오른 물고기, 물보라보다 위 맨 앞)
+        /// 물가 나무 정렬 순서 (고양이, 튀어 오른 물고기, 물보라보다 위 맨 앞)
         /// </summary>
-        private const int SakuraTreeOrder = 20;
+        private const int ShoreTreeOrder = 20;
 
         /// <summary>
-        /// 벚나무 전용 흐릿한 물그림자 텍스처 이름 뒤에 붙는 말
+        /// 물가 나무 전용 흐릿한 물그림자 텍스처 이름 뒤에 붙는 말
         /// </summary>
-        private const string SakuraShadowSuffix = "Shadow";
+        private const string ShoreShadowSuffix = "Shadow";
 
         /// <summary>
         /// 지금 쓰는 장식 배치
@@ -148,7 +184,7 @@ namespace SplashKitty.InGame
         private Vector3 _shadowOffset = ShadowOffset;
 
         /// <summary>
-        /// 장식이 물결에 흔들리는지 (물가에 뿌리내린 벚나무는 흔들리지 않음)
+        /// 장식이 물결에 흔들리는지 (물가에 뿌리내린 나무는 흔들리지 않음)
         /// </summary>
         private bool _drifts = true;
 
@@ -182,9 +218,13 @@ namespace SplashKitty.InGame
         {
             Clear();
             bool sakura = style == SakuraStyle;
-            _layout = sakura ? SakuraLayout : LotusLayout;
-            _shadowOffset = sakura ? SakuraShadowOffset : ShadowOffset;
-            _drifts = !sakura;
+            bool mist = style == MistStyle;
+            // 벚꽃 개울, 안개 호수는 물 위에 뜬 연잎 대신 물가 나무 한 그루
+            bool shoreTree = sakura || mist;
+            _layout = sakura ? SakuraLayout : mist ? MistLayout : LotusLayout;
+            _shadowOffset = sakura ? SakuraShadowOffset : mist ? MistShadowOffset : ShadowOffset;
+            _drifts = !shoreTree;
+            Color shadowColor = sakura ? SakuraShadowColor : mist ? MistShadowColor : ShadowColor;
             _pieces = new SpriteRenderer[_layout.Length];
             _shadows = new SpriteRenderer[_layout.Length];
 
@@ -192,15 +232,21 @@ namespace SplashKitty.InGame
             {
                 Sprite sprite = PondArt.Get(_layout[i].Name);
                 SpriteRenderer shadow = PondArt.Layer(transform, _layout[i].Name + "Shadow", ShadowOrder);
-                SpriteRenderer piece = PondArt.Layer(transform, _layout[i].Name, sakura ? SakuraTreeOrder : DecorOrder);
+                SpriteRenderer piece = PondArt.Layer(transform, _layout[i].Name, shoreTree ? ShoreTreeOrder : DecorOrder);
 
-                // 벚나무는 가장자리가 흐릿한 전용 그림자를 씀
-                shadow.sprite = sakura ? PondArt.Get(_layout[i].Name + SakuraShadowSuffix) : sprite;
-                shadow.color = sakura ? SakuraShadowColor : ShadowColor;
+                // 물가 나무는 가장자리가 흐릿한 전용 그림자를 씀
+                shadow.sprite = shoreTree ? PondArt.Get(_layout[i].Name + ShoreShadowSuffix) : sprite;
+                shadow.color = shadowColor;
                 shadow.transform.localPosition = (Vector3)_layout[i].Center + _shadowOffset;
                 piece.sprite = sprite;
                 piece.transform.localPosition = _layout[i].Center;
                 piece.color = _tint;
+                // 버드나무는 제자리에서 줄기만 바람에 흔들리고, 그림자도 같이 흔들림
+                if (mist)
+                {
+                    SwayArt.Apply(piece, WillowSway);
+                    SwayArt.Apply(shadow, WillowSway);
+                }
                 _pieces[i] = piece;
                 _shadows[i] = shadow;
             }

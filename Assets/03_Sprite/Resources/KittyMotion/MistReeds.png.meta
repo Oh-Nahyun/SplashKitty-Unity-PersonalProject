@@ -1,0 +1,637 @@
+fileFormatVersion: 2
+guid: ade50fbce57e7c8419ca7f72ac54f964
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: -3525979442872782926
+    second: MistReeds_0
+  - first:
+      213: -8049184222608029897
+    second: MistReeds_1
+  - first:
+      213: -6752788859999482484
+    second: MistReeds_2
+  - first:
+      213: 3332098174457664527
+    second: MistReeds_3
+  - first:
+      213: 8259863850670863533
+    second: MistReeds_4
+  - first:
+      213: -5753766071499706254
+    second: MistReeds_5
+  - first:
+      213: -5865438485257981215
+    second: MistReeds_6
+  - first:
+      213: 7641384817191777378
+    second: MistReeds_7
+  - first:
+      213: -6018704673775689292
+    second: MistReeds_8
+  - first:
+      213: 6200460312044747370
+    second: MistReeds_9
+  - first:
+      213: -3317611236119420175
+    second: MistReeds_10
+  - first:
+      213: -6407838319708570051
+    second: MistReeds_11
+  - first:
+      213: -5284138351304312649
+    second: MistReeds_12
+  - first:
+      213: -8013325558403567474
+    second: MistReeds_13
+  - first:
+      213: -4731425349723213608
+    second: MistReeds_14
+  - first:
+      213: 7738047642674630981
+    second: MistReeds_15
+  - first:
+      213: 6729800293806207560
+    second: MistReeds_16
+  - first:
+      213: -2980708364816587556
+    second: MistReeds_17
+  - first:
+      213: 2861016693972723051
+    second: MistReeds_18
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Android
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: MistReeds_0
+      rect:
+        serializedVersion: 2
+        x: 102
+        y: 776
+        width: 135
+        height: 208
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2bfec3ec064311fc0800000000000000
+      internalID: -3525979442872782926
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MistReeds_1
+      rect:
+        serializedVersion: 2
+        x: 389
+        y: 765
+        width: 165
+        height: 246
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 73705cf889d8b4090800000000000000
+      internalID: -8049184222608029897
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MistReeds_2
+      rect:
+        serializedVersion: 2
+        x: 694
+        y: 751
+        width: 213
+        height: 284
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c8d04844f464942a0800000000000000
+      internalID: -6752788859999482484
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MistReeds_3
+      rect:
+        serializedVersion: 2
+        x: 1011
+        y: 754
+        width: 208
+        height: 280
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f04d64da2adfd3e20800000000000000
+      internalID: 3332098174457664527
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MistReeds_4
+      rect:
+        serializedVersion: 2
+        x: 1320
+        y: 743
+        width: 218
+        height: 304
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: da4b358d86ee0a270800000000000000
+      internalID: 8259863850670863533
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MistReeds_5
+      rect:
+        serializedVersion: 2
+        x: 1680
+        y: 747
+        width: 185
+        height: 296
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 270b0932e348620b0800000000000000
+      internalID: -5753766071499706254
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MistReeds_6
+      rect:
+        serializedVersion: 2
+        x: 54
+        y: 376
+        width: 217
+        height: 328
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1e2fa4a26c6c99ea0800000000000000
+      internalID: -5865438485257981215
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MistReeds_7
+      rect:
+        serializedVersion: 2
+        x: 360
+        y: 387
+        width: 224
+        height: 296
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 26477c46107ab0a60800000000000000
+      internalID: 7641384817191777378
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MistReeds_8
+      rect:
+        serializedVersion: 2
+        x: 713
+        y: 395
+        width: 165
+        height: 277
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4b1ed97dcf3497ca0800000000000000
+      internalID: -6018704673775689292
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MistReeds_9
+      rect:
+        serializedVersion: 2
+        x: 1046
+        y: 415
+        width: 156
+        height: 211
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a6ab5576dc57c0650800000000000000
+      internalID: 6200460312044747370
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MistReeds_10
+      rect:
+        serializedVersion: 2
+        x: 1358
+        y: 404
+        width: 167
+        height: 244
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1f2e140882a75f1d0800000000000000
+      internalID: -3317611236119420175
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MistReeds_11
+      rect:
+        serializedVersion: 2
+        x: 1659
+        y: 498
+        width: 36
+        height: 106
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d3e72a79ff8c217a0800000000000000
+      internalID: -6407838319708570051
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MistReeds_12
+      rect:
+        serializedVersion: 2
+        x: 1664
+        y: 393
+        width: 192
+        height: 280
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7b8fc728a28faa6b0800000000000000
+      internalID: -5284138351304312649
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MistReeds_13
+      rect:
+        serializedVersion: 2
+        x: 58
+        y: 35
+        width: 212
+        height: 271
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e80fbcd6cd2fac090800000000000000
+      internalID: -8013325558403567474
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MistReeds_14
+      rect:
+        serializedVersion: 2
+        x: 372
+        y: 26
+        width: 214
+        height: 311
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8d0387c66b9965eb0800000000000000
+      internalID: -4731425349723213608
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MistReeds_15
+      rect:
+        serializedVersion: 2
+        x: 686
+        y: 30
+        width: 220
+        height: 291
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5419ba44551136b60800000000000000
+      internalID: 7738047642674630981
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MistReeds_16
+      rect:
+        serializedVersion: 2
+        x: 1018
+        y: 16
+        width: 240
+        height: 327
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 84273a116bd056d50800000000000000
+      internalID: 6729800293806207560
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MistReeds_17
+      rect:
+        serializedVersion: 2
+        x: 1327
+        y: 31
+        width: 219
+        height: 292
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: cd46210e88562a6d0800000000000000
+      internalID: -2980708364816587556
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MistReeds_18
+      rect:
+        serializedVersion: 2
+        x: 1666
+        y: 31
+        width: 178
+        height: 280
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b65e4bc568f54b720800000000000000
+      internalID: 2861016693972723051
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      MistReeds_0: -3525979442872782926
+      MistReeds_1: -8049184222608029897
+      MistReeds_10: -3317611236119420175
+      MistReeds_11: -6407838319708570051
+      MistReeds_12: -5284138351304312649
+      MistReeds_13: -8013325558403567474
+      MistReeds_14: -4731425349723213608
+      MistReeds_15: 7738047642674630981
+      MistReeds_16: 6729800293806207560
+      MistReeds_17: -2980708364816587556
+      MistReeds_18: 2861016693972723051
+      MistReeds_2: -6752788859999482484
+      MistReeds_3: 3332098174457664527
+      MistReeds_4: 8259863850670863533
+      MistReeds_5: -5753766071499706254
+      MistReeds_6: -5865438485257981215
+      MistReeds_7: 7641384817191777378
+      MistReeds_8: -6018704673775689292
+      MistReeds_9: 6200460312044747370
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

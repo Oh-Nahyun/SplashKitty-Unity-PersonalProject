@@ -88,6 +88,11 @@ namespace SplashKitty.InGame
         private const string SakuraBackground = "SakuraStream";
 
         /// <summary>
+        /// 안개 호수 배경 텍스처 이름
+        /// </summary>
+        private const string MistBackground = "MistLake";
+
+        /// <summary>
         /// 기본 연못 물빛 (물고기를 덮는 색과 진하기)
         /// </summary>
         private static readonly Color DefaultWaterTint = new(0.06f, 0.52f, 0.56f, 0.24f);
@@ -106,6 +111,16 @@ namespace SplashKitty.InGame
         /// 벚꽃 개울 물 밑 빛 그물 색과 밝기 (동네 연못과 비슷한 세기)
         /// </summary>
         private static readonly Color SakuraWaterHighlight = new(0.92f, 1f, 0.96f, 0.22f);
+
+        /// <summary>
+        /// 안개 호수 물빛 (푸른 라벤더로 옅게 덮음)
+        /// </summary>
+        private static readonly Color MistWaterTint = new(0.3f, 0.36f, 0.56f, 0.2f);
+
+        /// <summary>
+        /// 안개 호수 물 밑 빛 그물 색과 밝기 (안개에 가려 은은하게)
+        /// </summary>
+        private static readonly Color MistWaterHighlight = new(0.94f, 0.94f, 1f, 0.16f);
 
         /// <summary>
         /// 테두리 색에 섞는 검정 비율
@@ -146,6 +161,21 @@ namespace SplashKitty.InGame
         /// 벚꽃 개울에서 물 위를 떠내려가는 꽃잎
         /// </summary>
         private SakuraPetals _petals;
+
+        /// <summary>
+        /// 안개 호수 가장자리를 흘러가는 안개층
+        /// </summary>
+        private MistFog _fog;
+
+        /// <summary>
+        /// 안개 호수 가장자리에서 흔들리는 갈대숲
+        /// </summary>
+        private MistReeds _reeds;
+
+        /// <summary>
+        /// 안개 호수 버드나무에서 떨어지는 잎
+        /// </summary>
+        private WillowLeaves _willowLeaves;
 
         /// <summary>
         /// 지금 적용된 연못 꾸밈 이름
@@ -285,20 +315,22 @@ namespace SplashKitty.InGame
             }
         }
 
-        // 지역마다 배경 그림, 모서리 장식, 꽃잎 연출을 바꿔 끼움
+        // 지역마다 배경 그림, 모서리 장식, 꽃잎, 안개, 갈대, 버들잎 연출을 바꿔 끼움
         private void ApplyStyle(string style)
         {
             if (style == _style) return;
 
             _style = style;
             bool sakura = style == PondDecor.SakuraStyle;
-            Sprite sprite = PondArt.Get(sakura ? SakuraBackground : DefaultBackground);
+            bool mist = style == PondDecor.MistStyle;
+            Sprite sprite = PondArt.Get(sakura ? SakuraBackground : mist ? MistBackground : DefaultBackground);
             _background.sprite = sprite;
             if (_waterSurface)
             {
                 _waterSurface.sprite = sprite;
-                _waterSurface.sharedMaterial.SetColor("_Tint", sakura ? SakuraWaterTint : DefaultWaterTint);
-                _waterSurface.sharedMaterial.SetColor("_Highlight", sakura ? SakuraWaterHighlight : DefaultWaterHighlight);
+                _waterSurface.sharedMaterial.SetColor("_Tint", sakura ? SakuraWaterTint : mist ? MistWaterTint : DefaultWaterTint);
+                _waterSurface.sharedMaterial.SetColor("_Highlight",
+                    sakura ? SakuraWaterHighlight : mist ? MistWaterHighlight : DefaultWaterHighlight);
             }
             _decor.Build(style);
 
@@ -308,6 +340,27 @@ namespace SplashKitty.InGame
                 _petals.Build();
             }
             if (_petals) _petals.SetVisible(sakura);
+
+            if (mist && !_fog)
+            {
+                _fog = _background.gameObject.AddComponent<MistFog>();
+                _fog.Build();
+            }
+            if (_fog) _fog.SetVisible(mist);
+
+            if (mist && !_reeds)
+            {
+                _reeds = _background.gameObject.AddComponent<MistReeds>();
+                _reeds.Build();
+            }
+            if (_reeds) _reeds.SetVisible(mist);
+
+            if (mist && !_willowLeaves)
+            {
+                _willowLeaves = _background.gameObject.AddComponent<WillowLeaves>();
+                _willowLeaves.Build();
+            }
+            if (_willowLeaves) _willowLeaves.SetVisible(mist);
         }
 
         private static Color GetBackgroundTint(RegionRow region)

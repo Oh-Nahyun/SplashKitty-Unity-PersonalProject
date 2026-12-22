@@ -1,7 +1,7 @@
 { "rows": [
   {"id": "R1", "name": "동네 연못", "order": 1, "unlockCost": 0, "valueMultiplier": 1, "requiredPrestige": 0, "waterColor": "#5FA8D3", "groundColor": "#8CC084", "backgroundTint": "#FFFFFF"},
   {"id": "R2", "name": "벚꽃 개울", "order": 2, "unlockCost": 5000, "valueMultiplier": 12, "requiredPrestige": 0, "waterColor": "#7EC8E3", "groundColor": "#F2C4CE", "backgroundTint": "#FFFFFF", "pondStyle": "sakura"},
-  {"id": "R3", "name": "안개 호수", "order": 3, "unlockCost": 500000, "valueMultiplier": 150, "requiredPrestige": 0, "waterColor": "#8FA9B8", "groundColor": "#B8C4BB", "backgroundTint": "#D9E2E8"},
+  {"id": "R3", "name": "안개 호수", "order": 3, "unlockCost": 500000, "valueMultiplier": 150, "requiredPrestige": 0, "waterColor": "#8FA9B8", "groundColor": "#B8C4BB", "backgroundTint": "#F4F6FA", "pondStyle": "mist"},
   {"id": "R4", "name": "달빛 습지", "order": 4, "unlockCost": 50000000, "valueMultiplier": 2000, "requiredPrestige": 0, "waterColor": "#2E4A62", "groundColor": "#3B4D3A", "backgroundTint": "#6F7FB0", "locked": true},
   {"id": "R5", "name": "산호 석호", "order": 5, "unlockCost": 5000000000, "valueMultiplier": 25000, "requiredPrestige": 0, "waterColor": "#3CC8C8", "groundColor": "#F3E2B3", "backgroundTint": "#D2FFF6", "locked": true},
   {"id": "R6", "name": "별빛 심연", "order": 6, "unlockCost": 1000000000000, "valueMultiplier": 300000, "requiredPrestige": 3, "waterColor": "#1B1A4A", "groundColor": "#2B2440", "backgroundTint": "#5B4FA0", "locked": true}
