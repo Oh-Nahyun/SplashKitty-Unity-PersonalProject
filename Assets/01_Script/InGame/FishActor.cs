@@ -67,6 +67,11 @@ namespace SplashKitty.InGame
         private Color _halo;
         public FishRow Fish { get; private set; }
         public Color Tint { get; set; } = Color.white;
+
+        /// <summary>
+        /// 가까운 물고기에게서 멀어지는 방향, FishSpawner가 매 프레임 계산 (월드 좌표)
+        /// </summary>
+        public Vector2 Separation { get; set; }
         public int SizeIndex { get; private set; }
         public bool IsCatchable => _state == State.Swimming;
         public int Generation { get; private set; }
@@ -223,6 +228,9 @@ namespace SplashKitty.InGame
                 steer += away*(Clamp01((145*u-gap)/(40*u))/gap);
                 if (gap<110*u) pos += new Vector2(away.x,-away.y/1.19f)*(Min(1,dt*5)*(110*u-gap)/gap);
             }
+            // Separation is world space; steering uses a y-down heading space.
+            steer += new Vector2(Separation.x,-Separation.y)*1.4f;
+            pos += Separation*(u*dt*16);
             float strength = steer.magnitude;
             float turn = strength>.025f ? Wrap(Atan2(steer.y,steer.x)-_heading) : 0;
             _heading += dt*(Clamp(turn*strength*3,-3.3f,3.3f)+.36f*Sin(beat*1.53f));

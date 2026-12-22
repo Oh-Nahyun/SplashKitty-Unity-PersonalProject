@@ -59,12 +59,22 @@ namespace SplashKitty.InGame
         /// <summary>
         /// 물고기 떼 안에서 방향이 흩어지는 정도, 한 바퀴 대비 비율
         /// </summary>
-        private const float SchoolHeadingJitter = 0.04f;
+        private const float SchoolHeadingJitter = 0.12f;
 
         /// <summary>
         /// 물고기 떼 안에서 속도가 흩어지는 정도
         /// </summary>
-        private const float SchoolSpeedJitter = 0.1f;
+        private const float SchoolSpeedJitter = 0.3f;
+
+        /// <summary>
+        /// 한 자리에서 함께 등장하는 최대 물고기 수, 넘치면 다른 자리에 작은 무리로 나눔
+        /// </summary>
+        private const int MaxSchoolGroup = 4;
+
+        /// <summary>
+        /// 물고기끼리 거리를 두기 시작하는 거리, 물고기 길이 단위 (MainCatMotion.Unit 배수)
+        /// </summary>
+        private const float SeparationRadius = 42f;
 
         /// <summary>
         /// 화면에 있는 물고기 목록
@@ -310,6 +320,7 @@ namespace SplashKitty.InGame
 
         private void TickActiveFish(float dt)
         {
+            UpdateSeparation();
             for (int i = _active.Count - 1; i >= 0; i--)
             {
                 FishActor fish = _active[i];
@@ -317,6 +328,45 @@ namespace SplashKitty.InGame
 
                 RemoveActiveAt(i);
                 _pool.Release(fish);
+            }
+        }
+
+        /// <summary>
+        /// 가까운 물고기끼리 서로 밀어내는 방향을 계산
+        /// </summary>
+        private void UpdateSeparation()
+        {
+            int count = _active.Count;
+
+            for (int i = 0; i < count; i++)
+            {
+                _active[i].Separation = Vector2.zero;
+            }
+            if (count < 2 || _cat == null) return;
+
+            float radius = SeparationRadius * _cat.Unit;
+
+            for (int i = 0; i < count; i++)
+            {
+                FishActor a = _active[i];
+                if (!a.IsCatchable) continue;
+
+                Vector2 pa = a.transform.position;
+                for (int j = i + 1; j < count; j++)
+                {
+                    FishActor b = _active[j];
+                    if (!b.IsCatchable) continue;
+
+                    Vector2 gap = pa - (Vector2)b.transform.position;
+                    float distance = gap.magnitude;
+                    if (distance >= radius) continue;
+
+                    // Exactly stacked fish get a stable sideways split instead of a zero vector.
+                    Vector2 dir = distance > 1e-4f ? gap / distance : new Vector2(Mathf.Cos(i + j), Mathf.Sin(i + j));
+                    Vector2 push = dir * (1f - distance / radius);
+                    a.Separation += push;
+                    b.Separation -= push;
+                }
             }
         }
 
@@ -347,6 +397,17 @@ namespace SplashKitty.InGame
             FishRow row = _roller.RollFish(_context.Regions.Current.id);
             if (row == null) return;
 
+            // Large schools split into small groups, each placed at its own open spot.
+            while (count > 0)
+            {
+                int group = Mathf.Min(count, MaxSchoolGroup);
+                SpawnGroup(row, group);
+                count -= group;
+            }
+        }
+
+        private void SpawnGroup(FishRow row, int count)
+        {
             Rect water = _cat.Water;
             Vector2 center = water.center;
             float best = -float.MaxValue;
