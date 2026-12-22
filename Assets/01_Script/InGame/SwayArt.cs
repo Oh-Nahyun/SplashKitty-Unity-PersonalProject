@@ -23,6 +23,7 @@ namespace SplashKitty.InGame
         private static readonly int SpeedId = Shader.PropertyToID("_Speed");
         private static readonly int WaveId = Shader.PropertyToID("_Wave");
         private static readonly int PhaseId = Shader.PropertyToID("_Phase");
+        private static readonly int AxisId = Shader.PropertyToID("_Axis");
 
         /// <summary>
         /// 흔들림 설정
@@ -30,17 +31,22 @@ namespace SplashKitty.InGame
         public struct Settings
         {
             /// <summary>
-            /// 움직이지 않는 선 (그림 안 세로 비율, 아래 0 ~ 위 1)
+            /// 고정선이 세로인지 (참: 옆으로 뻗은 가지처럼 고정선에서 옆으로 멀어질수록 위아래로 흔들림)
+            /// </summary>
+            public bool VerticalAnchor;
+
+            /// <summary>
+            /// 움직이지 않는 선 (가로 고정선이면 그림 안 세로 비율 아래 0 ~ 위 1, 세로 고정선이면 가로 비율 왼쪽 0 ~ 오른쪽 1)
             /// </summary>
             public float Anchor;
 
             /// <summary>
-            /// 고정선에서 이만큼 떨어지면 가장 크게 흔들림 (그림 안 세로 비율)
+            /// 고정선에서 이만큼 떨어지면 가장 크게 흔들림 (그림 안 비율)
             /// </summary>
             public float Reach;
 
             /// <summary>
-            /// 가장 크게 흔들리는 폭 (그림 안 가로 비율)
+            /// 가장 크게 흔들리는 폭 (흔들리는 방향의 그림 안 비율)
             /// </summary>
             public float Amplitude;
 
@@ -50,7 +56,7 @@ namespace SplashKitty.InGame
             public float Speed;
 
             /// <summary>
-            /// 높이를 따라 번지는 물결 수
+            /// 고정선에서 멀어지는 방향을 따라 번지는 물결 수
             /// </summary>
             public float Wave;
 
@@ -85,6 +91,7 @@ namespace SplashKitty.InGame
             block.SetFloat(SpeedId, settings.Speed);
             block.SetFloat(WaveId, settings.Wave);
             block.SetFloat(PhaseId, settings.Phase);
+            block.SetFloat(AxisId, settings.VerticalAnchor ? 1f : 0f);
             renderer.SetPropertyBlock(block);
         }
     }

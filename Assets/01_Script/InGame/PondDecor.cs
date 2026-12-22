@@ -109,6 +109,19 @@ namespace SplashKitty.InGame
         private static readonly Color MistShadowColor = new(0.12f, 0.16f, 0.3f, 0.34f);
 
         /// <summary>
+        /// 벚나무 흔들림 (오른쪽 화면 밖 줄기 쪽은 그대로, 왼쪽 가지 끝으로 갈수록 위아래로 크게)
+        /// </summary>
+        private static readonly SwayArt.Settings SakuraSway = new()
+        {
+            VerticalAnchor = true,
+            Anchor = 1f,
+            Reach = 1f,
+            Amplitude = 0.031f,
+            Speed = 0.9f,
+            Wave = 2.5f,
+        };
+
+        /// <summary>
         /// 버드나무 흔들림 (위쪽 가지는 그대로, 늘어진 줄기 끝으로 갈수록 크게)
         /// </summary>
         private static readonly SwayArt.Settings WillowSway = new()
@@ -184,7 +197,7 @@ namespace SplashKitty.InGame
         private Vector3 _shadowOffset = ShadowOffset;
 
         /// <summary>
-        /// 장식이 물결에 흔들리는지 (물가에 뿌리내린 나무는 흔들리지 않음)
+        /// 장식이 물결에 흔들리는지 (물가에 뿌리내린 나무는 물결 대신 바람에만 흔들림)
         /// </summary>
         private bool _drifts = true;
 
@@ -241,11 +254,12 @@ namespace SplashKitty.InGame
                 piece.sprite = sprite;
                 piece.transform.localPosition = _layout[i].Center;
                 piece.color = _tint;
-                // 버드나무는 제자리에서 줄기만 바람에 흔들리고, 그림자도 같이 흔들림
-                if (mist)
+                // 물가 나무는 제자리에서 가지, 줄기만 바람에 흔들리고, 그림자도 같이 흔들림
+                if (shoreTree)
                 {
-                    SwayArt.Apply(piece, WillowSway);
-                    SwayArt.Apply(shadow, WillowSway);
+                    SwayArt.Settings sway = sakura ? SakuraSway : WillowSway;
+                    SwayArt.Apply(piece, sway);
+                    SwayArt.Apply(shadow, sway);
                 }
                 _pieces[i] = piece;
                 _shadows[i] = shadow;
