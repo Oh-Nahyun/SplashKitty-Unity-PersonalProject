@@ -45,16 +45,6 @@ namespace SplashKitty.UI
         private const string DefaultLayoutPath = "UI/InGameHud";
 
         /// <summary>
-        /// 런타임 테마 Resources 경로
-        /// </summary>
-        private const string RuntimeThemePath = "UI/UnityDefaultRuntimeTheme";
-
-        /// <summary>
-        /// 패널 가로 세로 맞춤 비율
-        /// </summary>
-        private const float PanelMatch = 0.5f;
-
-        /// <summary>
         /// 꺼진 소리 버튼 USS 클래스
         /// </summary>
         private const string ToolButtonOffClass = "tool-button--off";
@@ -95,11 +85,6 @@ namespace SplashKitty.UI
         private const string ToolButtonOnClass = "tool-button--on";
 
         /// <summary>
-        /// 패널 기준 해상도
-        /// </summary>
-        private static readonly Vector2Int PanelReferenceResolution = new(1920, 1080);
-
-        /// <summary>
         /// 게임 상태 묶음
         /// </summary>
         private GameContext _context;
@@ -128,6 +113,21 @@ namespace SplashKitty.UI
         /// 연못 이동 창 버튼
         /// </summary>
         private Button _regionButton;
+
+        /// <summary>
+        /// 계정 이름 또는 로그인 버튼 (타이틀로 돌아감)
+        /// </summary>
+        private Button _accountButton;
+
+        /// <summary>
+        /// 계정 버튼이 로그인 버튼인지 여부
+        /// </summary>
+        private bool _isLoginButton;
+
+        /// <summary>
+        /// 타이틀로 돌아가려고 다시 누르기를 기다리는 기한 (초)
+        /// </summary>
+        private float _returnDeadline;
 
         /// <summary>
         /// 소리 켜기/끄기 버튼
@@ -259,6 +259,11 @@ namespace SplashKitty.UI
         /// </summary>
         public event Action SkinButtonClicked;
 
+        /// <summary>
+        /// 타이틀로 돌아가기 이벤트
+        /// </summary>
+        public event Action TitleRequested;
+
         private void Update()
         {
             if (_context == null) return;
@@ -302,8 +307,8 @@ namespace SplashKitty.UI
             _context = context;
             _camera = targetCamera;
 
-            _root = CreateDocumentRoot(panelSettings, layout);
-            StretchRoot(UiFont.Resolve(fontOverride));
+            _root = UiDocumentFactory.Create(transform, "HUD Document", panelSettings,
+                layout != null ? layout : Resources.Load<VisualTreeAsset>(DefaultLayoutPath), UiFont.Resolve(fontOverride));
             BindElements(art);
 
             context.Changed += MarkDirty;
@@ -312,43 +317,6 @@ namespace SplashKitty.UI
             catchService.BatchCaught += batch => _popups.Show(batch);
 
             RefreshNow();
-        }
-
-        private VisualElement CreateDocumentRoot(PanelSettings panelSettings, VisualTreeAsset layout)
-        {
-            GameObject documentObject = new("HUD Document");
-
-            documentObject.SetActive(false);
-            documentObject.transform.SetParent(transform, false);
-            UIDocument document = documentObject.AddComponent<UIDocument>();
-            document.panelSettings = panelSettings != null ? panelSettings : CreatePanelSettings();
-            document.visualTreeAsset = layout != null ? layout : Resources.Load<VisualTreeAsset>(DefaultLayoutPath);
-            documentObject.SetActive(true);
-            return document.rootVisualElement;
-        }
-
-        private static PanelSettings CreatePanelSettings()
-        {
-            PanelSettings settings = ScriptableObject.CreateInstance<PanelSettings>();
-
-            settings.name = "Runtime HUD PanelSettings";
-            settings.scaleMode = PanelScaleMode.ScaleWithScreenSize;
-            settings.referenceResolution = PanelReferenceResolution;
-            settings.screenMatchMode = PanelScreenMatchMode.MatchWidthOrHeight;
-            settings.match = PanelMatch;
-            settings.themeStyleSheet = Resources.Load<ThemeStyleSheet>(RuntimeThemePath);
-            return settings;
-        }
-
-        private void StretchRoot(StyleFontDefinition font)
-        {
-            _root.pickingMode = PickingMode.Ignore;
-            _root.style.position = Position.Absolute;
-            _root.style.left = 0;
-            _root.style.top = 0;
-            _root.style.right = 0;
-            _root.style.bottom = 0;
-            _root.style.unityFontDefinition = font;
         }
 
         private void BindElements(ArtCatalog art)
@@ -381,6 +349,7 @@ namespace SplashKitty.UI
             _toast = _root.Q<Label>("toast");
             _toast.style.opacity = 0f;
             _regionButton = _root.Q<Button>("region-button");
+            _accountButton = _root.Q<Button>("account-button");
             _soundButton = _root.Q<Button>("sound-button");
             _pauseButton = _root.Q<Button>("pause-button");
             _modalLayer = _root.Q("modal-layer");
@@ -394,7 +363,7 @@ namespace SplashKitty.UI
             _root.Q<Button>("book-button").clicked += () => OpenModal(_collectionModal);
             _root.Q<Button>("region-close").clicked += CloseModal;
             _root.Q<Button>("collection-close").clicked += CloseModal;
-            _root.Q<Button>("account-button").clicked += () => ShowToast("회원가입은 서버 연동 후에 열린다냥!");
+            _accountButton.clicked += ConfirmReturnToTitle;
             _root.Q<Button>("skin-button").clicked += () => SkinButtonClicked?.Invoke();
             _soundButton.clicked += ToggleSound;
             _pauseButton.clicked += TogglePause;
@@ -564,6 +533,26 @@ namespace SplashKitty.UI
             _modalLayer.style.display = DisplayStyle.None;
             _regionModal.style.display = DisplayStyle.None;
             _collectionModal.style.display = DisplayStyle.None;
+        }
+
+        // 로그인했으면 계정 이름, 게스트면 로그인, 서버가 없으면 타이틀로 표시
+        public void SetAccount(string accountName, bool canLogin)
+        {
+            _isLoginButton = accountName == null && canLogin;
+            _accountButton.text = accountName ?? (canLogin ? "로그인" : "타이틀");
+        }
+
+        // 잘못 눌러 게임이 끊기지 않도록 두 번 눌러야 타이틀로 돌아감
+        private void ConfirmReturnToTitle()
+        {
+            if (Time.unscaledTime < _returnDeadline)
+            {
+                TitleRequested?.Invoke();
+                return;
+            }
+
+            _returnDeadline = Time.unscaledTime + ToastDuration;
+            ShowToast(_isLoginButton ? "한 번 더 누르면 로그인하러 타이틀로 간다냥!" : "한 번 더 누르면 타이틀로 돌아간다냥!");
         }
 
         private void ToggleSound()

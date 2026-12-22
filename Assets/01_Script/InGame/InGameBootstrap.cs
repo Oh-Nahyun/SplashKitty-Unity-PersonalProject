@@ -3,9 +3,11 @@ using System.Threading;
 using System.Threading.Tasks;
 using SplashKitty.Core;
 using SplashKitty.Data;
+using SplashKitty.Network;
 using SplashKitty.OutGame;
 using SplashKitty.UI;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 using UnityEngine.UIElements;
 
 namespace SplashKitty.InGame
@@ -74,6 +76,16 @@ namespace SplashKitty.InGame
         private static readonly Color CalicoPawColor = new(1f, 0.96f, 0.9f);
 
         /// <summary>
+        /// 동기화 알림 표시 시간 (초)
+        /// </summary>
+        private const float SyncToastDuration = 4f;
+
+        /// <summary>
+        /// 타이틀에서 넘어온 플레이 정보
+        /// </summary>
+        private GameSession _session;
+
+        /// <summary>
         /// 게임 시스템 묶음
         /// </summary>
         private GameContext _context;
@@ -134,8 +146,6 @@ namespace SplashKitty.InGame
         {
             Camera targetCamera = Camera.main;
             CancellationToken token = destroyCancellationToken;
-            GameTables tables;
-            UserData data;
 
             if (targetCamera == null)
             {
@@ -145,29 +155,75 @@ namespace SplashKitty.InGame
 
             // 데이터를 읽는 동안에도 빈 화면 대신 물속이 보이도록 먼저 덮음
             _intro = SurfacingIntro.Begin(targetCamera);
-            _repository = CreateUserDataRepository();
-            try
+            _session = GameSession.Current;
+            if (_session == null)
             {
-                tables = await LoadTablesOrNullAsync(token);
-                if (tables == null) return;
-
-                data = await LoadUserDataOrNullAsync(token);
-            }
-            catch (OperationCanceledException)
-            {
-                return;
+                // 타이틀을 거치지 않고 이 씬을 바로 실행한 경우 게스트로 시작
+                _session = await CreateGuestSessionOrNullAsync(token);
+                if (_session == null) return;
             }
 
-            _context = new GameContext(tables, data ?? UserData.CreateNew(tables.Regions[0].id));
-            float autosaveInterval = (float)tables.GetConst(GameConstKeys.AutosaveInterval, DefaultAutosaveInterval);
+            _context = new GameContext(_session.Tables, _session.Data);
+            float autosaveInterval = (float)_session.Tables.GetConst(GameConstKeys.AutosaveInterval, DefaultAutosaveInterval);
 
-            _saver = new UserDataSaver(_repository, _context.Data, autosaveInterval);
+            _saver = new UserDataSaver(_session.Repository, _context.Data, autosaveInterval);
 
             BuildScene(targetCamera);
 
             _context.Changed += _saver.MarkDirty;
             _context.Regions.Changed += OnRegionChanged;
             PlayIntro();
+            BindSync();
+        }
+
+        private async Task<GameSession> CreateGuestSessionOrNullAsync(CancellationToken token)
+        {
+            _repository = CreateUserDataRepository();
+            try
+            {
+                GameTables tables = await LoadTablesOrNullAsync(token);
+                if (tables == null) return null;
+
+                UserData data = await LoadUserDataOrNullAsync(token);
+
+                return new GameSession(tables, data ?? UserData.CreateNew(tables.Regions[0].id), _repository, null);
+            }
+            catch (OperationCanceledException)
+            {
+                return null;
+            }
+        }
+
+        private void BindSync()
+        {
+            if (_session.Repository is not SyncedUserDataRepository synced) return;
+
+            synced.StateChanged += OnSyncStateChanged;
+        }
+
+        private void OnDestroy()
+        {
+            if (_session?.Repository is SyncedUserDataRepository synced)
+            {
+                synced.StateChanged -= OnSyncStateChanged;
+            }
+        }
+
+        private void OnSyncStateChanged(SyncState state)
+        {
+            _hud.ShowToast(state switch
+            {
+                SyncState.Online => "다시 연결됐다냥! 기록을 서버에 올렸다냥.",
+                SyncState.Offline => "연결이 끊겼다냥. 기록은 기기에 저장해 뒀다가 올린다냥.",
+                SyncState.Conflict => "다른 기기에서 연못이 바뀌었다냥. 타이틀에서 이어 할 기록을 골라달라냥!",
+                _ => "로그인이 만료됐다냥. 타이틀에서 다시 로그인해달라냥!",
+            }, SyncToastDuration);
+        }
+
+        private void ReturnToTitle()
+        {
+            _saver.SaveIfDirty();
+            SceneManager.LoadScene(GameSession.TitleScene);
         }
 
         // 물 밖으로 나올 때까지 HUD를 숨기고 앞발 조작을 잠금
@@ -355,6 +411,8 @@ namespace SplashKitty.InGame
             _hud.Initialize(_context, catchService, targetCamera, artCatalog, panelSettings, hudLayout, uiFont);
             _hud.SetSkinIcon(_skins[SavedSkinIndex()].Idle);
             _hud.SkinButtonClicked += CycleSkin;
+            _hud.SetAccount(_session.AccountName, ServerServices.GetOrNull() != null);
+            _hud.TitleRequested += ReturnToTitle;
         }
 
         private void CycleSkin()

@@ -9,9 +9,9 @@ namespace SplashKitty.Data
     public class LocalUserDataRepository : IUserDataRepository
     {
         /// <summary>
-        /// 저장 파일 이름
+        /// 게스트 저장 파일 이름
         /// </summary>
-        private const string FileName = "userdata.json";
+        private const string GuestFileName = "userdata.json";
 
         /// <summary>
         /// 임시 저장 파일 확장자
@@ -26,14 +26,19 @@ namespace SplashKitty.Data
         /// <summary>
         /// 저장 파일 전체 경로
         /// </summary>
-        private static string SavePath => Path.Combine(Application.persistentDataPath, FileName);
+        private readonly string _savePath;
+
+        public LocalUserDataRepository(string fileName = GuestFileName)
+        {
+            _savePath = Path.Combine(Application.persistentDataPath, fileName);
+        }
 
         public Task<UserData> LoadAsync(CancellationToken cancellationToken)
         {
             cancellationToken.ThrowIfCancellationRequested();
-            if (!File.Exists(SavePath)) return Task.FromResult<UserData>(null);
+            if (!File.Exists(_savePath)) return Task.FromResult<UserData>(null);
 
-            string json = File.ReadAllText(SavePath);
+            string json = File.ReadAllText(_savePath);
 
             return Task.FromResult(JsonUtility.FromJson<UserData>(json));
         }
@@ -51,7 +56,7 @@ namespace SplashKitty.Data
 
         public static void DeleteSaveFile()
         {
-            string path = SavePath;
+            string path = Path.Combine(Application.persistentDataPath, GuestFileName);
 
             if (File.Exists(path))
             {
@@ -59,9 +64,9 @@ namespace SplashKitty.Data
             }
         }
 
-        private static void WriteViaTempFile(string json)
+        private void WriteViaTempFile(string json)
         {
-            string path = SavePath;
+            string path = _savePath;
             string tempPath = path + TempExtension;
 
             File.WriteAllText(tempPath, json);

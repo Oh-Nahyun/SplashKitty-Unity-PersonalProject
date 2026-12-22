@@ -26,7 +26,7 @@
                 </ui:VisualElement>
             </ui:VisualElement>
             <ui:VisualElement class="top-right" picking-mode="Ignore">
-                <ui:Button name="account-button" class="pill account-pill" text="회원가입" />
+                <ui:Button name="account-button" class="pill account-pill" text="로그인" />
                 <ui:Button name="skin-button" class="tool-button">
                     <ui:VisualElement name="skin-icon" class="tool-icon tool-icon--round" picking-mode="Ignore" />
                 </ui:Button>

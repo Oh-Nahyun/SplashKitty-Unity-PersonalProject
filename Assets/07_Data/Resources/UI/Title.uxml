@@ -1,0 +1,64 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" editor-extension-mode="False">
+    <Style src="InGameHud.uss" />
+    <Style src="Title.uss" />
+    <ui:VisualElement name="title-root" class="title-root" picking-mode="Ignore">
+
+        <!-- 위: 로고 -->
+        <ui:VisualElement name="title-logo" class="title-logo" picking-mode="Ignore" />
+
+        <!-- 오른쪽 위: 서버 상태 -->
+        <ui:VisualElement name="server-status" class="server-status" picking-mode="Ignore">
+            <ui:VisualElement name="server-dot" class="server-dot" picking-mode="Ignore" />
+            <ui:Label name="server-label" class="server-label" picking-mode="Ignore" />
+            <ui:Button name="retry-button" class="server-retry" text="다시 연결" />
+        </ui:VisualElement>
+
+        <!-- 아래: 시작과 계정 -->
+        <ui:VisualElement class="title-bottom" picking-mode="Ignore">
+            <ui:Label name="greeting" class="title-message" picking-mode="Ignore" />
+            <ui:VisualElement name="title-actions" class="title-actions" picking-mode="Ignore">
+                <ui:Button name="start-button" class="pill start-button" />
+                <ui:VisualElement class="account-row" picking-mode="Ignore">
+                    <ui:Button name="login-button" class="pill account-button" text="로그인" />
+                    <ui:Button name="signup-button" class="pill account-button" text="회원가입" />
+                    <ui:Button name="logout-button" class="pill account-button" text="로그아웃" />
+                </ui:VisualElement>
+            </ui:VisualElement>
+        </ui:VisualElement>
+
+        <ui:Label name="version" class="title-version" picking-mode="Ignore" />
+
+        <!-- 창: 로그인, 회원가입 -->
+        <ui:VisualElement name="auth-layer" class="modal-layer">
+            <ui:VisualElement class="modal title-modal">
+                <ui:VisualElement class="modal-header">
+                    <ui:Label name="auth-title" class="modal-title" />
+                    <ui:Button name="auth-close" class="modal-close" text="닫기" />
+                </ui:VisualElement>
+                <ui:Label class="field-label" text="아이디" />
+                <ui:TextField name="auth-id" class="title-field" max-length="20" />
+                <ui:Label class="field-label" text="비밀번호" />
+                <ui:TextField name="auth-password" class="title-field" max-length="64" password="true" />
+                <ui:VisualElement name="auth-confirm-row">
+                    <ui:Label class="field-label" text="비밀번호 확인" />
+                    <ui:TextField name="auth-confirm" class="title-field" max-length="64" password="true" />
+                </ui:VisualElement>
+                <ui:Label name="auth-error" class="auth-error" />
+                <ui:Button name="auth-submit" class="pill auth-submit" />
+                <ui:Button name="auth-switch" class="auth-switch" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+
+        <!-- 창: 안내, 선택 -->
+        <ui:VisualElement name="dialog-layer" class="modal-layer">
+            <ui:VisualElement class="modal title-modal">
+                <ui:Label name="dialog-title" class="dialog-title" />
+                <ui:Label name="dialog-body" class="dialog-body" />
+                <ui:VisualElement class="dialog-buttons">
+                    <ui:Button name="dialog-secondary" class="pill dialog-button" />
+                    <ui:Button name="dialog-primary" class="pill dialog-button dialog-button--primary" />
+                </ui:VisualElement>
+            </ui:VisualElement>
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>
