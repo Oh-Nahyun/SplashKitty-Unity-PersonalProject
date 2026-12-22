@@ -67,19 +67,56 @@ namespace SplashKitty.InGame
         private const float SchoolSpeedJitter = 0.3f;
 
         /// <summary>
-        /// 한 자리에서 함께 등장하는 최대 물고기 수, 넘치면 다른 자리에 작은 무리로 나눔
+        /// 한 자리에서 함께 등장하는 최대 물고기 수 (무리 / 느슨 / 혼자), 넘치면 다른 자리에 나눔
         /// </summary>
-        private const int MaxSchoolGroup = 4;
+        private const int SchoolGroup = 5;
+        private const int LooseGroup = 3;
+        private const int SolitaryGroup = 1;
 
         /// <summary>
-        /// 물고기끼리 거리를 두기 시작하는 거리, 물고기 길이 단위 (MainCatMotion.Unit 배수)
+        /// 물고기끼리 거리를 두기 시작하는 거리 (MainCatMotion.Unit 배수)
         /// </summary>
         private const float SeparationRadius = 42f;
+
+        /// <summary>
+        /// 같은 종끼리 거리를 두기 시작하는 거리 (무리 / 느슨), 무리 짓는 종은 더 가깝게 붙음
+        /// </summary>
+        private const float SchoolSeparationRadius = 30f;
+        private const float LooseSeparationRadius = 36f;
+
+        /// <summary>
+        /// 같은 종을 무리 동료로 인식하는 거리 (MainCatMotion.Unit 배수)
+        /// </summary>
+        private const float FlockRadius = 120f;
+
+        /// <summary>
+        /// 무리 중심으로 모이는 힘 (무리 / 느슨)
+        /// </summary>
+        private const float SchoolCohesion = .6f;
+        private const float LooseCohesion = .25f;
+
+        /// <summary>
+        /// 무리와 방향을 맞추는 힘 (무리 / 느슨)
+        /// </summary>
+        private const float SchoolAlignment = .8f;
+        private const float LooseAlignment = .3f;
 
         /// <summary>
         /// 화면에 있는 물고기 목록
         /// </summary>
         private readonly List<FishActor> _active = new();
+
+        /// <summary>
+        /// 무리 계산용 버퍼: 같은 종 이웃 위치 합, 방향 합, 수
+        /// </summary>
+        private Vector2[] _flockPos = new Vector2[0];
+        private Vector2[] _flockDir = new Vector2[0];
+        private int[] _flockCount = new int[0];
+
+        /// <summary>
+        /// 마지막으로 부여한 무리 번호
+        /// </summary>
+        private int _groupCounter;
 
         /// <summary>
         /// 지역 분위기에 맞춰 물고기에 입히는 색
@@ -131,7 +168,7 @@ namespace SplashKitty.InGame
                 if (row == null) continue;
                 Vector2 p = starts[i];
                 p.y = 1 - p.y;
-                SpawnFish(row, Rect.NormalizedToPoint(cat.Water,p), _roller.NextFloat(), _roller.NextFloat());
+                SpawnFish(row, Rect.NormalizedToPoint(cat.Water,p), _roller.NextFloat(), _roller.NextFloat(), ++_groupCounter);
             }
         }
 
@@ -320,7 +357,7 @@ namespace SplashKitty.InGame
 
         private void TickActiveFish(float dt)
         {
-            UpdateSeparation();
+            UpdateNeighbors();
             for (int i = _active.Count - 1; i >= 0; i--)
             {
                 FishActor fish = _active[i];
@@ -332,19 +369,30 @@ namespace SplashKitty.InGame
         }
 
         /// <summary>
-        /// 가까운 물고기끼리 서로 밀어내는 방향을 계산
+        /// 가까운 물고기끼리 밀어내는 방향과, 같은 종 무리로 모이는 방향을 계산
         /// </summary>
-        private void UpdateSeparation()
+        private void UpdateNeighbors()
         {
             int count = _active.Count;
 
             for (int i = 0; i < count; i++)
             {
-                _active[i].Separation = Vector2.zero;
+                _active[i].Separation = _active[i].Flock = _active[i].FlockPull = Vector2.zero;
             }
             if (count < 2 || _cat == null) return;
 
-            float radius = SeparationRadius * _cat.Unit;
+            if (_flockPos.Length < count)
+            {
+                _flockPos = new Vector2[count * 2];
+                _flockDir = new Vector2[count * 2];
+                _flockCount = new int[count * 2];
+            }
+            System.Array.Clear(_flockPos, 0, count);
+            System.Array.Clear(_flockDir, 0, count);
+            System.Array.Clear(_flockCount, 0, count);
+
+            float unit = _cat.Unit;
+            float flockRadius = FlockRadius * unit;
 
             for (int i = 0; i < count; i++)
             {
@@ -357,16 +405,44 @@ namespace SplashKitty.InGame
                     FishActor b = _active[j];
                     if (!b.IsCatchable) continue;
 
-                    Vector2 gap = pa - (Vector2)b.transform.position;
+                    Vector2 pb = b.transform.position;
+                    Vector2 gap = pa - pb;
                     float distance = gap.magnitude;
-                    if (distance >= radius) continue;
+                    // Only fish that spawned together flock, so separate schools of one species stay apart.
+                    bool flockmates = a.Social != FishSocial.Solitary && a.GroupId == b.GroupId;
+                    float radius = unit * (!flockmates ? SeparationRadius
+                        : a.Social == FishSocial.School ? SchoolSeparationRadius : LooseSeparationRadius);
 
-                    // Exactly stacked fish get a stable sideways split instead of a zero vector.
-                    Vector2 dir = distance > 1e-4f ? gap / distance : new Vector2(Mathf.Cos(i + j), Mathf.Sin(i + j));
-                    Vector2 push = dir * (1f - distance / radius);
-                    a.Separation += push;
-                    b.Separation -= push;
+                    if (distance < radius)
+                    {
+                        // Exactly stacked fish get a stable sideways split instead of a zero vector.
+                        Vector2 dir = distance > 1e-4f ? gap / distance : new Vector2(Mathf.Cos(i + j), Mathf.Sin(i + j));
+                        Vector2 push = dir * (1f - distance / radius);
+                        a.Separation += push;
+                        b.Separation -= push;
+                    }
+
+                    if (flockmates && distance < flockRadius)
+                    {
+                        _flockPos[i] += pb; _flockDir[i] += b.Direction; _flockCount[i]++;
+                        _flockPos[j] += pa; _flockDir[j] += a.Direction; _flockCount[j]++;
+                    }
                 }
+            }
+
+            for (int i = 0; i < count; i++)
+            {
+                int mates = _flockCount[i];
+                if (mates == 0) continue;
+
+                FishActor fish = _active[i];
+                bool school = fish.Social == FishSocial.School;
+                Vector2 pull = (_flockPos[i] / mates - (Vector2)fish.transform.position) / flockRadius;
+                Vector2 align = _flockDir[i] / mates;
+
+                fish.FlockPull = Vector2.ClampMagnitude(pull, 1f);
+                fish.Flock = fish.FlockPull * (school ? SchoolCohesion : LooseCohesion)
+                    + align * (school ? SchoolAlignment : LooseAlignment);
             }
         }
 
@@ -397,14 +473,21 @@ namespace SplashKitty.InGame
             FishRow row = _roller.RollFish(_context.Regions.Current.id);
             if (row == null) return;
 
-            // Large schools split into small groups, each placed at its own open spot.
+            // Split into species-sized groups (schooling fish together, solitary fish alone), each at its own open spot.
             while (count > 0)
             {
-                int group = Mathf.Min(count, MaxSchoolGroup);
+                int group = Mathf.Min(count, GroupSize(row));
                 SpawnGroup(row, group);
                 count -= group;
             }
         }
+
+        private static int GroupSize(FishRow row) => FishActor.GetSocial(row.spriteKey) switch
+        {
+            FishSocial.School => SchoolGroup,
+            FishSocial.Solitary => SolitaryGroup,
+            _ => LooseGroup,
+        };
 
         private void SpawnGroup(FishRow row, int count)
         {
@@ -423,11 +506,12 @@ namespace SplashKitty.InGame
             float heading = _roller.NextFloat();
             float speed = _roller.NextFloat();
 
-            SpawnFish(row, center, heading, speed);
+            int groupId = ++_groupCounter;
+            SpawnFish(row, center, heading, speed, groupId);
             for (int i = 1; i < count; i++)
             {
                 SpawnFish(row, center + RandomSchoolOffset(), Mathf.Repeat(heading + Jitter(SchoolHeadingJitter), 1f),
-                    Mathf.Clamp01(speed + Jitter(SchoolSpeedJitter)));
+                    Mathf.Clamp01(speed + Jitter(SchoolSpeedJitter)), groupId);
             }
         }
 
@@ -441,13 +525,14 @@ namespace SplashKitty.InGame
 
         private float Jitter(float amount) => (_roller.NextFloat() * 2f - 1f) * amount;
 
-        private void SpawnFish(FishRow row, Vector2 position, float headingRandom, float speedRandom)
+        private void SpawnFish(FishRow row, Vector2 position, float headingRandom, float speedRandom, int groupId)
         {
             int sizeIndex = _roller.RollSizeIndex();
             Color? glow = GetGlowColor(row);
             FishActor fish = _pool.Get();
 
             fish.Tint = _tint;
+            fish.GroupId = groupId;
             fish.Spawn(row, sizeIndex, glow,
                 position, _lifetime, _cat, headingRandom, speedRandom);
             _active.Add(fish);

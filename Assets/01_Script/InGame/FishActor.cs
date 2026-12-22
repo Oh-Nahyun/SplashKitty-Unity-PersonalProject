@@ -5,53 +5,92 @@ using static UnityEngine.Mathf;
 
 namespace SplashKitty.InGame
 {
+    /// <summary>
+    /// 물고기 종의 무리 성향
+    /// </summary>
+    public enum FishSocial
+    {
+        /// <summary>
+        /// 혼자 다님
+        /// </summary>
+        Solitary,
+
+        /// <summary>
+        /// 느슨하게 모여 다님
+        /// </summary>
+        Loose,
+
+        /// <summary>
+        /// 무리를 지어 다님
+        /// </summary>
+        School,
+    }
+
     public class FishActor : MonoBehaviour
     {
         private const string GoldenKey = "fish_golden";
 
+        /// <summary>
+        /// 무리 중심이 앞이나 뒤에 있을 때 속도를 맞추는 정도
+        /// </summary>
+        private const float FlockSpeedMatch = .3f;
+
         // Crop: (width, height, tail joint x, body center y), measured from the upper left of the art.
+        // Speed scales swim pace per species; each region stays near 1.0 when weighted by rarity spawn rates.
+        // Social sets how a species groups: spawn group size and same-species flocking.
         private readonly struct Look
         {
             public readonly string Texture;
             public readonly Vector4 Crop;
             public readonly float Beat;
+            public readonly float Speed;
+            public readonly FishSocial Social;
 
-            public Look(string texture, Vector4 crop, float beat)
+            public Look(string texture, Vector4 crop, float beat, float speed = 1f, FishSocial social = FishSocial.Loose)
             {
                 Texture = texture;
                 Crop = crop;
                 Beat = beat;
+                Speed = speed;
+                Social = social;
             }
         }
 
         private static readonly Dictionary<string, Look> Looks = new()
         {
-            { "fish_ryukin", new Look("Fish0", new(396,214,186,103), 5.3f) },
+            { "fish_ryukin", new Look("Fish0", new(396,214,186,103), 5.3f, 0.8f) },
             { "fish_kohaku", new Look("Fish1", new(441,206,137,106), 4.6f) },
-            { "fish_pink", new Look("Fish2", new(383,145,112,71), 7.1f) },
+            { "fish_pink", new Look("Fish2", new(383,145,112,71), 7.1f, social: FishSocial.School) },
             { "fish_blue", new Look("Fish3", new(425,149,147,71), 6.2f) },
             { "fish_sanke", new Look("Fish4", new(411,193,136,87), 4.4f) },
-            { GoldenKey, new Look("Fish5", new(448,194,187,92), 4.1f) },
-            { "fish_medaka", Species("fish_medaka", new(403,134,120,67), 7.6f) },
-            { "fish_crucian", Species("fish_crucian", new(445,232,132,116), 5f) },
-            { "fish_catfish", Species("fish_catfish", new(465,210,132,105), 3.8f) },
-            { "fish_pale_chub", Species("fish_pale_chub", new(445,174,134,87), 6.8f) },
-            { "fish_minnow", Species("fish_minnow", new(424,138,129,69), 7.2f) },
+            { GoldenKey, new Look("Fish5", new(448,194,187,92), 4.1f, 0.95f) },
+            { "fish_medaka", Species("fish_medaka", new(403,134,120,67), 7.6f, 1.1f, social: FishSocial.School) },
+            { "fish_crucian", Species("fish_crucian", new(445,232,132,116), 5f, 0.85f) },
+            { "fish_catfish", Species("fish_catfish", new(465,210,132,105), 3.8f, 0.8f, social: FishSocial.Solitary) },
+            { "fish_pale_chub", Species("fish_pale_chub", new(445,174,134,87), 6.8f, 1.1f, social: FishSocial.School) },
+            { "fish_minnow", Species("fish_minnow", new(424,138,129,69), 7.2f, 0.9f, social: FishSocial.School) },
             { "fish_rainbow_trout", Species("fish_rainbow_trout", new(457,186,136,93), 5.6f) },
             { "fish_masu", Species("fish_masu", new(456,184,135,92), 5.4f) },
-            { "fish_ayu", Species("fish_ayu", new(445,158,134,79), 6.4f) },
-            { "fish_spring_koi", Species("fish_spring_koi", new(488,300,185,150), 3.9f) },
-            { "fish_smelt", Species("fish_smelt", new(425,110,134,55), 7.4f) },
-            { "fish_mandarin", Species("fish_mandarin", new(456,208,131,104), 4.8f) },
-            { "fish_eel", Species("fish_eel", new(514,66,249,33), 3.4f) },
-            { "fish_sturgeon", Species("fish_sturgeon", new(489,184,157,92), 3.6f) },
-            { "fish_ghost_ray", Species("fish_ghost_ray", new(430,308,167,154), 3f) },
-            { "fish_arowana", Species("fish_arowana", new(515,222,159,111), 3.7f) },
+            { "fish_ayu", Species("fish_ayu", new(445,158,134,79), 6.4f, 1.15f, social: FishSocial.School) },
+            { "fish_spring_koi", Species("fish_spring_koi", new(488,300,185,150), 3.9f, 0.8f, social: FishSocial.Solitary) },
+            { "fish_smelt", Species("fish_smelt", new(425,110,134,55), 7.4f, 1.1f, social: FishSocial.School) },
+            { "fish_mandarin", Species("fish_mandarin", new(456,208,131,104), 4.8f, 0.85f, social: FishSocial.Solitary) },
+            { "fish_eel", Species("fish_eel", new(514,66,249,33), 3.4f, 0.8f, social: FishSocial.Solitary) },
+            { "fish_sturgeon", Species("fish_sturgeon", new(489,184,157,92), 3.6f, 0.8f, social: FishSocial.Solitary) },
+            { "fish_ghost_ray", Species("fish_ghost_ray", new(430,308,167,154), 3f, 0.85f, social: FishSocial.Solitary) },
+            { "fish_arowana", Species("fish_arowana", new(515,222,159,111), 3.7f, 0.9f, social: FishSocial.Solitary) },
         };
 
         private static readonly Dictionary<string, Sprite[]> Parts = new();
 
-        private static Look Species(string key, Vector4 crop, float beat) => new("Species/" + key, crop, beat);
+        private static Look Species(string key, Vector4 crop, float beat, float speed = 1f, FishSocial social = FishSocial.Loose) =>
+            new("Species/" + key, crop, beat, speed, social);
+
+        /// <summary>
+        /// 종의 무리 성향
+        /// </summary>
+        public static FishSocial GetSocial(string spriteKey) =>
+            Looks.TryGetValue(spriteKey, out Look look) ? look.Social : FishSocial.Loose;
         private enum State { Swimming, Flying, Leaving }
         private State _state;
         private MainCatMotion _cat;
@@ -72,6 +111,36 @@ namespace SplashKitty.InGame
         /// 가까운 물고기에게서 멀어지는 방향, FishSpawner가 매 프레임 계산 (월드 좌표)
         /// </summary>
         public Vector2 Separation { get; set; }
+
+        /// <summary>
+        /// 같은 종 무리 쪽으로 향하려는 방향 (모이기 + 방향 맞추기), FishSpawner가 매 프레임 계산 (월드 좌표)
+        /// </summary>
+        public Vector2 Flock { get; set; }
+
+        /// <summary>
+        /// 같은 종 무리 중심 쪽 방향, 속도 맞추기에 사용 (월드 좌표, 길이 0~1)
+        /// </summary>
+        public Vector2 FlockPull { get; set; }
+
+        /// <summary>
+        /// 이 물고기 종의 무리 성향
+        /// </summary>
+        public FishSocial Social => _look.Social;
+
+        /// <summary>
+        /// 함께 등장한 무리 번호, 같은 번호끼리만 무리 지어 다님
+        /// </summary>
+        public int GroupId { get; set; }
+
+        /// <summary>
+        /// 이 물고기의 그림 키
+        /// </summary>
+        public string Key => _key;
+
+        /// <summary>
+        /// 헤엄치는 방향 (월드 좌표 단위 벡터)
+        /// </summary>
+        public Vector2 Direction => new(Cos(_heading),-Sin(_heading));
         public int SizeIndex { get; private set; }
         public bool IsCatchable => _state == State.Swimming;
         public int Generation { get; private set; }
@@ -138,7 +207,7 @@ namespace SplashKitty.InGame
             _age = cat.Started ? 0 : 2;
             _seed = randomA*PI*2;
             _phase = Random.value*PI*2;
-            _pace = 18+19*randomB;
+            _pace = (18+19*randomB)*_look.Speed;
             Vector2 to = cat.Position + Vector2.up*(58*cat.Unit) - position;
             _heading = _tailHeading = Atan2(-to.y,to.x)+(Random.value-.5f)*1.9f;
             _halo = glow ?? Color.clear;
@@ -230,11 +299,14 @@ namespace SplashKitty.InGame
             }
             // Separation is world space; steering uses a y-down heading space.
             steer += new Vector2(Separation.x,-Separation.y)*1.4f;
+            steer += new Vector2(Flock.x,-Flock.y);
             pos += Separation*(u*dt*16);
             float strength = steer.magnitude;
             float turn = strength>.025f ? Wrap(Atan2(steer.y,steer.x)-_heading) : 0;
             _heading += dt*(Clamp(turn*strength*3,-3.3f,3.3f)+.36f*Sin(beat*1.53f));
-            pos += new Vector2(Cos(_heading),-Sin(_heading))*(u*dt*_pace*(1+.19f*Sin(beat*2)));
+            // Members ahead of their school ease off, stragglers catch up.
+            float match = 1+FlockSpeedMatch*Clamp(Vector2.Dot(Direction,FlockPull),-1,1);
+            pos += Direction*(u*dt*_pace*match*(1+.19f*Sin(beat*2)));
             transform.position = new Vector2(Clamp(pos.x,b.xMin,b.xMax),Clamp(pos.y,b.yMin,b.yMax));
         }
 
