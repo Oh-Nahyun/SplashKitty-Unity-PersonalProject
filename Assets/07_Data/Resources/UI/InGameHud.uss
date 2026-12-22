@@ -453,9 +453,12 @@
     bottom: 0;
 }
 
+/* 잡기 팝업 글꼴: 주아 (SIL OFL, 06_Font/Jua-OFL.txt). 외곽선에 획이 묻히지 않도록 굵게 */
 .catch-popup {
     position: absolute;
     translate: -50% -50%;
+    -unity-font-definition: url("/Assets/06_Font/Jua-Regular.ttf");
+    -unity-font-style: bold;
     font-size: 32px;
     color: rgb(255, 234, 156);
     -unity-text-outline-width: 2px;
