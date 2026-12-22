@@ -45,7 +45,7 @@ namespace SplashKitty.InGame
         /// <summary>
         /// HUD 하단 카드 줄 높이 (px)
         /// </summary>
-        private const float HudBottomPixels = 170f;
+        private const float HudBottomPixels = 200f;
 
 
         /// <summary>
@@ -228,7 +228,7 @@ namespace SplashKitty.InGame
             EchoResonance echo = BuildEcho(catchService, splashes);
 
             BuildHelperCats(catchService, splashes, area, catBounds);
-            BuildHud(targetCamera, catchService, echo);
+            BuildHud(targetCamera, catchService);
             BuildMainCatPaw(targetCamera, catchService, splashes, echo, _mainCat);
             ApplyCurrentRegion();
         }
@@ -326,11 +326,10 @@ namespace SplashKitty.InGame
                 GetSprite(ArtCatalog.Keys.SwimRingBlue));
         }
 
-        private void BuildHud(Camera targetCamera, CatchService catchService, EchoResonance echo)
+        private void BuildHud(Camera targetCamera, CatchService catchService)
         {
             _hud = CreateChild<InGameHud>("HUD");
-            _hud.Initialize(_context, catchService, targetCamera, artCatalog, panelSettings, hudLayout, uiFont,
-                effectType => effectType == UpgradeEffectType.EchoRadius ? echo.Charge01 : -1f);
+            _hud.Initialize(_context, catchService, targetCamera, artCatalog, panelSettings, hudLayout, uiFont);
             _hud.SetSkinIcon(_skins[SavedSkinIndex()].Idle);
             _hud.SkinButtonClicked += CycleSkin;
         }

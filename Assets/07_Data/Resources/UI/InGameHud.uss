@@ -172,20 +172,26 @@
 
 /* ───── 하단 업그레이드 카드 ───── */
 .upgrade-bar {
-    height: 168px;
+    height: 200px;
     flex-shrink: 0;
 }
 
 .upgrade-bar .unity-scroll-view__content-container {
     flex-direction: row;
-    padding: 12px 24px 0 24px;
+    padding: 10px 24px 6px 24px;
 }
 
-/* 가로 스크롤 막대: 화살표 숨기고 갈색 잉크 막대로 */
+/* 가로 스크롤: 움푹 들어간 종이 홈 위로 잉크 손잡이와 발도장 */
 .upgrade-bar .unity-scroller--horizontal {
-    margin: 0 30px;
+    height: 20px;
+    min-height: 20px;
+    margin: 0 0 2px 0;
     border-width: 0;
     background-color: rgba(0, 0, 0, 0);
+}
+
+.upgrade-bar .unity-scroller--horizontal .unity-slider {
+    margin: 0 30px;
 }
 
 .upgrade-bar .unity-scroller__low-button,
@@ -193,23 +199,57 @@
     display: none;
 }
 
+.upgrade-bar .unity-scroller--horizontal .unity-base-slider__drag-container {
+    margin: 0;
+}
+
 .upgrade-bar .unity-base-slider__tracker {
+    top: 2px;
+    height: 16px;
+    margin: 0;
     border-width: 0;
-    border-radius: 4px;
-    background-color: rgba(84, 56, 34, 0.18);
+    border-radius: 0;
+    background-color: rgba(0, 0, 0, 0);
+    background-image: resource("UI/Scroll_Track");
+    -unity-slice-left: 10;
+    -unity-slice-right: 10;
+    -unity-slice-top: 8;
+    -unity-slice-bottom: 8;
 }
 
 .upgrade-bar .unity-base-slider__dragger {
+    top: 0;
+    height: 20px;
+    min-width: 64px;
+    margin: 0;
     border-width: 0;
-    border-radius: 4px;
-    background-color: rgba(120, 84, 52, 0.7);
+    border-radius: 0;
+    background-color: rgba(0, 0, 0, 0);
+    background-image: resource("UI/Scroll_Thumb");
+    -unity-slice-left: 10;
+    -unity-slice-right: 10;
+    -unity-slice-top: 10;
+    -unity-slice-bottom: 10;
+    align-items: center;
+    justify-content: center;
+}
+
+.upgrade-bar .unity-base-slider__dragger-border {
+    display: none;
+}
+
+.scroll-paw {
+    width: 15px;
+    height: 15px;
+    background-image: resource("UI/Scroll_Paw");
+    -unity-background-scale-mode: scale-to-fit;
 }
 
 .upgrade-card {
-    width: 178px;
-    height: 142px;
-    margin: 0 5px;
-    padding: 10px 12px 12px 12px;
+    width: 260px;
+    height: 162px;
+    margin: 0 9px;
+    padding: 16px 18px 10px 18px;
     flex-shrink: 0;
     flex-direction: column;
     justify-content: space-between;
@@ -243,13 +283,15 @@
 }
 
 .card-top {
+    height: 50px;
     flex-direction: row;
     align-items: center;
+    flex-shrink: 0;
 }
 
 .card-icon {
-    width: 48px;
-    height: 48px;
+    width: 50px;
+    height: 50px;
     margin-right: 8px;
     flex-shrink: 0;
     -unity-background-scale-mode: scale-to-fit;
@@ -261,35 +303,49 @@
 }
 
 .card-name {
-    font-size: 18px;
-    color: rgb(84, 56, 34);
-    white-space: normal;
+    margin: 0;
+    padding: 0;
+    font-size: 16px;
+    color: rgb(62, 40, 22);
+    white-space: nowrap;
+    -unity-text-align: middle-left;
 }
 
 .card-level {
+    margin: 3px 0 0 0;
+    padding: 0;
+    -unity-text-align: middle-left;
     font-size: 13px;
-    color: rgb(156, 128, 100);
+    color: rgb(118, 88, 60);
     -unity-font-style: normal;
 }
 
+/* 효과 설명: 옅은 잉크 띠 위에 진한 글씨 */
 .card-desc {
-    font-size: 13px;
-    color: rgb(126, 94, 66);
-    -unity-font-style: normal;
+    height: 40px;
+    margin: 5px 0 5px 0;
+    padding: 0 6px;
+    flex-shrink: 0;
+    border-radius: 6px;
+    background-color: rgba(150, 110, 70, 0.13);
+    font-size: 14px;
+    color: rgb(70, 46, 26);
     white-space: normal;
+    -unity-text-align: middle-center;
 }
 
-/* 리본 가격표: 카드 양옆으로 살짝 삐져나옴 */
+/* 리본 가격표: 양끝이 뒤로 접힌 리본, 글자는 앞면 띠 가운데 */
 .card-price {
     flex-direction: row;
     align-items: center;
     justify-content: center;
-    height: 32px;
-    margin: 0 -9px;
-    padding-bottom: 1px;
+    height: 33px;
+    margin: 0 -25px;
+    padding-bottom: 3px;
+    flex-shrink: 0;
     background-image: resource("UI/Ribbon_Neutral");
-    -unity-slice-left: 22;
-    -unity-slice-right: 22;
+    -unity-slice-left: 12;
+    -unity-slice-right: 12;
     -unity-slice-top: 0;
     -unity-slice-bottom: 0;
 }
@@ -306,7 +362,7 @@
     color: rgb(150, 118, 86);
 }
 
-/* 구매 가능: 초록 리본 + 배지 */
+/* 구매 가능: 초록 리본 */
 .upgrade-card--affordable .card-price {
     background-image: resource("UI/Ribbon_Green");
 }
@@ -336,57 +392,6 @@
 
 .upgrade-card--breakthrough .card-price-label {
     color: rgb(134, 62, 20);
-}
-
-.card-plus {
-    position: absolute;
-    top: -9px;
-    right: -8px;
-    width: 34px;
-    height: 34px;
-    padding: 0 0 2px 0;
-    margin: 0;
-    background-image: resource("UI/Badge_Plus");
-    color: rgb(255, 250, 232);
-    font-size: 22px;
-    -unity-text-outline-width: 1px;
-    -unity-text-outline-color: rgb(60, 104, 40);
-    -unity-text-align: middle-center;
-    display: none;
-}
-
-.upgrade-card--affordable .card-plus {
-    display: flex;
-}
-
-/* 메아리 발: 공명 충전 막대 (카드 위쪽 테두리 안) */
-.card-charge {
-    position: absolute;
-    left: 18px;
-    right: 18px;
-    top: 6px;
-    height: 6px;
-    border-width: 1px;
-    border-radius: 3px;
-    border-color: rgba(110, 76, 140, 0.45);
-    background-color: rgba(214, 196, 236, 0.7);
-}
-
-.card-charge-fill {
-    height: 100%;
-    width: 0;
-    border-radius: 2px;
-    background-color: rgb(150, 102, 204);
-}
-
-/* 공명 직전: 라벤더 물든 종이 */
-.upgrade-card--ready,
-.upgrade-card--ready:hover {
-    -unity-background-image-tint-color: rgb(230, 214, 255);
-}
-
-.upgrade-card--ready .card-charge-fill {
-    background-color: rgb(170, 104, 236);
 }
 
 /* ───── 포획 팝업 · 날아가는 코인 ───── */

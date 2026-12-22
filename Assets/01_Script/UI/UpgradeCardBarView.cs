@@ -31,19 +31,29 @@ namespace SplashKitty.UI
         private const string MaxedClass = "upgrade-card--maxed";
 
         /// <summary>
-        /// 공명 직전 충전 카드 USS 클래스
+        /// 가로 스크롤 손잡이 위 발도장 클래스
         /// </summary>
-        private const string ReadyClass = "upgrade-card--ready";
+        private const string ScrollPawClass = "scroll-paw";
 
         /// <summary>
-        /// 공명 직전으로 보는 충전 비율
+        /// 효과 설명 한 줄 최대 폭 (한글 글자 수 기준)
         /// </summary>
-        private const float ReadyChargeThreshold = 0.66f;
+        private const float DescLineWidth = 14.5f;
 
         /// <summary>
-        /// 충전 막대를 다시 그리는 최소 변화량
+        /// 한글 대비 숫자, 기호, 공백 글자 폭 비율
         /// </summary>
-        private const float ChargeEpsilon = 0.001f;
+        private const float NarrowGlyphWidth = 0.55f;
+
+        /// <summary>
+        /// 폭을 한 글자로 세는 첫 한글 음절
+        /// </summary>
+        private const char FirstHangul = '\uAC00';
+
+        /// <summary>
+        /// 효과 설명에서 수치 앞에 붙는 기호
+        /// </summary>
+        private const char StatSign = '+';
 
         /// <summary>
         /// 게임 상태 묶음
@@ -61,11 +71,6 @@ namespace SplashKitty.UI
         private readonly Action<string> _showMessage;
 
         /// <summary>
-        /// 업그레이드 효과 종류별 충전 비율 제공 함수
-        /// </summary>
-        private readonly Func<string, float> _chargeProvider;
-
-        /// <summary>
         /// 카드 목록
         /// </summary>
         private readonly List<CardView> _cards = new();
@@ -75,10 +80,8 @@ namespace SplashKitty.UI
         /// </summary>
         private readonly StringBuilder _builder = new();
 
-        public UpgradeCardBarView(VisualElement container, GameContext context, ArtCatalog art, Action<string> showMessage,
-            Func<string, float> chargeProvider)
+        public UpgradeCardBarView(ScrollView container, GameContext context, ArtCatalog art, Action<string> showMessage)
         {
-            _chargeProvider = chargeProvider;
             _context = context;
             _art = art;
             _showMessage = showMessage;
@@ -87,6 +90,8 @@ namespace SplashKitty.UI
             {
                 container.Add(CreateCard(upgrade));
             }
+
+            Child(container.horizontalScroller.slider.Q(className: Slider.draggerUssClassName), ScrollPawClass);
         }
 
         private VisualElement CreateCard(UpgradeRow upgrade)
@@ -97,8 +102,6 @@ namespace SplashKitty.UI
             CreateHeader(card);
             card.Description = AddLabel(card.Root, "card-desc");
             CreatePrice(card);
-            CreateChargeBarIfCharging(card);
-            AddLabel(card.Root, "card-plus").text = "+";
             _cards.Add(card);
             return card.Root;
         }
@@ -121,15 +124,6 @@ namespace SplashKitty.UI
             card.PriceIcon = Child(price, "card-price-icon");
             UiSprites.Apply(card.PriceIcon, _art, ArtCatalog.Keys.CoinIcon);
             card.Price = AddLabel(price, "card-price-label");
-        }
-
-        private void CreateChargeBarIfCharging(CardView card)
-        {
-            if (_chargeProvider == null || _chargeProvider(card.Row.effectType) < 0f) return;
-
-            VisualElement charge = Child(card.Root, "card-charge");
-
-            card.ChargeFill = Child(charge, "card-charge-fill");
         }
 
         private static VisualElement Child(VisualElement parent, string className)
@@ -246,10 +240,62 @@ namespace SplashKitty.UI
             bool isAffordable = RefreshPrice(card, upgrades, status);
 
             UiText.SetIfChanged(card.Level, BuildLevelText(upgrades, row, status));
-            UiText.SetIfChanged(card.Description, description);
+            UiText.SetIfChanged(card.Description, BreakAtWord(description));
             card.Root.EnableInClassList(AffordableClass, isAffordable);
             card.Root.EnableInClassList(BreakthroughClass, status == UpgradeStatus.NeedBreakthrough);
             card.Root.EnableInClassList(MaxedClass, status == UpgradeStatus.Maxed);
+        }
+
+        private static string BreakAtWord(string text)
+        {
+            float total = GlyphWidth(text, text.Length);
+
+            if (total <= DescLineWidth) return text;
+
+            int stat = StatLabelStart(text);
+
+            if (stat > 0 && GlyphWidth(text, stat) <= DescLineWidth) return text.Remove(stat, 1).Insert(stat, "\n");
+
+            int split = -1;
+            float bestGap = float.MaxValue;
+
+            for (int i = 0; i < text.Length; i++)
+            {
+                if (text[i] != ' ') continue;
+
+                float gap = Math.Abs(GlyphWidth(text, i) * 2f - total);
+
+                if (gap < bestGap)
+                {
+                    bestGap = gap;
+                    split = i;
+                }
+            }
+
+            return split < 0 ? text : text.Remove(split, 1).Insert(split, "\n");
+        }
+
+        private static int StatLabelStart(string text)
+        {
+            int sign = text.IndexOf(StatSign);
+
+            if (sign < 2) return -1;
+
+            int labelEnd = text.LastIndexOf(' ', sign - 1);
+
+            return labelEnd < 1 ? -1 : text.LastIndexOf(' ', labelEnd - 1);
+        }
+
+        private static float GlyphWidth(string text, int count)
+        {
+            float width = 0f;
+
+            for (int i = 0; i < count; i++)
+            {
+                width += text[i] >= FirstHangul ? 1f : NarrowGlyphWidth;
+            }
+
+            return width;
         }
 
         private bool RefreshPrice(CardView card, UpgradeSystem upgrades, UpgradeStatus status)
@@ -292,23 +338,6 @@ namespace SplashKitty.UI
             }
         }
 
-        public void RefreshCharge()
-        {
-            if (_chargeProvider == null) return;
-
-            foreach (CardView card in _cards)
-            {
-                if (card.ChargeFill == null) continue;
-
-                float charge = Math.Max(0f, _chargeProvider(card.Row.effectType));
-                if (Math.Abs(charge - card.Charge) < ChargeEpsilon) continue;
-
-                card.Charge = charge;
-                card.ChargeFill.style.width = Length.Percent(charge * 100f);
-                card.Root.EnableInClassList(ReadyClass, charge >= ReadyChargeThreshold);
-            }
-        }
-
         private class CardView
         {
             /// <summary>
@@ -340,16 +369,6 @@ namespace SplashKitty.UI
             /// 가격 라벨
             /// </summary>
             public Label Price;
-
-            /// <summary>
-            /// 충전 막대 채움
-            /// </summary>
-            public VisualElement ChargeFill;
-
-            /// <summary>
-            /// 표시 중인 충전 비율
-            /// </summary>
-            public float Charge = -1f;
         }
     }
 }

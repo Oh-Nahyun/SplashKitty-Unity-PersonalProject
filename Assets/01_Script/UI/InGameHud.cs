@@ -160,11 +160,6 @@ namespace SplashKitty.UI
         private CatchPopupLayer _popups;
 
         /// <summary>
-        /// 업그레이드 효과 종류별 충전 비율 제공 함수
-        /// </summary>
-        private Func<string, float> _chargeProvider;
-
-        /// <summary>
         /// 화면 갱신 필요 여부
         /// </summary>
         private bool _isDirty = true;
@@ -216,7 +211,6 @@ namespace SplashKitty.UI
             float dt = Time.unscaledDeltaTime;
 
             _popups.Tick(dt);
-            _upgradeBar.RefreshCharge();
             TickToast(dt);
             TickCoinPulse(dt);
 
@@ -242,10 +236,9 @@ namespace SplashKitty.UI
         }
 
         public void Initialize(GameContext context, CatchService catchService, Camera targetCamera, ArtCatalog art,
-            PanelSettings panelSettings, VisualTreeAsset layout, Font fontOverride, Func<string, float> chargeProvider = null)
+            PanelSettings panelSettings, VisualTreeAsset layout, Font fontOverride)
         {
             _context = context;
-            _chargeProvider = chargeProvider;
             _camera = targetCamera;
 
             _root = CreateDocumentRoot(panelSettings, layout);
@@ -349,8 +342,7 @@ namespace SplashKitty.UI
             Sprite coinSprite = art != null ? art.Get(ArtCatalog.Keys.CoinIcon) : null;
 
             _regionList = new RegionBarView(_root.Q("region-list"), _context, CloseModal);
-            _upgradeBar = new UpgradeCardBarView(_root.Q<ScrollView>("upgrade-bar"), _context, art, message => ShowToast(message),
-                _chargeProvider);
+            _upgradeBar = new UpgradeCardBarView(_root.Q<ScrollView>("upgrade-bar"), _context, art, message => ShowToast(message));
             _collectionPanel = new CollectionPanelView(_root.Q<ScrollView>("collection-list"), _context, art);
             _popups = new CatchPopupLayer(_root.Q("popup-layer"), _camera, _coinPill, coinSprite, StartCoinPulse);
         }

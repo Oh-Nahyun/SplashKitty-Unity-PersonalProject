@@ -44,7 +44,7 @@
         </ui:VisualElement>
 
         <!-- 하단: 업그레이드 카드 -->
-        <ui:ScrollView name="upgrade-bar" class="upgrade-bar" mode="Horizontal" />
+        <ui:ScrollView name="upgrade-bar" class="upgrade-bar" mode="Horizontal" vertical-scroller-visibility="Hidden" />
 
         <ui:VisualElement name="popup-layer" class="popup-layer" picking-mode="Ignore" />
 

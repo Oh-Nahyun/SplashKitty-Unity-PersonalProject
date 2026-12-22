@@ -86,11 +86,6 @@ namespace SplashKitty.InGame
         private int _charge;
 
         /// <summary>
-        /// 0에서 1 사이 충전 진행도, 잠겨 있으면 0
-        /// </summary>
-        public float Charge01 => IsUnlocked ? _charge / (float)_chargeRequired : 0f;
-
-        /// <summary>
         /// 메아리 발을 1레벨 이상 올렸는지 여부
         /// </summary>
         private bool IsUnlocked =>

@@ -51,15 +51,29 @@ MonoBehaviour:
     sprite: {fileID: 21300000, guid: 3432eb99a8ee2aba722642a1a399b922, type: 3}
   - key: icon_pause
     sprite: {fileID: 21300000, guid: a71aba9b008a5501a2b60051a573ca65, type: 3}
-  - key: upgrade_paw
-    sprite: {fileID: 21300000, guid: 4e07d46264141e2da2bc3d518b732bb5, type: 3}
+  - key: upgrade_paw_power
+    sprite: {fileID: 21300000, guid: 34a2370652ed2da9e0c838603b5835b1, type: 3}
+  - key: upgrade_paw_size
+    sprite: {fileID: 21300000, guid: 7bd586be8615b892bb006fec3b409a13, type: 3}
+  - key: upgrade_critical
+    sprite: {fileID: 21300000, guid: 69877107ff3002c87b62c5ce5d4ac616, type: 3}
   - key: upgrade_school
     sprite: {fileID: 21300000, guid: d4ce5240f19b00bac9b81720f9171a6c, type: 3}
   - key: upgrade_auto
     sprite: {fileID: 21300000, guid: 41acdd2a5caed4e125dd7badd12ed4a8, type: 3}
-  - key: upgrade_lure
-    sprite: {fileID: 21300000, guid: f5516e30ea573e38495433ea6cf0bb53, type: 3}
-  - key: upgrade_pull
-    sprite: {fileID: 21300000, guid: 4455612bc26dc7e1114e678c7a211e73, type: 3}
+  - key: upgrade_bait
+    sprite: {fileID: 21300000, guid: 6466ecc243b90fa2c77fa5457e5f9620, type: 3}
+  - key: upgrade_bell
+    sprite: {fileID: 21300000, guid: 6b28f97b6de5d9477ea2972965288916, type: 3}
+  - key: upgrade_helper_hire
+    sprite: {fileID: 21300000, guid: 76159be4f22dd5497a2b5170c6eaf248, type: 3}
+  - key: upgrade_helper_skill
+    sprite: {fileID: 21300000, guid: fc8e6b385c062c35a14f2034b95c2439, type: 3}
+  - key: upgrade_pond
+    sprite: {fileID: 21300000, guid: 2c71a93571ea3ffed5720ec1062ff22a, type: 3}
+  - key: upgrade_shop
+    sprite: {fileID: 21300000, guid: ba9942b56d1c9f863fcb5d045108337a, type: 3}
+  - key: upgrade_plants
+    sprite: {fileID: 21300000, guid: 983522a335aafbc1788c53cd1996fe04, type: 3}
   - key: upgrade_echo
     sprite: {fileID: 21300000, guid: 65e48df0d0f66e86921c7ce6e4ab1e15, type: 3}
