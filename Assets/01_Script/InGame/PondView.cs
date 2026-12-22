@@ -78,6 +78,36 @@ namespace SplashKitty.InGame
         private const string WaterSurfaceShaderPath = "Pond/WaterSurface";
 
         /// <summary>
+        /// 기본 연못 배경 텍스처 이름
+        /// </summary>
+        private const string DefaultBackground = "PondWater";
+
+        /// <summary>
+        /// 벚꽃 개울 배경 텍스처 이름
+        /// </summary>
+        private const string SakuraBackground = "SakuraStream";
+
+        /// <summary>
+        /// 기본 연못 물빛 (물고기를 덮는 색과 진하기)
+        /// </summary>
+        private static readonly Color DefaultWaterTint = new(0.06f, 0.52f, 0.56f, 0.24f);
+
+        /// <summary>
+        /// 기본 연못 물 밑 빛 그물 색과 밝기
+        /// </summary>
+        private static readonly Color DefaultWaterHighlight = new(0.86f, 1f, 0.96f, 0.22f);
+
+        /// <summary>
+        /// 벚꽃 개울 물빛 (동네 연못과 같은 결로 조금 더 맑게)
+        /// </summary>
+        private static readonly Color SakuraWaterTint = new(0.1f, 0.6f, 0.6f, 0.18f);
+
+        /// <summary>
+        /// 벚꽃 개울 물 밑 빛 그물 색과 밝기 (동네 연못과 비슷한 세기)
+        /// </summary>
+        private static readonly Color SakuraWaterHighlight = new(0.92f, 1f, 0.96f, 0.22f);
+
+        /// <summary>
         /// 테두리 색에 섞는 검정 비율
         /// </summary>
         private const float RimDarken = 0.35f;
@@ -111,6 +141,16 @@ namespace SplashKitty.InGame
         /// 물고기 위를 덮는 물빛, 일렁이는 빛 레이어
         /// </summary>
         private SpriteRenderer _waterSurface;
+
+        /// <summary>
+        /// 벚꽃 개울에서 물 위를 떠내려가는 꽃잎
+        /// </summary>
+        private SakuraPetals _petals;
+
+        /// <summary>
+        /// 지금 적용된 연못 꾸밈 이름
+        /// </summary>
+        private string _style = string.Empty;
 
         /// <summary>
         /// 배경 위에 떠다니는 연잎, 연꽃 장식
@@ -158,7 +198,7 @@ namespace SplashKitty.InGame
             _background.sprite = sprite;
             _background.sortingOrder = BackgroundOrder;
             _decor = go.AddComponent<PondDecor>();
-            _decor.Build();
+            _decor.Build(_style);
             CreateWaterSurface(go.transform, sprite);
             FitToCameraView(go.transform, sprite);
         }
@@ -228,6 +268,7 @@ namespace SplashKitty.InGame
             {
                 Color tint = GetBackgroundTint(region);
 
+                ApplyStyle(region.pondStyle ?? string.Empty);
                 _background.color = tint;
                 _decor.SetTint(tint);
                 // 물빛과 빛 그물도 배경과 같은 지역 색으로 물듦
@@ -242,6 +283,31 @@ namespace SplashKitty.InGame
             {
                 _camera.backgroundColor = ColorUtil.Parse(region.groundColor);
             }
+        }
+
+        // 지역마다 배경 그림, 모서리 장식, 꽃잎 연출을 바꿔 끼움
+        private void ApplyStyle(string style)
+        {
+            if (style == _style) return;
+
+            _style = style;
+            bool sakura = style == PondDecor.SakuraStyle;
+            Sprite sprite = PondArt.Get(sakura ? SakuraBackground : DefaultBackground);
+            _background.sprite = sprite;
+            if (_waterSurface)
+            {
+                _waterSurface.sprite = sprite;
+                _waterSurface.sharedMaterial.SetColor("_Tint", sakura ? SakuraWaterTint : DefaultWaterTint);
+                _waterSurface.sharedMaterial.SetColor("_Highlight", sakura ? SakuraWaterHighlight : DefaultWaterHighlight);
+            }
+            _decor.Build(style);
+
+            if (sakura && !_petals)
+            {
+                _petals = _background.gameObject.AddComponent<SakuraPetals>();
+                _petals.Build();
+            }
+            if (_petals) _petals.SetVisible(sakura);
         }
 
         private static Color GetBackgroundTint(RegionRow region)

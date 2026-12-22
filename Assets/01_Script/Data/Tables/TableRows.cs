@@ -59,6 +59,11 @@ namespace SplashKitty.Data
         /// 배경 틴트 색상 헥스 문자열
         /// </summary>
         public string backgroundTint;
+
+        /// <summary>
+        /// 연못 꾸밈 이름 (비어 있으면 기본 연잎 연못)
+        /// </summary>
+        public string pondStyle;
     }
 
     [Serializable]
