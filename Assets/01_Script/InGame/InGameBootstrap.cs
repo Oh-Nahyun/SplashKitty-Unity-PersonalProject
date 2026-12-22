@@ -324,7 +324,7 @@ namespace SplashKitty.InGame
             CatSkin[] helperSkins = { _skins[_skins.Length - 1], _skins[0] };
 
             helpers.Initialize(_context, _spawner, catchService, splashes, area, catBounds, helperSkins,
-                GetSprite(ArtCatalog.Keys.SwimRingBlue));
+                GetSprite(ArtCatalog.Keys.SwimRingBlue), _mainCat);
         }
 
         private void BuildHud(Camera targetCamera, CatchService catchService)

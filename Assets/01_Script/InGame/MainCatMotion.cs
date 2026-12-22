@@ -1,5 +1,6 @@
 ﻿using System;
 using UnityEngine;
+using UnityEngine.Rendering;
 using static UnityEngine.Mathf;
 
 namespace SplashKitty.InGame
@@ -10,6 +11,31 @@ namespace SplashKitty.InGame
         /// 허탕 뒤 앞발 털기가 끝날 때까지 앞발을 바라보는 시간
         /// </summary>
         private const float MissWatchDuration = .68f;
+
+        /// <summary>
+        /// 고양이 묶음 정렬 순서 (물고기보다 위, 튀어 오른 물고기보다 아래)
+        /// </summary>
+        private const int CatSortingOrder = 3;
+
+        /// <summary>
+        /// 화면 높이 1단위당 카메라에서 멀어지는 깊이 (위쪽 고양이가 뒤에 그려지도록)
+        /// </summary>
+        private const float DepthPerHeight = .01f;
+
+        /// <summary>
+        /// 고양이 위치에서 튜브 중심까지 높이 (튜브 좌표)
+        /// </summary>
+        private const float TubeLift = 56f;
+
+        /// <summary>
+        /// 다른 고양이와 겹치지 않게 잡는 튜브 타원 반지름 (튜브 좌표)
+        /// </summary>
+        private static readonly Vector2 TubeHalfSize = new(94f, 60f);
+
+        /// <summary>
+        /// 동료용 튜브 이미지 너비 (튜브 좌표, 기본 튜브 너비 220 기준)
+        /// </summary>
+        private const float OverrideTubeWidth = 170f;
 
         /// <summary>
         /// 앞발을 내리친 뒤 다음 타격까지 평소 대기 시간 (초)
@@ -148,6 +174,21 @@ namespace SplashKitty.InGame
         public bool IsDashing => _moving || _next.HasValue;
         public bool Started { get; private set; }
         public bool IsPlunging => _plunge >= 0;
+        public Vector2 TubeCenter => Position + Vector2.up * (TubeLift * Unit);
+        public Vector2 TubeRadii => TubeHalfSize * Unit;
+        public Vector2? AimPoint => _moving ? _current.point : _next.HasValue ? _next.Value.point : null;
+
+        public void Nudge(Vector2 delta, Rect bounds)
+        {
+            Vector2 moved = Position + delta;
+            moved.x = Clamp(moved.x, bounds.xMin, bounds.xMax);
+            moved.y = Clamp(moved.y, bounds.yMin, bounds.yMax);
+            if (_moving) _start += moved - Position;
+            Position = moved;
+        }
+
+        // 같은 정렬 순서의 고양이끼리는 카메라 거리로 겹침이 정해지므로, 화면 아래쪽일수록 가깝게 둠
+        private static Vector3 DepthSorted(Vector2 position) => new(position.x, position.y, position.y * DepthPerHeight);
 
         public void Build(Camera camera, FishSpawner school, int skin, Color tint,
             float size = 1f, float travel = 40f, Sprite tube = null, Vector2? start = null)
@@ -158,7 +199,9 @@ namespace SplashKitty.InGame
             _school = school;
             Layout();
             Position = start ?? Water.center + Vector2.up * (40 * Unit - .06f*(Water.height + 140*Unit));
-            transform.position = Position;
+            transform.position = DepthSorted(Position);
+            if (!TryGetComponent(out SortingGroup group)) group = gameObject.AddComponent<SortingGroup>();
+            group.sortingOrder = CatSortingOrder;
             _ring = PondArt.Layer(transform, "Tube", 4);
             _head = PondArt.Layer(transform, "Head", 6);
             _head.color = tint;
@@ -226,7 +269,7 @@ namespace SplashKitty.InGame
             if (_tubeOverride)
             {
                 _ring.sprite = _tubeOverride;
-                _ring.transform.localScale = Vector3.one * (170f / _tubeOverride.bounds.size.x);
+                _ring.transform.localScale = Vector3.one * (OverrideTubeWidth / _tubeOverride.bounds.size.x);
             }
             else PondArt.Place(_ring, PondArt.Get("Ring" + skin), 220, 140);
             _ringFull = _ring.sprite;
@@ -377,7 +420,7 @@ namespace SplashKitty.InGame
             Vector2 body = BodyOffset(t, out float tilt);
             float flick = !_moving && _missed && _since > .2f && _since < .68f
                 ? Sin((_since-.2f)*41)*Sin((_since-.2f)*PI/.48f) : 0;
-            transform.position = Position + Vector2.up * ((8*lift - 2*Sin(t*3))*Unit);
+            transform.position = DepthSorted(Position) + Vector3.up * ((8*lift - 2*Sin(t*3))*Unit);
             _contact.enabled = visible && (paddling || reach > .65f);
             float paddleSide = _legs.PaddleDepth(0) > _legs.PaddleDepth(1) ? -1 : 1;
             _contact.transform.localPosition = paddling

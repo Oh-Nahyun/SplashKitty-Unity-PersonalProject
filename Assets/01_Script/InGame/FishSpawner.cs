@@ -263,6 +263,23 @@ namespace SplashKitty.InGame
             return nearest;
         }
 
+        public FishActor FindNearestCatchable(Vector2 point, System.Func<FishActor, bool> excluded)
+        {
+            FishActor nearest = null;
+            float nearestSqr = float.MaxValue;
+
+            foreach (FishActor fish in _active)
+            {
+                float distanceSqr = ((Vector2)fish.transform.position - point).sqrMagnitude;
+
+                if (!fish.IsCatchable || distanceSqr >= nearestSqr || excluded(fish)) continue;
+
+                nearest = fish;
+                nearestSqr = distanceSqr;
+            }
+            return nearest;
+        }
+
         public FishActor GetRandomCatchable()
         {
             int catchable = CountCatchable();

@@ -30,6 +30,8 @@ namespace SplashKitty.InGame
         }
     }
 
+    // 모든 고양이 이동이 끝난 뒤 튜브 겹침을 풀도록 늦게 실행
+    [DefaultExecutionOrder(100)]
     public class HelperCats : MonoBehaviour
     {
         /// <summary>
@@ -37,7 +39,6 @@ namespace SplashKitty.InGame
         /// </summary>
         private const float HelperScale = .65f;
         private const float HelperTravel = 30f;
-        private const int HelperSortingOrder = 3;
 
         private const float ArcStartDeg = -60f;
 
@@ -55,6 +56,21 @@ namespace SplashKitty.InGame
         /// 동시에 배치될 수 있는 동료 수, 처음 배치 각도 계산용
         /// </summary>
         private const int ArcSlots = 6;
+
+        /// <summary>
+        /// 겹친 튜브를 밀어내는 속도 (초당 겹침 해소 비율)
+        /// </summary>
+        private const float SeparationRate = 14f;
+
+        /// <summary>
+        /// 다른 고양이 튜브 근처 물고기를 노리지 않는 범위 (두 튜브 반지름 합 대비 비율)
+        /// </summary>
+        private const float TubeAvoidShare = .85f;
+
+        /// <summary>
+        /// 다른 고양이가 노리는 지점 근처 물고기를 피하는 거리 (유닛)
+        /// </summary>
+        private const float ClaimRadius = 1.4f;
 
         /// <summary>
         /// 동료 찰박 기본 주기 기본값 (초)
@@ -80,6 +96,16 @@ namespace SplashKitty.InGame
         /// 찰박 범위 안 물고기 목록
         /// </summary>
         private readonly List<FishActor> _hits = new(8);
+
+        /// <summary>
+        /// 튜브 겹침 계산에 쓰는 고양이 목록 (메인 고양이 포함)
+        /// </summary>
+        private readonly List<MainCatMotion> _bodies = new(8);
+
+        /// <summary>
+        /// 플레이어 고양이 (밀리지 않음)
+        /// </summary>
+        private MainCatMotion _mainCat;
 
         /// <summary>
         /// 게임 시스템 묶음
@@ -149,12 +175,72 @@ namespace SplashKitty.InGame
                 _timers[i] += dt;
                 if (_timers[i] < interval || _riders[i].IsDashing) continue;
 
-                FishActor fish = _spawner.FindNearestCatchable(_riders[i].Position);
+                MainCatMotion rider = _riders[i];
+                FishActor fish = _spawner.FindNearestCatchable(rider.Position, f => IsClaimed(f, rider))
+                    ?? _spawner.FindNearestCatchable(rider.Position);
 
                 if (fish == null) continue;
 
                 _timers[i] = 0f;
-                _riders[i].RequestStrike(fish.transform.position, CatchKind.Helper, _pawRadius);
+                rider.RequestStrike(fish.transform.position, CatchKind.Helper, _pawRadius);
+            }
+
+            Separate(dt);
+        }
+
+        private bool IsClaimed(FishActor fish, MainCatMotion self)
+        {
+            Vector2 position = fish.transform.position;
+            float claimSqr = ClaimRadius * ClaimRadius;
+
+            foreach (MainCatMotion other in _bodies)
+            {
+                if (other == self) continue;
+                if (other.AimPoint is Vector2 aim && (aim - position).sqrMagnitude < claimSqr) return true;
+
+                // 다른 고양이 튜브 바로 옆 물고기로 뛰어들면 튜브가 겹치므로 피함
+                Vector2 radii = (other.TubeRadii + self.TubeRadii) * TubeAvoidShare;
+                Vector2 offset = position - other.TubeCenter;
+                if (new Vector2(offset.x / radii.x, offset.y / radii.y).sqrMagnitude < 1f) return true;
+            }
+            return false;
+        }
+
+        private void Separate(float dt)
+        {
+            float share = 1f - Mathf.Exp(-SeparationRate * dt);
+
+            for (int a = 0; a < _bodies.Count; a++)
+            {
+                for (int b = a + 1; b < _bodies.Count; b++)
+                {
+                    PushApart(_bodies[a], _bodies[b], share, a * 7 + b);
+                }
+            }
+        }
+
+        private void PushApart(MainCatMotion first, MainCatMotion second, float share, int seed)
+        {
+            Vector2 radii = first.TubeRadii + second.TubeRadii;
+            Vector2 offset = second.TubeCenter - first.TubeCenter;
+            Vector2 scaled = new(offset.x / radii.x, offset.y / radii.y);
+            float depth = scaled.magnitude;
+
+            if (depth >= 1f) return;
+
+            // 완전히 겹친 경우 고양이 쌍마다 정해진 방향으로 벌림
+            Vector2 direction = depth > 1e-4f ? scaled / depth : new Vector2(Mathf.Cos(seed), Mathf.Sin(seed));
+            Vector2 push = new Vector2(direction.x * radii.x, direction.y * radii.y) * ((1f - depth) * share);
+            bool firstFixed = first == _mainCat;
+            bool secondFixed = second == _mainCat;
+
+            if (firstFixed && secondFixed) return;
+            if (firstFixed) second.Nudge(push, _bounds);
+            else if (secondFixed) first.Nudge(-push, _bounds);
+            else
+            {
+                first.Nudge(-push * .5f, _bounds);
+                second.Nudge(push * .5f, _bounds);
             }
         }
 
@@ -168,8 +254,9 @@ namespace SplashKitty.InGame
 
         public void Initialize(GameContext context, FishSpawner spawner, CatchService catchService,
             SplashEffects splashes, PondArea pond, Rect bounds, CatSkin[] skins,
-            Sprite ringSprite)
+            Sprite ringSprite, MainCatMotion mainCat)
         {
+            _mainCat = mainCat;
             GameTables tables = context.Tables;
 
             _context = context;
@@ -211,13 +298,13 @@ namespace SplashKitty.InGame
             CatSkin skin = _skins[index % _skins.Length];
             var root = new GameObject($"HelperCat_{index + 1}");
             root.transform.SetParent(transform, false);
-            root.AddComponent<UnityEngine.Rendering.SortingGroup>().sortingOrder = HelperSortingOrder;
             var rider = root.AddComponent<MainCatMotion>();
             rider.Build(Camera.main, _spawner, skin.Paw.r > .5f ? 1 : 0, Color.white,
                 HelperScale, HelperTravel, _ringSprite, StartPosition(index));
             rider.Struck += (point, kind, radius) => HandleStruck(rider, point, radius);
             _riders.Add(rider);
             _timers.Add(0f);
+            RebuildBodies();
         }
 
         private Vector3 StartPosition(int index)
@@ -249,6 +336,14 @@ namespace SplashKitty.InGame
             Destroy(_riders[last].gameObject);
             _riders.RemoveAt(last);
             _timers.RemoveAt(last);
+            RebuildBodies();
+        }
+
+        private void RebuildBodies()
+        {
+            _bodies.Clear();
+            if (_mainCat != null) _bodies.Add(_mainCat);
+            _bodies.AddRange(_riders);
         }
 
         private void StaggerTimers()
