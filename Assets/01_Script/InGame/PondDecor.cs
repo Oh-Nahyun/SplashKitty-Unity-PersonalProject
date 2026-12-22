@@ -5,14 +5,14 @@ namespace SplashKitty.InGame
     public class PondDecor : MonoBehaviour
     {
         /// <summary>
-        /// 연잎, 연꽃 장식 정렬 순서
+        /// 연잎, 연꽃 장식 정렬 순서 (물 표현 레이어 위에 떠 있음)
         /// </summary>
-        private const int DecorOrder = -35;
+        private const int DecorOrder = 6;
 
         /// <summary>
-        /// 장식 아래 물그림자 정렬 순서
+        /// 장식 아래 물그림자 정렬 순서 (물 표현 레이어 위, 장식 아래)
         /// </summary>
-        private const int ShadowOrder = -36;
+        private const int ShadowOrder = 5;
 
         /// <summary>
         /// 좌우 흔들림 폭 (배경 px)

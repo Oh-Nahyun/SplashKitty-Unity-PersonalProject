@@ -68,6 +68,16 @@ namespace SplashKitty.InGame
         private const int ShineOrder = -19;
 
         /// <summary>
+        /// 물 표현 레이어 정렬 순서 (물고기 위, 연잎과 고양이 튜브 아래)
+        /// </summary>
+        private const int WaterSurfaceOrder = 4;
+
+        /// <summary>
+        /// 물 표현 셰이더 리소스 경로
+        /// </summary>
+        private const string WaterSurfaceShaderPath = "Pond/WaterSurface";
+
+        /// <summary>
         /// 테두리 색에 섞는 검정 비율
         /// </summary>
         private const float RimDarken = 0.35f;
@@ -96,6 +106,11 @@ namespace SplashKitty.InGame
         /// 배경 일러스트 렌더러
         /// </summary>
         private SpriteRenderer _background;
+
+        /// <summary>
+        /// 물고기 위를 덮는 물빛, 일렁이는 빛 레이어
+        /// </summary>
+        private SpriteRenderer _waterSurface;
 
         /// <summary>
         /// 배경 위에 떠다니는 연잎, 연꽃 장식
@@ -144,7 +159,22 @@ namespace SplashKitty.InGame
             _background.sortingOrder = BackgroundOrder;
             _decor = go.AddComponent<PondDecor>();
             _decor.Build();
+            CreateWaterSurface(go.transform, sprite);
             FitToCameraView(go.transform, sprite);
+        }
+
+        // 배경과 같은 크기로 겹쳐 두면 화면 맞춤과 세로 회전을 그대로 따라감
+        private void CreateWaterSurface(Transform parent, Sprite sprite)
+        {
+            Shader shader = Resources.Load<Shader>(WaterSurfaceShaderPath);
+            if (shader == null) return;
+
+            GameObject go = new("WaterSurface");
+            go.transform.SetParent(parent, false);
+            _waterSurface = go.AddComponent<SpriteRenderer>();
+            _waterSurface.sprite = sprite;
+            _waterSurface.sharedMaterial = new Material(shader);
+            _waterSurface.sortingOrder = WaterSurfaceOrder;
         }
 
         private void FitToCameraView(Transform target, Sprite sprite)

@@ -38,7 +38,7 @@ namespace SplashKitty.InGame
             _shadeTail = PondArt.Layer(transform,"TailShadow",-4);
             _wake = PondArt.Layer(transform,"Wake",2);
             _glow = PondArt.Layer(transform,"Glow",0);
-            _star = PondArt.Layer(transform,"Glint",3);
+            _star = PondArt.Layer(transform,"Glint",5);
             _star.sprite = ProceduralSprites.Star;
             _star.color = new Color(1,.94f,.62f);
             _glow.sprite = ProceduralSprites.SoftCircle;

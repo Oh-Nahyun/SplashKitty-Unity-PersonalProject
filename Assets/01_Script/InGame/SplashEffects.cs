@@ -205,14 +205,14 @@ namespace SplashKitty.InGame
         private const int EchoRingOrder = 12;
 
         /// <summary>
-        /// 찰박 물결, 공명 파동 정렬 순서
+        /// 찰박 물결, 공명 파동 정렬 순서 (물 표현 레이어 위 수면)
         /// </summary>
-        private const int WaveOrder = 3;
+        private const int WaveOrder = 5;
 
         /// <summary>
-        /// 배경 효과 정렬 순서
+        /// 반짝임, 잔물결 정렬 순서 (물 표현 레이어 위 수면)
         /// </summary>
-        private const int AmbientOrder = -5;
+        private const int AmbientOrder = 5;
 
         /// <summary>
         /// 찰박 물보라 색

@@ -13,9 +13,9 @@ namespace SplashKitty.InGame
         private const float MissWatchDuration = .68f;
 
         /// <summary>
-        /// 고양이 묶음 정렬 순서 (물고기보다 위, 튀어 오른 물고기보다 아래)
+        /// 고양이 묶음 정렬 순서 (물 표현 레이어와 연잎보다 위, 튀어 오른 물고기보다 아래)
         /// </summary>
-        private const int CatSortingOrder = 3;
+        private const int CatSortingOrder = 7;
 
         /// <summary>
         /// 화면 높이 1단위당 카메라에서 멀어지는 깊이 (위쪽 고양이가 뒤에 그려지도록)
