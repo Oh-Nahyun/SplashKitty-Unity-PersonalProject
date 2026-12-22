@@ -26,6 +26,47 @@ namespace SplashKitty.InGame
         School,
     }
 
+    /// <summary>
+    /// 물고기 종의 헤엄 방식
+    /// </summary>
+    public enum FishMotion
+    {
+        /// <summary>
+        /// 고르게 헤엄침
+        /// </summary>
+        Steady,
+
+        /// <summary>
+        /// 짧게 튀어 나갔다가 미끄러지듯 멈추기를 반복
+        /// </summary>
+        Darting,
+
+        /// <summary>
+        /// 꼬리를 크게 저으며 한 번 저을 때마다 출렁이듯 나아감
+        /// </summary>
+        Flowing,
+
+        /// <summary>
+        /// 거의 제자리에 머물다가 가끔 빠르게 덮침
+        /// </summary>
+        Lurking,
+
+        /// <summary>
+        /// 몸 전체를 구불구불 흔들며 나아감
+        /// </summary>
+        Serpentine,
+
+        /// <summary>
+        /// 꼬리를 거의 쓰지 않고 크게 돌며 미끄러지듯 나아감
+        /// </summary>
+        Gliding,
+
+        /// <summary>
+        /// 방향을 잘 바꾸지 않고 묵직하게 곧게 나아감
+        /// </summary>
+        Cruising,
+    }
+
     public class FishActor : MonoBehaviour
     {
         private const string GoldenKey = "fish_golden";
@@ -35,9 +76,66 @@ namespace SplashKitty.InGame
         /// </summary>
         private const float FlockSpeedMatch = .3f;
 
+        /// <summary>
+        /// 튀어 나가기 한 번 주기 (초)
+        /// </summary>
+        private const float DartPeriod = 1.5f;
+
+        /// <summary>
+        /// 덮치기 한 번 주기 (초)
+        /// </summary>
+        private const float LurkPeriod = 4f;
+
+        /// <summary>
+        /// 몸 전체를 휘게 그리는 셰이더 리소스 경로 (구불구불 헤엄치는 종)
+        /// </summary>
+        private const string BendShaderPath = "Pond/Bend";
+
+        /// <summary>
+        /// 꼬리 끝 물결 높이, 그림 픽셀 (Gait.TailAmp 배수)
+        /// </summary>
+        private const float BendWavePixels = 44f;
+
+        /// <summary>
+        /// 방향을 틀 때 꼬리 끝이 휘는 최대 높이, 그림 픽셀 (그림 위아래 여백보다 작아야 함)
+        /// </summary>
+        private const float BendTurnPixels = 12f;
+
+        private static readonly int BendPhaseId = Shader.PropertyToID("_Phase");
+        private static readonly int BendWaveId = Shader.PropertyToID("_Wave");
+        private static readonly int BendTurnId = Shader.PropertyToID("_Turn");
+        private static Material _bendMaterial;
+
+        // Per-style tail and body swing, wander, turn limit, and how strongly tail beat follows effort.
+        private readonly struct Gait
+        {
+            public readonly float TailAmp, BodyAmp, Wander, TurnLimit, BeatEffort;
+
+            public Gait(float tailAmp, float bodyAmp, float wander, float turnLimit, float beatEffort)
+            {
+                TailAmp = tailAmp;
+                BodyAmp = bodyAmp;
+                Wander = wander;
+                TurnLimit = turnLimit;
+                BeatEffort = beatEffort;
+            }
+        }
+
+        private static readonly Dictionary<FishMotion, Gait> Gaits = new()
+        {
+            { FishMotion.Steady, new Gait(.26f, .055f, 1f, 3.3f, 0f) },
+            { FishMotion.Darting, new Gait(.3f, .06f, 1.1f, 4f, .7f) },
+            { FishMotion.Flowing, new Gait(.38f, .08f, .9f, 2.6f, 0f) },
+            { FishMotion.Lurking, new Gait(.2f, .04f, .6f, 4.5f, .75f) },
+            { FishMotion.Serpentine, new Gait(.5f, .03f, 1f, 2.8f, 0f) },
+            { FishMotion.Gliding, new Gait(.1f, .02f, .5f, 1.8f, 0f) },
+            { FishMotion.Cruising, new Gait(.2f, .04f, .4f, 2f, 0f) },
+        };
+
         // Crop: (width, height, tail joint x, body center y), measured from the upper left of the art.
         // Speed scales swim pace per species; each region stays near 1.0 when weighted by rarity spawn rates.
         // Social sets how a species groups: spawn group size and same-species flocking.
+        // Motion sets the swim style; every style averages 1x pace so catch rates stay balanced.
         private readonly struct Look
         {
             public readonly string Texture;
@@ -45,9 +143,12 @@ namespace SplashKitty.InGame
             public readonly float Beat;
             public readonly float Speed;
             public readonly FishSocial Social;
+            public readonly FishMotion Motion;
 
-            public Look(string texture, Vector4 crop, float beat, float speed = 1f, FishSocial social = FishSocial.Loose)
+            public Look(string texture, Vector4 crop, float beat, float speed = 1f, FishSocial social = FishSocial.Loose,
+                FishMotion motion = FishMotion.Steady)
             {
+                Motion = motion;
                 Texture = texture;
                 Crop = crop;
                 Beat = beat;
@@ -58,33 +159,33 @@ namespace SplashKitty.InGame
 
         private static readonly Dictionary<string, Look> Looks = new()
         {
-            { "fish_ryukin", new Look("Fish0", new(396,214,186,103), 5.3f, 0.8f) },
+            { "fish_ryukin", new Look("Fish0", new(396,214,186,103), 5.3f, 0.8f, motion: FishMotion.Flowing) },
             { "fish_kohaku", new Look("Fish1", new(441,206,137,106), 4.6f) },
-            { "fish_pink", new Look("Fish2", new(383,145,112,71), 7.1f, social: FishSocial.School) },
+            { "fish_pink", new Look("Fish2", new(383,145,112,71), 7.1f, social: FishSocial.School, motion: FishMotion.Darting) },
             { "fish_blue", new Look("Fish3", new(425,149,147,71), 6.2f) },
             { "fish_sanke", new Look("Fish4", new(411,193,136,87), 4.4f) },
-            { GoldenKey, new Look("Fish5", new(448,194,187,92), 4.1f, 0.95f) },
-            { "fish_medaka", Species("fish_medaka", new(403,134,120,67), 7.6f, 1.1f, social: FishSocial.School) },
+            { GoldenKey, new Look("Fish5", new(448,194,187,92), 4.1f, 0.95f, motion: FishMotion.Flowing) },
+            { "fish_medaka", Species("fish_medaka", new(403,134,120,67), 7.6f, 1.1f, social: FishSocial.School, motion: FishMotion.Darting) },
             { "fish_crucian", Species("fish_crucian", new(445,232,132,116), 5f, 0.85f) },
-            { "fish_catfish", Species("fish_catfish", new(465,210,132,105), 3.8f, 0.8f, social: FishSocial.Solitary) },
-            { "fish_pale_chub", Species("fish_pale_chub", new(445,174,134,87), 6.8f, 1.1f, social: FishSocial.School) },
-            { "fish_minnow", Species("fish_minnow", new(424,138,129,69), 7.2f, 0.9f, social: FishSocial.School) },
+            { "fish_catfish", Species("fish_catfish", new(465,210,132,105), 3.8f, 0.8f, social: FishSocial.Solitary, motion: FishMotion.Lurking) },
+            { "fish_pale_chub", Species("fish_pale_chub", new(445,174,134,87), 6.8f, 1.1f, social: FishSocial.School, motion: FishMotion.Darting) },
+            { "fish_minnow", Species("fish_minnow", new(424,138,129,69), 7.2f, 0.9f, social: FishSocial.School, motion: FishMotion.Darting) },
             { "fish_rainbow_trout", Species("fish_rainbow_trout", new(457,186,136,93), 5.6f) },
             { "fish_masu", Species("fish_masu", new(456,184,135,92), 5.4f) },
-            { "fish_ayu", Species("fish_ayu", new(445,158,134,79), 6.4f, 1.15f, social: FishSocial.School) },
-            { "fish_spring_koi", Species("fish_spring_koi", new(488,300,185,150), 3.9f, 0.8f, social: FishSocial.Solitary) },
-            { "fish_smelt", Species("fish_smelt", new(425,110,134,55), 7.4f, 1.1f, social: FishSocial.School) },
-            { "fish_mandarin", Species("fish_mandarin", new(456,208,131,104), 4.8f, 0.85f, social: FishSocial.Solitary) },
-            { "fish_eel", Species("fish_eel", new(514,66,249,33), 3.4f, 0.8f, social: FishSocial.Solitary) },
-            { "fish_sturgeon", Species("fish_sturgeon", new(489,184,157,92), 3.6f, 0.8f, social: FishSocial.Solitary) },
-            { "fish_ghost_ray", Species("fish_ghost_ray", new(430,308,167,154), 3f, 0.85f, social: FishSocial.Solitary) },
-            { "fish_arowana", Species("fish_arowana", new(515,222,159,111), 3.7f, 0.9f, social: FishSocial.Solitary) },
+            { "fish_ayu", Species("fish_ayu", new(445,158,134,79), 6.4f, 1.15f, social: FishSocial.School, motion: FishMotion.Darting) },
+            { "fish_spring_koi", Species("fish_spring_koi", new(488,300,185,150), 3.9f, 0.8f, social: FishSocial.Solitary, motion: FishMotion.Flowing) },
+            { "fish_smelt", Species("fish_smelt", new(425,110,134,55), 7.4f, 1.1f, social: FishSocial.School, motion: FishMotion.Darting) },
+            { "fish_mandarin", Species("fish_mandarin", new(456,208,131,104), 4.8f, 0.85f, social: FishSocial.Solitary, motion: FishMotion.Lurking) },
+            { "fish_eel", Species("fish_eel", new(514,138,249,69), 3.4f, 0.8f, social: FishSocial.Solitary, motion: FishMotion.Serpentine) },
+            { "fish_sturgeon", Species("fish_sturgeon", new(489,184,157,92), 3.6f, 0.8f, social: FishSocial.Solitary, motion: FishMotion.Cruising) },
+            { "fish_ghost_ray", Species("fish_ghost_ray", new(430,308,167,154), 3f, 0.85f, social: FishSocial.Solitary, motion: FishMotion.Gliding) },
+            { "fish_arowana", Species("fish_arowana", new(515,222,159,111), 3.7f, 0.9f, social: FishSocial.Solitary, motion: FishMotion.Cruising) },
         };
 
         private static readonly Dictionary<string, Sprite[]> Parts = new();
 
-        private static Look Species(string key, Vector4 crop, float beat, float speed = 1f, FishSocial social = FishSocial.Loose) =>
-            new("Species/" + key, crop, beat, speed, social);
+        private static Look Species(string key, Vector4 crop, float beat, float speed = 1f, FishSocial social = FishSocial.Loose,
+            FishMotion motion = FishMotion.Steady) => new("Species/" + key, crop, beat, speed, social, motion);
 
         /// <summary>
         /// 종의 무리 성향
@@ -99,6 +200,12 @@ namespace SplashKitty.InGame
         private string _key;
         private Look _look;
         private bool _golden;
+        private Gait _gait;
+        private float _effort = 1;
+        private int _cycle;
+        private bool _bend;
+        private Material _spriteMaterial;
+        private MaterialPropertyBlock _bendBlock;
         private float _life;
         private float _phase, _seed, _pace, _heading, _tailHeading, _age, _lifetime, _timer, _sign, _height;
         private Vector2 _anchor, _from;
@@ -148,6 +255,7 @@ namespace SplashKitty.InGame
         public void Build()
         {
             _body = PondArt.Layer(transform,"Body",2);
+            _spriteMaterial = _body.sharedMaterial;
             _tail = PondArt.Layer(transform,"Tail",1);
             _shade = PondArt.Layer(transform,"Shadow",-3);
             _shadeTail = PondArt.Layer(transform,"TailShadow",-4);
@@ -167,10 +275,19 @@ namespace SplashKitty.InGame
             if (!Parts.TryGetValue(_key, out Sprite[] parts)) Parts[_key] = parts = new Sprite[2];
             float joint = crop.z/crop.x;
             float overlap = .012f;
-            for (int i=0;i<2;i++)
+            // Bending fish draw as one whole picture on the body layer so they curve instead of folding at the joint.
+            _tail.enabled = _shadeTail.enabled = !_bend;
+            Material material = _bend ? _bendMaterial : _spriteMaterial;
+            _body.sharedMaterial = _shade.sharedMaterial = material;
+            if (!_bend)
+            {
+                _body.SetPropertyBlock(null);
+                _shade.SetPropertyBlock(null);
+            }
+            for (int i = _bend ? 1 : 0; i<2; i++)
             {
                 // Snap to whole pixels so the body slice never overshoots the texture edge.
-                float x = i == 0 ? 0 : Round((joint-overlap)*tex.width);
+                float x = i == 0 || _bend ? 0 : Round((joint-overlap)*tex.width);
                 float w = i == 0 ? Round((joint+overlap)*tex.width) : tex.width-x;
                 float left = x/tex.width;
                 float width = w/tex.width;
@@ -199,6 +316,10 @@ namespace SplashKitty.InGame
             _key = Looks.ContainsKey(fish.spriteKey) ? fish.spriteKey : "fish_pink";
             _look = Looks[_key];
             _golden = _key == GoldenKey;
+            _gait = Gaits[_look.Motion];
+            _bend = _look.Motion == FishMotion.Serpentine && BendMaterial() != null;
+            _effort = 1;
+            _cycle = int.MinValue;
             _state = State.Swimming;
             _anchor = Rect.PointToNormalized(cat.Water,position);
             // Stagger expiry so the opening school does not disappear on one frame.
@@ -236,6 +357,7 @@ namespace SplashKitty.InGame
                 transform.SetPositionAndRotation(pos,PondArt.Rotation(_heading+_sign*k*4.8f));
                 transform.localScale = Vector3.one*(u*(1-k*k));
                 _tail.transform.localRotation = PondArt.Rotation(.26f*Sin(_phase+k*9));
+                if (_bend) ApplyBend(_phase+k*9,0);
                 return k < 1;
             }
 
@@ -244,15 +366,18 @@ namespace SplashKitty.InGame
             if (!idle) _life += dt;
             if (_life >= _lifetime) BeginLeave();
             float beat = Time.time*.78f+_seed;
+            _effort = idle ? 1 : Effort(beat);
             Swim(dt,beat,idle,u);
             _tailHeading += Wrap(_heading-_tailHeading)*(1-Exp(-7*dt));
-            _phase += dt*_look.Beat*(idle?.76f:1)*(1+.14f*Sin(beat));
+            float stroke = Lerp(1,Clamp(_effort,.25f,2f),_gait.BeatEffort);
+            _phase += dt*_look.Beat*(idle?.76f:1)*(1+.14f*Sin(beat))*stroke;
             float alpha = _state == State.Leaving ? Clamp01(1-_timer/.4f) : 1;
             float size = (_golden ? 1.13f : .84f+_seed*.022f)*Min(1,_age*3+.28f);
             transform.localScale = Vector3.one*(u*size);
-            transform.rotation = PondArt.Rotation(_heading+.055f*Sin(_phase-.85f));
-            float sweep = .26f*Sin(_phase)+Clamp(Wrap(_tailHeading-_heading),-.32f,.32f);
+            transform.rotation = PondArt.Rotation(_heading+_gait.BodyAmp*Sin(_phase-.85f));
+            float sweep = _gait.TailAmp*Sin(_phase)+Clamp(Wrap(_tailHeading-_heading),-.32f,.32f);
             _tail.transform.localRotation = _shadeTail.transform.localRotation = PondArt.Rotation(sweep);
+            if (_bend) ApplyBend(_phase,Clamp(Wrap(_tailHeading-_heading),-.32f,.32f));
             _body.color = _tail.color = new Color(Tint.r,Tint.g,Tint.b,alpha);
             _glow.color = _halo*new Color(1,1,1,alpha);
             float depth = 1+.16f*Sin(Time.time*1.1f+_seed);
@@ -275,6 +400,83 @@ namespace SplashKitty.InGame
                 _star.transform.localScale = Vector3.one*((12+4*Sin(Time.time*5))/size);
             }
             return alpha > 0;
+        }
+
+        private static Material BendMaterial()
+        {
+            if (_bendMaterial == null)
+            {
+                Shader shader = Resources.Load<Shader>(BendShaderPath);
+                if (shader != null) _bendMaterial = new Material(shader);
+            }
+            return _bendMaterial;
+        }
+
+        /// <summary>
+        /// 몸 전체가 휘는 물결과 방향 전환 굽힘을 셰이더에 넘김
+        /// </summary>
+        private void ApplyBend(float phase, float turn)
+        {
+            _bendBlock ??= new MaterialPropertyBlock();
+            float height = _look.Crop.y;
+            // Matches the old hinged tail: the tail tip moves joint length * sin(turn), eased and capped by the art padding.
+            float bendPixels = Clamp(Sin(turn)*_look.Crop.z*.8f,-BendTurnPixels,BendTurnPixels);
+            _body.GetPropertyBlock(_bendBlock);
+            _bendBlock.SetFloat(BendPhaseId,phase);
+            _bendBlock.SetFloat(BendWaveId,_gait.TailAmp*BendWavePixels/height);
+            _bendBlock.SetFloat(BendTurnId,bendPixels/height);
+            _body.SetPropertyBlock(_bendBlock);
+            _shade.SetPropertyBlock(_bendBlock);
+        }
+
+        /// <summary>
+        /// 헤엄 방식에 따른 이번 프레임 속도 배율, 어느 방식이든 평균은 약 1
+        /// </summary>
+        private float Effort(float beat)
+        {
+            // Group members share a rhythm so a school darts and turns together; seed adds a small lag.
+            float offset = Repeat(GroupId*.618034f,1)+_seed*.008f;
+            switch (_look.Motion)
+            {
+                case FishMotion.Darting:
+                {
+                    float c = Cycle(DartPeriod,offset,.9f);
+                    return (.45f+1.9f*Exp(-6*c))/.766f;
+                }
+                case FishMotion.Lurking:
+                {
+                    float c = Cycle(LurkPeriod,offset,.6f);
+                    float lunge = c > .75f ? Sin(PI*(c-.75f)/.25f) : 0;
+                    return (.4f+2.6f*lunge)/.814f;
+                }
+                case FishMotion.Flowing:
+                    return 1+.3f*Sin(_phase);
+                case FishMotion.Gliding:
+                    return 1+.2f*Sin(Time.time*.7f+_seed);
+                case FishMotion.Cruising:
+                    return 1+.08f*Sin(beat*2);
+                default:
+                    return 1+.19f*Sin(beat*2);
+            }
+        }
+
+        /// <summary>
+        /// 반복 주기 안의 위치 (0~1), 새 주기가 시작되면 무리 전체가 같은 쪽으로 방향을 틂
+        /// </summary>
+        private float Cycle(float period, float offset, float kick)
+        {
+            float t = Time.time/period+offset;
+            int cycle = FloorToInt(t);
+            if (cycle != _cycle)
+            {
+                if (_cycle != int.MinValue)
+                {
+                    float noise = Repeat(Sin(GroupId*12.9898f+cycle*78.233f)*43758.547f,1);
+                    _heading += (noise-.5f)*kick;
+                }
+                _cycle = cycle;
+            }
+            return t-cycle;
         }
 
         private void Swim(float dt, float beat, bool idle, float u)
@@ -303,10 +505,10 @@ namespace SplashKitty.InGame
             pos += Separation*(u*dt*16);
             float strength = steer.magnitude;
             float turn = strength>.025f ? Wrap(Atan2(steer.y,steer.x)-_heading) : 0;
-            _heading += dt*(Clamp(turn*strength*3,-3.3f,3.3f)+.36f*Sin(beat*1.53f));
+            _heading += dt*(Clamp(turn*strength*3,-_gait.TurnLimit,_gait.TurnLimit)+.36f*_gait.Wander*Sin(beat*1.53f));
             // Members ahead of their school ease off, stragglers catch up.
             float match = 1+FlockSpeedMatch*Clamp(Vector2.Dot(Direction,FlockPull),-1,1);
-            pos += Direction*(u*dt*_pace*match*(1+.19f*Sin(beat*2)));
+            pos += Direction*(u*dt*_pace*match*_effort);
             transform.position = new Vector2(Clamp(pos.x,b.xMin,b.xMax),Clamp(pos.y,b.yMin,b.yMax));
         }
 
