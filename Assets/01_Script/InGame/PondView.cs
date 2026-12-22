@@ -98,6 +98,11 @@ namespace SplashKitty.InGame
         private SpriteRenderer _background;
 
         /// <summary>
+        /// 배경 위에 떠다니는 연잎, 연꽃 장식
+        /// </summary>
+        private PondDecor _decor;
+
+        /// <summary>
         /// 임시 연못 테두리 렌더러
         /// </summary>
         private SpriteRenderer _rim;
@@ -137,6 +142,8 @@ namespace SplashKitty.InGame
             _background = go.AddComponent<SpriteRenderer>();
             _background.sprite = sprite;
             _background.sortingOrder = BackgroundOrder;
+            _decor = go.AddComponent<PondDecor>();
+            _decor.Build();
             FitToCameraView(go.transform, sprite);
         }
 
@@ -186,7 +193,10 @@ namespace SplashKitty.InGame
         {
             if (_background != null)
             {
-                _background.color = GetBackgroundTint(region);
+                Color tint = GetBackgroundTint(region);
+
+                _background.color = tint;
+                _decor.SetTint(tint);
             }
             else
             {
