@@ -68,6 +68,26 @@ namespace SplashKitty.InGame
         private const float TubeAvoidShare = .85f;
 
         /// <summary>
+        /// 이만큼 파고들어야 새로 부딪힌 것으로 보는 겹침 깊이 (두 튜브 반지름 합 대비)
+        /// </summary>
+        private const float BumpEnterDepth = .96f;
+
+        /// <summary>
+        /// 이만큼 떨어져야 다음 부딪힘을 다시 받는 간격 (두 튜브 반지름 합 대비)
+        /// </summary>
+        private const float BumpExitDepth = 1.04f;
+
+        /// <summary>
+        /// 둘 중 하나가 대시 중일 때 부딪힘 세기
+        /// </summary>
+        private const float DashBumpPower = 1f;
+
+        /// <summary>
+        /// 둘 다 멈춰 있을 때 부딪힘 세기
+        /// </summary>
+        private const float IdleBumpPower = .55f;
+
+        /// <summary>
         /// 다른 고양이가 노리는 지점 근처 물고기를 피하는 거리 (유닛)
         /// </summary>
         private const float ClaimRadius = 1.4f;
@@ -106,6 +126,11 @@ namespace SplashKitty.InGame
         /// 플레이어 고양이 (밀리지 않음)
         /// </summary>
         private MainCatMotion _mainCat;
+
+        /// <summary>
+        /// 지금 맞닿아 있는 고양이 쌍 (한 번 부딪힌 뒤 떨어질 때까지 다시 흔들지 않음)
+        /// </summary>
+        private readonly HashSet<int> _touching = new();
 
         /// <summary>
         /// 게임 시스템 묶음
@@ -214,17 +239,25 @@ namespace SplashKitty.InGame
             {
                 for (int b = a + 1; b < _bodies.Count; b++)
                 {
-                    PushApart(_bodies[a], _bodies[b], share, a * 7 + b);
+                    PushApart(_bodies[a], _bodies[b], share, a * 7 + b, a * _bodies.Count + b);
                 }
             }
         }
 
-        private void PushApart(MainCatMotion first, MainCatMotion second, float share, int seed)
+        private void PushApart(MainCatMotion first, MainCatMotion second, float share, int seed, int pair)
         {
             Vector2 radii = first.TubeRadii + second.TubeRadii;
             Vector2 offset = second.TubeCenter - first.TubeCenter;
             Vector2 scaled = new(offset.x / radii.x, offset.y / radii.y);
             float depth = scaled.magnitude;
+
+            if (depth > BumpExitDepth) _touching.Remove(pair);
+            else if (depth < BumpEnterDepth && _touching.Add(pair))
+            {
+                float power = first.IsDashing || second.IsDashing ? DashBumpPower : IdleBumpPower;
+                first.Bump(-offset, power);
+                second.Bump(offset, power);
+            }
 
             if (depth >= 1f) return;
 
@@ -342,6 +375,7 @@ namespace SplashKitty.InGame
         private void RebuildBodies()
         {
             _bodies.Clear();
+            _touching.Clear();
             if (_mainCat != null) _bodies.Add(_mainCat);
             _bodies.AddRange(_riders);
         }

@@ -38,6 +38,26 @@ namespace SplashKitty.InGame
         private const float OverrideTubeWidth = 170f;
 
         /// <summary>
+        /// 튜브끼리 부딪혔을 때 흔들리는 시간 (초)
+        /// </summary>
+        private const float BumpDuration = .6f;
+
+        /// <summary>
+        /// 부딪힘 흔들림 왕복 횟수
+        /// </summary>
+        private const float BumpTurns = 2.5f;
+
+        /// <summary>
+        /// 부딪힘 때 튕겨 나가는 최대 거리 (튜브 좌표)
+        /// </summary>
+        private const float BumpShift = 7f;
+
+        /// <summary>
+        /// 부딪힘 때 튜브가 기우는 최대 각도 (rad)
+        /// </summary>
+        private const float BumpTilt = .14f;
+
+        /// <summary>
         /// 앞발을 내리친 뒤 다음 타격까지 평소 대기 시간 (초)
         /// </summary>
         private const float StrikeCooldown = .09f;
@@ -153,6 +173,21 @@ namespace SplashKitty.InGame
         private float _paddle, _plunge = -1;
 
         /// <summary>
+        /// 부딪힘 흔들림 경과 시간 (초, 흔들리지 않을 때 -1)
+        /// </summary>
+        private float _bumpElapsed = -1;
+
+        /// <summary>
+        /// 부딪힌 상대에게서 멀어지는 방향
+        /// </summary>
+        private Vector2 _bumpAway;
+
+        /// <summary>
+        /// 부딪힘 세기 (0~1)
+        /// </summary>
+        private float _bumpPower;
+
+        /// <summary>
         /// 피버 중 앞발 타격 시간 배율
         /// </summary>
         private float _feverStrikeTimeScale = 1;
@@ -177,6 +212,19 @@ namespace SplashKitty.InGame
         public Vector2 TubeCenter => Position + Vector2.up * (TubeLift * Unit);
         public Vector2 TubeRadii => TubeHalfSize * Unit;
         public Vector2? AimPoint => _moving ? _current.point : _next.HasValue ? _next.Value.point : null;
+
+        public void Bump(Vector2 away, float power)
+        {
+            if (away.sqrMagnitude < 1e-6f) return;
+
+            _bumpElapsed = 0;
+            _bumpAway = away.normalized;
+            _bumpPower = Clamp01(power);
+        }
+
+        // 처음엔 상대 반대쪽으로 튕겼다가 점점 잦아들며 출렁임
+        private float BumpWave => _bumpElapsed < 0 ? 0
+            : Sin(_bumpElapsed / BumpDuration * BumpTurns * 2 * PI) * Pow(1 - _bumpElapsed / BumpDuration, 2) * _bumpPower;
 
         public void Nudge(Vector2 delta, Rect bounds)
         {
@@ -343,6 +391,7 @@ namespace SplashKitty.InGame
             _joy -= dt;
             _paddle -= dt;
             TickPlunge(dt);
+            if (_bumpElapsed >= 0 && (_bumpElapsed += dt) >= BumpDuration) _bumpElapsed = -1;
             // Match watchFish(): sample the aim before updating its tracked position.
             bool watchPaw = _moving || (_missed && _since < MissWatchDuration);
             FishActor near = watchPaw ? null : _school.FindNearestCatchable(Position);
@@ -420,7 +469,10 @@ namespace SplashKitty.InGame
             Vector2 body = BodyOffset(t, out float tilt);
             float flick = !_moving && _missed && _since > .2f && _since < .68f
                 ? Sin((_since-.2f)*41)*Sin((_since-.2f)*PI/.48f) : 0;
-            transform.position = DepthSorted(Position) + Vector3.up * ((8*lift - 2*Sin(t*3))*Unit);
+            float bump = BumpWave;
+            tilt -= _bumpAway.x * bump * BumpTilt;
+            transform.position = DepthSorted(Position) + Vector3.up * ((8*lift - 2*Sin(t*3))*Unit)
+                + (Vector3)(_bumpAway * (bump * BumpShift * Unit));
             _contact.enabled = visible && (paddling || reach > .65f);
             float paddleSide = _legs.PaddleDepth(0) > _legs.PaddleDepth(1) ? -1 : 1;
             _contact.transform.localPosition = paddling
@@ -455,7 +507,7 @@ namespace SplashKitty.InGame
             }
             _ring.transform.localPosition = Vector2.up * (_tubeOverride ? 60 : 52);
             float splashWobble = IsPlunging ? .14f * Sin(t * 11) * Clamp01(1 - _plunge / PlungeEnd) : 0;
-            _ring.transform.localRotation = PondArt.Rotation(.027f*Sin(t*2)+lean*.048f-tilt*.35f+splashWobble);
+            _ring.transform.localRotation = PondArt.Rotation(.027f*Sin(t*2)+lean*.048f-tilt*.35f+splashWobble-_bumpAway.x*bump*BumpTilt);
             _ring.sprite = visible ? _ringFull : _ringEmpty;
             float rimAlpha = RimFrontAlpha;
             _rimFront.enabled = rimAlpha > 0 && !_tubeOverride;
