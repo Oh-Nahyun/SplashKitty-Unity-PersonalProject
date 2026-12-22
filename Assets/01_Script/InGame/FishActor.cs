@@ -1,4 +1,5 @@
-﻿using SplashKitty.Data;
+﻿using System.Collections.Generic;
+using SplashKitty.Data;
 using UnityEngine;
 using static UnityEngine.Mathf;
 
@@ -6,20 +7,59 @@ namespace SplashKitty.InGame
 {
     public class FishActor : MonoBehaviour
     {
-        // Source sheet coordinates: pivot measured from the upper left of each crop.
-        private static readonly string[] Keys = { "fish_ryukin", "fish_kohaku", "fish_pink", "fish_blue", "fish_sanke", "fish_golden" };
-        private static readonly float[] Beats = {5.3f,4.6f,7.1f,6.2f,4.4f,4.1f};
-        private static readonly Vector4[] Crops = {
-            new(396,214,186,103), new(441,206,137,106), new(383,145,112,71),
-            new(425,149,147,71), new(411,193,136,87), new(448,194,187,92)
+        private const string GoldenKey = "fish_golden";
+
+        // Crop: (width, height, tail joint x, body center y), measured from the upper left of the art.
+        private readonly struct Look
+        {
+            public readonly string Texture;
+            public readonly Vector4 Crop;
+            public readonly float Beat;
+
+            public Look(string texture, Vector4 crop, float beat)
+            {
+                Texture = texture;
+                Crop = crop;
+                Beat = beat;
+            }
+        }
+
+        private static readonly Dictionary<string, Look> Looks = new()
+        {
+            { "fish_ryukin", new Look("Fish0", new(396,214,186,103), 5.3f) },
+            { "fish_kohaku", new Look("Fish1", new(441,206,137,106), 4.6f) },
+            { "fish_pink", new Look("Fish2", new(383,145,112,71), 7.1f) },
+            { "fish_blue", new Look("Fish3", new(425,149,147,71), 6.2f) },
+            { "fish_sanke", new Look("Fish4", new(411,193,136,87), 4.4f) },
+            { GoldenKey, new Look("Fish5", new(448,194,187,92), 4.1f) },
+            { "fish_medaka", Species("fish_medaka", new(403,134,120,67), 7.6f) },
+            { "fish_crucian", Species("fish_crucian", new(445,232,132,116), 5f) },
+            { "fish_catfish", Species("fish_catfish", new(465,210,132,105), 3.8f) },
+            { "fish_pale_chub", Species("fish_pale_chub", new(445,174,134,87), 6.8f) },
+            { "fish_minnow", Species("fish_minnow", new(424,138,129,69), 7.2f) },
+            { "fish_rainbow_trout", Species("fish_rainbow_trout", new(457,186,136,93), 5.6f) },
+            { "fish_masu", Species("fish_masu", new(456,184,135,92), 5.4f) },
+            { "fish_ayu", Species("fish_ayu", new(445,158,134,79), 6.4f) },
+            { "fish_spring_koi", Species("fish_spring_koi", new(488,300,185,150), 3.9f) },
+            { "fish_smelt", Species("fish_smelt", new(425,110,134,55), 7.4f) },
+            { "fish_mandarin", Species("fish_mandarin", new(456,208,131,104), 4.8f) },
+            { "fish_eel", Species("fish_eel", new(514,66,249,33), 3.4f) },
+            { "fish_sturgeon", Species("fish_sturgeon", new(489,184,157,92), 3.6f) },
+            { "fish_ghost_ray", Species("fish_ghost_ray", new(430,308,167,154), 3f) },
+            { "fish_arowana", Species("fish_arowana", new(515,222,159,111), 3.7f) },
         };
-        private static readonly Sprite[,] Parts = new Sprite[6,2];
+
+        private static readonly Dictionary<string, Sprite[]> Parts = new();
+
+        private static Look Species(string key, Vector4 crop, float beat) => new("Species/" + key, crop, beat);
         private enum State { Swimming, Flying, Leaving }
         private State _state;
         private MainCatMotion _cat;
         private SpriteRenderer _star;
         private SpriteRenderer _body, _tail, _shade, _shadeTail, _wake, _glow;
-        private int _id;
+        private string _key;
+        private Look _look;
+        private bool _golden;
         private float _life;
         private float _phase, _seed, _pace, _heading, _tailHeading, _age, _lifetime, _timer, _sign, _height;
         private Vector2 _anchor, _from;
@@ -48,23 +88,27 @@ namespace SplashKitty.InGame
 
         private void SetParts()
         {
-            Vector4 crop = Crops[_id];
-            Texture2D tex = PondArt.Get("Fish"+_id).texture;
+            Vector4 crop = _look.Crop;
+            Texture2D tex = PondArt.Get(_look.Texture).texture;
+            if (!Parts.TryGetValue(_key, out Sprite[] parts)) Parts[_key] = parts = new Sprite[2];
             float joint = crop.z/crop.x;
             float overlap = .012f;
             for (int i=0;i<2;i++)
             {
-                float left = i == 0 ? 0 : joint-overlap;
-                float width = i == 0 ? joint+overlap : 1-left;
-                if (!Parts[_id,i])
+                // Snap to whole pixels so the body slice never overshoots the texture edge.
+                float x = i == 0 ? 0 : Round((joint-overlap)*tex.width);
+                float w = i == 0 ? Round((joint+overlap)*tex.width) : tex.width-x;
+                float left = x/tex.width;
+                float width = w/tex.width;
+                if (!parts[i])
                 {
-                    var rect = new Rect(left*tex.width,0,width*tex.width,tex.height);
+                    var rect = new Rect(x,0,w,tex.height);
                     var pivot = new Vector2((joint-left)/width,1-crop.w/crop.y);
-                    Parts[_id,i] = Sprite.Create(tex,rect,pivot,1,0,SpriteMeshType.FullRect);
+                    parts[i] = Sprite.Create(tex,rect,pivot,1,0,SpriteMeshType.FullRect);
                 }
                 var part = i == 0 ? _tail : _body;
                 var shade = i == 0 ? _shadeTail : _shade;
-                PondArt.Place(part,Parts[_id,i],60*width,60*crop.y/crop.x);
+                PondArt.Place(part,parts[i],60*width,60*crop.y/crop.x);
                 shade.sprite = part.sprite;
                 shade.transform.localScale = part.transform.localScale;
                 part.transform.localPosition = Vector2.right * (60*(joint-.57f));
@@ -78,7 +122,9 @@ namespace SplashKitty.InGame
             Fish = fish;
             SizeIndex = sizeIndex;
             _cat = cat;
-            _id = Max(0,System.Array.IndexOf(Keys,fish.spriteKey));
+            _key = Looks.ContainsKey(fish.spriteKey) ? fish.spriteKey : "fish_pink";
+            _look = Looks[_key];
+            _golden = _key == GoldenKey;
             _state = State.Swimming;
             _anchor = Rect.PointToNormalized(cat.Water,position);
             // Stagger expiry so the opening school does not disappear on one frame.
@@ -126,9 +172,9 @@ namespace SplashKitty.InGame
             float beat = Time.time*.78f+_seed;
             Swim(dt,beat,idle,u);
             _tailHeading += Wrap(_heading-_tailHeading)*(1-Exp(-7*dt));
-            _phase += dt*Beats[_id]*(idle?.76f:1)*(1+.14f*Sin(beat));
+            _phase += dt*_look.Beat*(idle?.76f:1)*(1+.14f*Sin(beat));
             float alpha = _state == State.Leaving ? Clamp01(1-_timer/.4f) : 1;
-            float size = (_id == 5 ? 1.13f : .84f+_seed*.022f)*Min(1,_age*3+.28f);
+            float size = (_golden ? 1.13f : .84f+_seed*.022f)*Min(1,_age*3+.28f);
             transform.localScale = Vector3.one*(u*size);
             transform.rotation = PondArt.Rotation(_heading+.055f*Sin(_phase-.85f));
             float sweep = .26f*Sin(_phase)+Clamp(Wrap(_tailHeading-_heading),-.32f,.32f);
@@ -148,7 +194,7 @@ namespace SplashKitty.InGame
                 _wake.transform.localPosition = Vector2.right*13;
                 _wake.color = new Color(1,1,1,.56f*Sin(wave/.67f*PI)*alpha);
             }
-            _star.enabled = _id == 5;
+            _star.enabled = _golden;
             if (_star.enabled)
             {
                 _star.transform.position = transform.position + new Vector3(-14,11,0)*u;

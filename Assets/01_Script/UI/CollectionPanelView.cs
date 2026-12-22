@@ -15,11 +15,6 @@ namespace SplashKitty.UI
         private const string UnknownClass = "collection-cell--unknown";
 
         /// <summary>
-        /// 발견한 물고기 아이콘에 입히는 종 색 비율
-        /// </summary>
-        private const float SpeciesTintAmount = 0.35f;
-
-        /// <summary>
         /// 미발견 물고기 실루엣 색
         /// </summary>
         private static readonly Color SilhouetteColor = new(0f, 0f, 0f, 0.55f);
@@ -80,11 +75,10 @@ namespace SplashKitty.UI
             VisualElement text = AddChild(root, new VisualElement(), "collection-text");
             Label name = AddChild(text, new Label(), "collection-name");
             Label detail = AddChild(text, new Label(), "collection-detail");
-            Color tint = Color.Lerp(Color.white, ColorUtil.Parse(fish.color), SpeciesTintAmount);
 
             root.style.borderLeftColor = ColorUtil.Parse(_context.Tables.GetRarity(fish.rarityId).color);
             UiSprites.Apply(icon, _art, fish.spriteKey);
-            _cells.Add(new CellView { Fish = fish, Root = root, Icon = icon, Tint = tint, Name = name, Detail = detail });
+            _cells.Add(new CellView { Fish = fish, Root = root, Icon = icon, Name = name, Detail = detail });
         }
 
         private static T AddChild<T>(VisualElement parent, T element, string className) where T : VisualElement
@@ -135,7 +129,7 @@ namespace SplashKitty.UI
             bool isKnown = entry != null && entry.count > 0;
 
             cell.Root.EnableInClassList(UnknownClass, !isKnown);
-            cell.Icon.style.unityBackgroundImageTintColor = isKnown ? cell.Tint : SilhouetteColor;
+            cell.Icon.style.unityBackgroundImageTintColor = isKnown ? Color.white : SilhouetteColor;
             if (!isKnown)
             {
                 UiText.SetIfChanged(cell.Name, "???");
@@ -174,11 +168,6 @@ namespace SplashKitty.UI
             /// 물고기 아이콘
             /// </summary>
             public VisualElement Icon;
-
-            /// <summary>
-            /// 발견했을 때 아이콘 색
-            /// </summary>
-            public Color Tint;
 
             /// <summary>
             /// 이름 라벨

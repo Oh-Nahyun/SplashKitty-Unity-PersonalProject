@@ -41,6 +41,36 @@ MonoBehaviour:
     sprite: {fileID: 21300000, guid: 34562ab558d10885872868919c14030a, type: 3}
   - key: fish_ryukin
     sprite: {fileID: 21300000, guid: 6e82b315275b2a1c6364a54b10cc9288, type: 3}
+  - key: fish_arowana
+    sprite: {fileID: 21300000, guid: 2478be10dc1a6d94544cb492b86050be, type: 3}
+  - key: fish_ayu
+    sprite: {fileID: 21300000, guid: 0e2cd63e471c5749929d90c063573642, type: 3}
+  - key: fish_catfish
+    sprite: {fileID: 21300000, guid: 326954fbc0aa4584817f05c836fd9aba, type: 3}
+  - key: fish_crucian
+    sprite: {fileID: 21300000, guid: d05edde5e672c04a4eb10e303eb4e6ee, type: 3}
+  - key: fish_eel
+    sprite: {fileID: 21300000, guid: 375a550a0f2e06e036cc6bf4906afa3f, type: 3}
+  - key: fish_ghost_ray
+    sprite: {fileID: 21300000, guid: c1ebed30a5a0049b8b1a4bccd5a33cce, type: 3}
+  - key: fish_mandarin
+    sprite: {fileID: 21300000, guid: 0910b3e26b58041ccca3db8b48acb3d2, type: 3}
+  - key: fish_masu
+    sprite: {fileID: 21300000, guid: fa03f9ac7aa46c0d0b15281a0f162863, type: 3}
+  - key: fish_medaka
+    sprite: {fileID: 21300000, guid: 507e4312efb6a8f74c861216a8499fe4, type: 3}
+  - key: fish_minnow
+    sprite: {fileID: 21300000, guid: 3fc9ef50a3035dd9404aeeeb575673e2, type: 3}
+  - key: fish_pale_chub
+    sprite: {fileID: 21300000, guid: 0e6ca5681401bb21da8fcc84da79c22c, type: 3}
+  - key: fish_rainbow_trout
+    sprite: {fileID: 21300000, guid: f13a529db540387c5244913897aa3fd4, type: 3}
+  - key: fish_smelt
+    sprite: {fileID: 21300000, guid: 6d9152ed2dbc26b4482be821e3e9b950, type: 3}
+  - key: fish_spring_koi
+    sprite: {fileID: 21300000, guid: 105b0cd14ff883ce59c13e56b02e93a7, type: 3}
+  - key: fish_sturgeon
+    sprite: {fileID: 21300000, guid: 37dae960bc4f2b7aa9b8138a2a06b152, type: 3}
   - key: icon_fish
     sprite: {fileID: 21300000, guid: 6e82b315275b2a1c6364a54b10cc9288, type: 3}
   - key: icon_coin
