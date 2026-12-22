@@ -292,6 +292,18 @@ namespace SplashKitty.InGame
         // 배경과 같은 지역 색 (물고기 등 연못 위 요소를 같은 분위기로 물들일 때 사용)
         public Color Tint => _background ? _background.color : Color.white;
 
+        // 지금 지역의 물빛 (등장 연출의 물속 색)
+        public Color WaterColor
+        {
+            get
+            {
+                Color tint = Tint;
+                Color water = _waterSurface ? _waterSurface.sharedMaterial.GetColor("_Tint") : DefaultWaterTint;
+
+                return new Color(water.r * tint.r, water.g * tint.g, water.b * tint.b);
+            }
+        }
+
         public void ApplyRegion(RegionRow region)
         {
             if (_background != null)

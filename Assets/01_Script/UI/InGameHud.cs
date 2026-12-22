@@ -85,6 +85,11 @@ namespace SplashKitty.UI
         private const float FeverPulseScale = 0.05f;
 
         /// <summary>
+        /// 등장할 때 상단 바와 카드 줄이 화면 밖에서 미끄러져 들어오는 거리 (px)
+        /// </summary>
+        private const float RevealSlide = 70f;
+
+        /// <summary>
         /// 켜진 일시정지 버튼 USS 클래스
         /// </summary>
         private const string ToolButtonOnClass = "tool-button--on";
@@ -445,6 +450,17 @@ namespace SplashKitty.UI
 
             _shownFever = gauge;
             _feverFill.style.width = Length.Percent(gauge * 100f);
+        }
+
+        // 등장 연출에서 HUD를 나타냄 (0: 숨김, 1: 평소)
+        public void SetReveal(float amount)
+        {
+            float slide = (1f - amount) * RevealSlide;
+
+            _root.style.visibility = amount > 0f ? Visibility.Visible : Visibility.Hidden;
+            _root.style.opacity = amount;
+            _root.Q("top-bar").style.translate = new Translate(0, -slide);
+            _root.Q("upgrade-bar").style.translate = new Translate(0, slide);
         }
 
         public void SetSkinIcon(Sprite sprite)

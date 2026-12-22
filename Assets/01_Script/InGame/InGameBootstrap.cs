@@ -120,6 +120,16 @@ namespace SplashKitty.InGame
         /// </summary>
         private UserDataSaver _saver;
 
+        /// <summary>
+        /// 물속에서 고개를 들고 나오는 등장 연출
+        /// </summary>
+        private SurfacingIntro _intro;
+
+        /// <summary>
+        /// 메인 고양이 앞발 조작
+        /// </summary>
+        private MainCatPaw _paw;
+
         private async void Start()
         {
             Camera targetCamera = Camera.main;
@@ -133,6 +143,8 @@ namespace SplashKitty.InGame
                 return;
             }
 
+            // 데이터를 읽는 동안에도 빈 화면 대신 물속이 보이도록 먼저 덮음
+            _intro = SurfacingIntro.Begin(targetCamera);
             _repository = CreateUserDataRepository();
             try
             {
@@ -155,6 +167,16 @@ namespace SplashKitty.InGame
 
             _context.Changed += _saver.MarkDirty;
             _context.Regions.Changed += OnRegionChanged;
+            PlayIntro();
+        }
+
+        // 물 밖으로 나올 때까지 HUD를 숨기고 앞발 조작을 잠금
+        private void PlayIntro()
+        {
+            if (_intro == null) return;
+
+            _paw.enabled = false;
+            _intro.Rise(_pond.WaterColor, _hud.SetReveal, () => _paw.enabled = true);
         }
 
         private void Update()
@@ -365,9 +387,8 @@ namespace SplashKitty.InGame
         private void BuildMainCatPaw(Camera targetCamera, CatchService catchService, SplashEffects splashes,
             EchoResonance echo, MainCatMotion mainRider)
         {
-            MainCatPaw paw = CreateChild<MainCatPaw>("MainCatPaw");
-
-            paw.Initialize(targetCamera, _context, _spawner, catchService, splashes, echo, mainRider, _hud.IsPointerOverUi);
+            _paw = CreateChild<MainCatPaw>("MainCatPaw");
+            _paw.Initialize(targetCamera, _context, _spawner, catchService, splashes, echo, mainRider, _hud.IsPointerOverUi);
         }
 
         private static Rect ComputeCatBounds(Rect playArea)
