@@ -1,4 +1,4 @@
-// 물속에서 고개를 들고 나오는 등장 연출 (카메라 후처리)
+// 물속에서 고개를 들고 나오는 등장 연출과 화면에 튄 물방울 (카메라 후처리)
 Shader "SplashKitty/Surfacing"
 {
     Properties
@@ -11,6 +11,18 @@ Shader "SplashKitty/Surfacing"
 
     sampler2D _MainTex;
     float4 _MainTex_TexelSize;
+
+    // 물방울 입체감: 아래쪽 안쪽은 밝고 위 테두리는 어둡게, 왼쪽 위 반짝임. drops.xy: 볼록한 방향, z: 물방울 덮임
+    float3 ShadeDrops(float3 color, float3 drops)
+    {
+        float r = length(drops.xy);
+        float rim = drops.z * smoothstep(0.55, 1.0, r);
+        float shade = dot(drops.xy, normalize(float2(-0.4, 1.0)));
+        color *= 1.0 - rim * saturate(shade * 0.8 + 0.25) * 0.42;
+        color += rim * saturate(-shade) * 0.30;
+        color += drops.z * smoothstep(0.30, 0.12, length(drops.xy - float2(-0.38, 0.45))) * 0.75;
+        return color;
+    }
     ENDCG
 
     SubShader
@@ -201,14 +213,7 @@ Shader "SplashKitty/Surfacing"
                 color = lerp(color, color * 0.97 + _WaterColor.rgb * 0.07, film);
                 color += film * smoothstep(0.62, 0.92, n) * 0.14 + lip * 0.16;
 
-                // 물방울 입체감: 아래쪽 안쪽은 밝고 위 테두리는 어둡게, 왼쪽 위 반짝임
-                float r = length(drops.xy);
-                float rim = drops.z * smoothstep(0.55, 1.0, r);
-                float shade = dot(drops.xy, normalize(float2(-0.4, 1.0)));
-                color *= 1.0 - rim * saturate(shade * 0.8 + 0.25) * 0.42;
-                color += rim * saturate(-shade) * 0.30;
-                color += drops.z * smoothstep(0.30, 0.12, length(drops.xy - float2(-0.38, 0.45))) * 0.75;
-                return color;
+                return ShadeDrops(color, drops);
             }
 
             float4 Frag(v2f_img i) : SV_Target
@@ -262,6 +267,62 @@ Shader "SplashKitty/Surfacing"
                 c += (tex2D(_MainTex, i.uv + s * float2(1.4, 0)) + tex2D(_MainTex, i.uv - s * float2(1.4, 0))
                     + tex2D(_MainTex, i.uv + s * float2(0, 1.4)) + tex2D(_MainTex, i.uv - s * float2(0, 1.4))) * 2.0;
                 return c / 16.0;
+            }
+            ENDCG
+        }
+
+        // 2: 화면에 튄 물방울 몇 개
+        Pass
+        {
+            CGPROGRAM
+            #pragma vertex vert_img
+            #pragma fragment FragDrops
+            #pragma target 3.0
+
+            #define MAX_DROPS 12
+
+            // xy: 중심, z: 반지름, w: 모양 씨앗
+            float4 _Drops[MAX_DROPS];
+            // xy: 튄 방향, z: 늘어난 정도, w: 지나간 물길 길이
+            float4 _DropShapes[MAX_DROPS];
+            float _Aspect;
+
+            float3 LensDrop(float2 p, float4 drop, float4 shape)
+            {
+                float radius = max(drop.z, 0.0001);
+                float2 d = p - drop.xy;
+
+                // 위로 갈수록 가늘어지는 물길
+                float along = saturate(d.y / max(shape.w, 0.0001));
+                float side = d.x / (radius * 0.55 * (1.0 - along) + 0.0001);
+                float trail = smoothstep(1.0, 0.6, abs(side)) * step(0.0, d.y) * step(d.y, shape.w);
+
+                // 튄 방향으로 늘어났다가 둥글어지고, 아래로 살짝 처지는 울퉁불퉁한 물방울
+                d -= shape.xy * dot(d, shape.xy) * shape.z / (1.0 + shape.z);
+                d.y *= d.y > 0.0 ? 0.84 : 1.05;
+                float2 bulge = d / radius;
+                float angle = atan2(d.y, d.x);
+                float r = length(bulge) + 0.07 * sin(angle * 3.0 + drop.w) + 0.035 * sin(angle * 5.0 - drop.w * 2.0);
+                float head = smoothstep(1.0, 0.9, r);
+
+                float2 normal = lerp(float2(side * trail * 0.28, 0.0), bulge, head);
+                return float3(normal, max(head, trail * 0.6)) * step(0.0005, drop.z);
+            }
+
+            float4 FragDrops(v2f_img i) : SV_Target
+            {
+                float2 p = float2(i.uv.x * _Aspect, i.uv.y);
+                float3 drops = 0;
+
+                for (int n = 0; n < MAX_DROPS; n++)
+                {
+                    float3 drop = LensDrop(p, _Drops[n], _DropShapes[n]);
+                    drops = lerp(drops, drop, step(drops.z, drop.z));
+                }
+
+                float2 bend = -drops.xy * 0.045 / float2(_Aspect, 1.0);
+                float3 color = tex2D(_MainTex, i.uv + bend).rgb;
+                return float4(saturate(ShadeDrops(color, drops)), 1.0);
             }
             ENDCG
         }

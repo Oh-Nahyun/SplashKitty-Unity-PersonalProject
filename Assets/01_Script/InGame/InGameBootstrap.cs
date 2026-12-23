@@ -385,6 +385,7 @@ namespace SplashKitty.InGame
             _mainCat = CreateChild<MainCatMotion>("MainCatFloat");
             _mainCat.Build(targetCamera, _spawner, SavedSkinIndex(), mainCatColor);
             _spawner.BindCat(_mainCat);
+            BuildLensDrops(targetCamera);
             SplashEffects splashes = BuildSplashes(playArea);
             Rect catBounds = ComputeCatBounds(playArea);
             EchoResonance echo = BuildEcho(catchService, splashes);
@@ -394,6 +395,15 @@ namespace SplashKitty.InGame
             BuildFever(catchService);
             BuildMainCatPaw(targetCamera, catchService, splashes, echo, _mainCat);
             ApplyCurrentRegion();
+        }
+
+        // 고양이가 고개를 털면 카메라에도 물방울이 튐
+        private void BuildLensDrops(Camera targetCamera)
+        {
+            LensDrops drops = LensDrops.Attach(targetCamera);
+            if (drops == null) return;
+
+            _mainCat.Shaken += drops.Splash;
         }
 
         private static Rect ComputePlayArea(Camera targetCamera)

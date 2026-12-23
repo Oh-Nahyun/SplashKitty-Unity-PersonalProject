@@ -203,6 +203,11 @@ namespace SplashKitty.InGame
         public event Action<Vector2> Plunged;
         public event Action<Vector2> Surfaced;
 
+        /// <summary>
+        /// 물 밖으로 나와 고개를 털기 시작할 때 알리는 이벤트
+        /// </summary>
+        public event Action<Vector2> Shaken;
+
         public Vector2 Position { get; private set; }
         public float Unit { get; private set; }
         public Rect Water { get; private set; }
@@ -424,6 +429,7 @@ namespace SplashKitty.InGame
             _plunge += dt;
             if (before < PlungeSink && _plunge >= PlungeSink) Plunged?.Invoke(Position);
             if (before < PlungeSurface && _plunge >= PlungeSurface) Surfaced?.Invoke(Position);
+            if (before < PlungeRisen && _plunge >= PlungeRisen) Shaken?.Invoke(Position);
             if (_plunge >= PlungeEnd) _plunge = -1;
         }
 
