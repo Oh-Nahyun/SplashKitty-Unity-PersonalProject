@@ -243,6 +243,8 @@ namespace SplashKitty.InGame
             try
             {
                 Color waterColor = _pond.WaterColor;
+
+                TransitionSound.Play(TransitionSound.Enter);
                 (_, bool isSkipped) = await DiveAsync();
 
                 _saver.SaveIfDirty();
@@ -260,6 +262,7 @@ namespace SplashKitty.InGame
             _saver.SaveIfDirty();
             try
             {
+                TransitionSound.Play(TransitionSound.Exit);
                 await DiveAsync();
                 await CreateChild<FarewellView>("Farewell")
                     .PlayAsync(panelSettings, _skins[SavedSkinIndex()].Happy, destroyCancellationToken);
@@ -305,6 +308,8 @@ namespace SplashKitty.InGame
         {
             try
             {
+                TransitionSound.Play(TransitionSound.Enter);
+
                 (WaterLens lens, bool isSkipped) = await DiveAsync();
 
                 // 앞선 등장 연출의 물방울이 아직 마르는 중이면 정리

@@ -298,6 +298,7 @@ namespace SplashKitty.Title
 
             loading.allowSceneActivation = false;
             _bgm.Stop();
+            TransitionSound.Play(TransitionSound.Enter);
             await DiveTransition.PlayAsync(_camera, _pond.WaterColor, _view.SetAlpha, token);
             loading.allowSceneActivation = true;
             await loading;

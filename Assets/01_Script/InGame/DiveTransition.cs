@@ -1,6 +1,7 @@
 using System;
 using System.Threading;
 using System.Threading.Tasks;
+using SplashKitty.Core;
 using UnityEngine;
 
 namespace SplashKitty.InGame
@@ -67,7 +68,12 @@ namespace SplashKitty.InGame
                 float dt = Mathf.Min(Time.unscaledDeltaTime, MaxDeltaTime);
 
                 elapsed += dt;
-                if (canSkip && elapsed > SurfacingIntro.SkipGuard && Input.anyKeyDown) isSkipped = true;
+                if (canSkip && elapsed > SurfacingIntro.SkipGuard && Input.anyKeyDown)
+                {
+                    isSkipped = true;
+                    TransitionSound.FadeOut();
+                }
+
                 time += isSkipped ? dt * SurfacingIntro.SkipSpeed : dt;
             }
 

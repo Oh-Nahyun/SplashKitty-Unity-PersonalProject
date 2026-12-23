@@ -1,5 +1,6 @@
 using System.Threading;
 using System.Threading.Tasks;
+using SplashKitty.Core;
 using UnityEngine;
 using UnityEngine.UIElements;
 
@@ -57,7 +58,10 @@ namespace SplashKitty.UI
                 await Awaitable.NextFrameAsync(token);
 
                 time += Time.unscaledDeltaTime;
-                if (Input.anyKeyDown) time = Mathf.Max(time, DarkenStart);
+                if (!Input.anyKeyDown) continue;
+
+                time = Mathf.Max(time, DarkenStart);
+                TransitionSound.FadeOut();
             }
 
             content.style.opacity = 0f;

@@ -1,4 +1,5 @@
 using System;
+using SplashKitty.Core;
 using UnityEngine;
 
 namespace SplashKitty.InGame
@@ -209,7 +210,12 @@ namespace SplashKitty.InGame
             _elapsed += dt;
             if (!_isRising) return;
 
-            if (!_isUnlocked && _elapsed > SkipGuard && Input.anyKeyDown) _isSkipping = true;
+            if (!_isUnlocked && _elapsed > SkipGuard && Input.anyKeyDown)
+            {
+                _isSkipping = true;
+                TransitionSound.FadeOut();
+            }
+
             _time += _isSkipping && !_isUnlocked ? dt * SkipSpeed : dt;
 
             if (_time >= RevealStart && _time - dt * SkipSpeed < RevealEnd)
