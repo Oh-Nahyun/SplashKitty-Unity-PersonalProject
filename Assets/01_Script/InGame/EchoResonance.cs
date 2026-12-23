@@ -56,9 +56,9 @@ namespace SplashKitty.InGame
         private CatchService _catchService;
 
         /// <summary>
-        /// 물보라 효과
+        /// 공명 효과
         /// </summary>
-        private SplashEffects _splashes;
+        private EchoWave _wave;
 
         /// <summary>
         /// 메인 고양이
@@ -114,12 +114,12 @@ namespace SplashKitty.InGame
         }
 
         public void Initialize(GameContext context, FishSpawner spawner, CatchService catchService,
-            SplashEffects splashes, MainCatMotion cat)
+            MainCatMotion cat)
         {
             _context = context;
             _spawner = spawner;
             _catchService = catchService;
-            _splashes = splashes;
+            _wave = gameObject.AddComponent<EchoWave>();
             _cat = cat;
             _chargeRequired = Mathf.Max(1, (int)context.Tables.GetConst(GameConstKeys.EchoChargeRequired, 3));
             _delay = (float)context.Tables.GetConst(GameConstKeys.EchoDelay, 0.35);
@@ -153,7 +153,7 @@ namespace SplashKitty.InGame
 
         private void Burst(Vector2 position, float radius)
         {
-            _splashes.PlayEchoWave(position, radius);
+            _wave.Play(position, radius);
 
             _spawner.FindCatchablesInRadius(position, radius, _hits);
             if (_hits.Count == 0) return;

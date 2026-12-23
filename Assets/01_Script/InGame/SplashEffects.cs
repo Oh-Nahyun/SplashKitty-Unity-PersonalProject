@@ -8,21 +8,6 @@ namespace SplashKitty.InGame
         private enum Kind
         {
             /// <summary>
-            /// 공명 가시 물보라
-            /// </summary>
-            Burst,
-
-            /// <summary>
-            /// 공명 금빛 고리
-            /// </summary>
-            EchoRing,
-
-            /// <summary>
-            /// 공명 보랏빛 파동
-            /// </summary>
-            EchoWave,
-
-            /// <summary>
             /// 물 위 반짝임
             /// </summary>
             Sparkle,
@@ -82,36 +67,6 @@ namespace SplashKitty.InGame
         private const float WakeDuration = 1.2f;
 
         /// <summary>
-        /// 공명 금빛 고리 재생 시간 (초)
-        /// </summary>
-        private const float EchoRingDuration = 0.55f;
-
-        /// <summary>
-        /// 공명 보랏빛 파동 재생 시간 (초)
-        /// </summary>
-        private const float EchoWaveDuration = 0.7f;
-
-        /// <summary>
-        /// 공명 첫 번째 파동 지연 (초)
-        /// </summary>
-        private const float EchoFirstWaveDelay = 0.06f;
-
-        /// <summary>
-        /// 공명 두 번째 파동 지연 (초)
-        /// </summary>
-        private const float EchoSecondWaveDelay = 0.16f;
-
-        /// <summary>
-        /// 공명 물보라 크기의 반경 배율
-        /// </summary>
-        private const float EchoBurstSizeRatio = 1.1f;
-
-        /// <summary>
-        /// 공명 물보라 재생 시간 (초)
-        /// </summary>
-        private const float EchoBurstDuration = 0.35f;
-
-        /// <summary>
         /// 반짝임 생성 간격 최솟값 (초)
         /// </summary>
         private const float MinSparkleInterval = 0.12f;
@@ -151,38 +106,10 @@ namespace SplashKitty.InGame
         /// </summary>
         private const float SparkleSpin = 45f;
 
-
-
-
         /// <summary>
         /// 튜브 잔물결 최대 알파
         /// </summary>
         private const float AmbientRippleAlpha = 0.35f;
-
-        /// <summary>
-        /// 공명 파동 최대 알파
-        /// </summary>
-        private const float EchoWaveAlpha = 0.8f;
-
-        /// <summary>
-        /// 물보라 무작위 회전 최댓값 (deg)
-        /// </summary>
-        private const float MaxBurstRotation = 30f;
-
-        /// <summary>
-        /// 물보라 정렬 순서
-        /// </summary>
-        private const int BurstOrder = 11;
-
-        /// <summary>
-        /// 공명 금빛 고리 정렬 순서
-        /// </summary>
-        private const int EchoRingOrder = 12;
-
-        /// <summary>
-        /// 공명 파동 정렬 순서 (물 표현 레이어 위 수면)
-        /// </summary>
-        private const int WaveOrder = 5;
 
         /// <summary>
         /// 반짝임, 잔물결 정렬 순서 (물 표현 레이어 위 수면)
@@ -190,30 +117,9 @@ namespace SplashKitty.InGame
         private const int AmbientOrder = 5;
 
         /// <summary>
-        /// 공명 물보라 색
-        /// </summary>
-        private static readonly Color SplashColor = new(0.55f, 0.95f, 1f);
-
-        /// <summary>
-        /// 공명 고리 색
-        /// </summary>
-        private static readonly Color EchoGold = new(1f, 0.86f, 0.35f);
-
-        /// <summary>
-        /// 공명 파동 색
-        /// </summary>
-        private static readonly Color EchoPurple = new(0.72f, 0.5f, 1f);
-
-        /// <summary>
-        /// 공명 파동 가로, 세로 비율
-        /// </summary>
-        private static readonly Vector3 EchoWaveAspect = new(1f, 0.85f, 1f);
-
-        /// <summary>
         /// 튜브 잔물결 가로, 세로 비율
         /// </summary>
         private static readonly Vector3 AmbientRippleAspect = new(1f, 0.7f, 1f);
-
 
         /// <summary>
         /// 효과 풀
@@ -234,7 +140,6 @@ namespace SplashKitty.InGame
         /// 다음 반짝임까지 남은 시간 (초)
         /// </summary>
         private float _sparkleTimer;
-
 
         private void Awake()
         {
@@ -263,16 +168,6 @@ namespace SplashKitty.InGame
 
         public void PlayWake(Vector2 position) => Spawn(Kind.AmbientRipple, position, WakeSize, WakeDuration, 0f);
 
-        public void PlayEchoWave(Vector2 position, float radius)
-        {
-            float diameter = radius * 2f;
-
-            Spawn(Kind.EchoRing, position, diameter, EchoRingDuration, 0f);
-            Spawn(Kind.EchoWave, position, diameter, EchoWaveDuration, -EchoFirstWaveDelay);
-            Spawn(Kind.EchoWave, position, diameter, EchoWaveDuration, -EchoSecondWaveDelay);
-            Spawn(Kind.Burst, position, radius * EchoBurstSizeRatio, EchoBurstDuration, 0f);
-        }
-
         private SpriteRenderer CreatePooledRenderer()
         {
             GameObject go = new("Fx");
@@ -297,8 +192,6 @@ namespace SplashKitty.InGame
             Spawn(Kind.Sparkle, new Vector2(x, y), size, duration, 0f);
         }
 
-
-
         private void TickEffect(ref Effect fx, float dt)
         {
             if (!fx.IsActive) return;
@@ -321,22 +214,9 @@ namespace SplashKitty.InGame
         private void Apply(ref Effect fx, float t)
         {
             Transform fxTransform = fx.Renderer.transform;
-            float easeOut = 1f - (1f - t) * (1f - t);
 
             switch (fx.Kind)
             {
-                case Kind.Burst:
-                    fxTransform.localScale = Vector3.one * (fx.Size * Mathf.Lerp(0.45f, 1.15f, easeOut));
-                    fx.Renderer.color = SplashColor.WithAlpha(1f - t * t);
-                    break;
-                case Kind.EchoRing:
-                    fxTransform.localScale = Vector3.one * (fx.Size * Mathf.Lerp(0.15f, 1.05f, easeOut));
-                    fx.Renderer.color = EchoGold.WithAlpha(1f - t * t);
-                    break;
-                case Kind.EchoWave:
-                    fxTransform.localScale = EchoWaveAspect * (fx.Size * Mathf.Lerp(0.3f, 1.5f, easeOut));
-                    fx.Renderer.color = EchoPurple.WithAlpha(EchoWaveAlpha * (1f - t));
-                    break;
                 case Kind.Sparkle:
                     ApplySparkle(fx, fxTransform, t);
                     break;
@@ -372,30 +252,17 @@ namespace SplashKitty.InGame
         private static void PrepareRenderer(SpriteRenderer fxRenderer, Kind kind, Vector2 position)
         {
             Transform fxTransform = fxRenderer.transform;
-            Quaternion rotation = kind == Kind.Burst
-                ? Quaternion.Euler(0f, 0f, Random.Range(0f, MaxBurstRotation))
-                : Quaternion.identity;
 
             fxRenderer.enabled = false;
             fxRenderer.sprite = GetSprite(kind);
-            fxRenderer.sortingOrder = GetSortingOrder(kind);
-            fxTransform.SetPositionAndRotation(position, rotation);
+            fxRenderer.sortingOrder = AmbientOrder;
+            fxTransform.SetPositionAndRotation(position, Quaternion.identity);
         }
 
         private static Sprite GetSprite(Kind kind) => kind switch
         {
-            Kind.Burst => ProceduralSprites.SpikyBurst,
-            Kind.EchoRing => ProceduralSprites.Ring,
             Kind.Sparkle => ProceduralSprites.Star,
             _ => ProceduralSprites.ThinRing,
-        };
-
-        private static int GetSortingOrder(Kind kind) => kind switch
-        {
-            Kind.Burst => BurstOrder,
-            Kind.EchoRing => EchoRingOrder,
-            Kind.EchoWave => WaveOrder,
-            _ => AmbientOrder,
         };
     }
 }

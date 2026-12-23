@@ -11,44 +11,14 @@ namespace SplashKitty.InGame
         private const int SuperSamples = 2;
 
         /// <summary>
-        /// 찰박 물보라 가시 수
-        /// </summary>
-        private const int BurstSpikes = 12;
-
-        /// <summary>
         /// 별 가장자리 선명도 (클수록 날카로움)
         /// </summary>
         private const float StarEdgeSharpness = 14f;
 
         /// <summary>
-        /// 찰박 물보라 고리 안쪽 반지름 (텍스처 비율)
-        /// </summary>
-        private const float BurstRingInner = 0.26f;
-
-        /// <summary>
-        /// 찰박 물보라 고리 바깥쪽 반지름이자 가시 시작 반지름 (텍스처 비율)
-        /// </summary>
-        private const float BurstRingOuter = 0.3f;
-
-        /// <summary>
-        /// 찰박 물보라 가시 길이 (텍스처 비율)
-        /// </summary>
-        private const float BurstSpikeLength = 0.2f;
-
-        /// <summary>
-        /// 찰박 물보라 가시 뿌리 폭 (가시 간격 비율)
-        /// </summary>
-        private const float BurstSpikeWidth = 0.22f;
-
-        /// <summary>
         /// 얇은 고리 안쪽 반지름 (텍스처 비율)
         /// </summary>
         private const float ThinRingInner = 0.485f;
-
-        /// <summary>
-        /// 고리 안쪽 반지름 (텍스처 비율)
-        /// </summary>
-        private const float RingInner = 0.42f;
 
         /// <summary>
         /// 텍스처 중심
@@ -71,11 +41,6 @@ namespace SplashKitty.InGame
         private static Sprite _thinRing;
 
         /// <summary>
-        /// 찰박 물보라 캐시
-        /// </summary>
-        private static Sprite _spikyBurst;
-
-        /// <summary>
         /// 반짝임 캐시
         /// </summary>
         private static Sprite _star;
@@ -89,11 +54,6 @@ namespace SplashKitty.InGame
         /// 부드러운 원 캐시
         /// </summary>
         private static Sprite _softCircle;
-
-        /// <summary>
-        /// 고리 캐시
-        /// </summary>
-        private static Sprite _ring;
 
         /// <summary>
         /// 물고기 캐시
@@ -117,21 +77,6 @@ namespace SplashKitty.InGame
                     _thinRing = Create(256, 256, 256, ShadeThinRing);
                 }
                 return _thinRing;
-            }
-        }
-
-        /// <summary>
-        /// 바깥쪽으로 뾰족한 물방울이 튀는 고리
-        /// </summary>
-        public static Sprite SpikyBurst
-        {
-            get
-            {
-                if (_spikyBurst == null)
-                {
-                    _spikyBurst = Create(256, 256, 256, ShadeSpikyBurst);
-                }
-                return _spikyBurst;
             }
         }
 
@@ -177,21 +122,6 @@ namespace SplashKitty.InGame
                     _softCircle = Create(64, 64, 64, ShadeSoftCircle);
                 }
                 return _softCircle;
-            }
-        }
-
-        /// <summary>
-        /// 지름 1유닛 고리
-        /// </summary>
-        public static Sprite Ring
-        {
-            get
-            {
-                if (_ring == null)
-                {
-                    _ring = Create(128, 128, 128, ShadeRing);
-                }
-                return _ring;
             }
         }
 
@@ -275,27 +205,10 @@ namespace SplashKitty.InGame
 
         private static Color ShadeThinRing(float u, float v) => ShadeRingBand(u, v, ThinRingInner);
 
-        private static Color ShadeRing(float u, float v) => ShadeRingBand(u, v, RingInner);
-
         private static Color ShadeRingBand(float u, float v, float innerRadius)
         {
             float distance = Vector2.Distance(new Vector2(u, v), TextureCenter);
             return distance <= 0.5f && distance >= innerRadius ? Color.white : Color.clear;
-        }
-
-        private static Color ShadeSpikyBurst(float u, float v)
-        {
-            Vector2 fromCenter = new Vector2(u, v) - TextureCenter;
-            float distance = fromCenter.magnitude;
-            if (distance <= BurstRingOuter && distance >= BurstRingInner) return Color.white;
-
-            bool isInSpikeBand = distance > BurstRingOuter && distance < BurstRingOuter + BurstSpikeLength;
-            if (!isInSpikeBand) return Color.clear;
-
-            float spikeIndex = Mathf.Atan2(fromCenter.y, fromCenter.x) / (Mathf.PI * 2f) * BurstSpikes;
-            float distanceFromSpikeCenter = Mathf.Abs(spikeIndex - Mathf.Round(spikeIndex));
-            float spikeWidth = Mathf.Lerp(BurstSpikeWidth, 0f, (distance - BurstRingOuter) / BurstSpikeLength);
-            return distanceFromSpikeCenter < spikeWidth ? Color.white : Color.clear;
         }
 
         private static Color ShadeStar(float u, float v)
