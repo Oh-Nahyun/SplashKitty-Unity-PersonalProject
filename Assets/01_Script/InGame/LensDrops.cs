@@ -35,9 +35,9 @@ namespace SplashKitty.InGame
         private const int SmallCount = 5;
 
         /// <summary>
-        /// 물방울이 차례로 튀는 시간 (초)
+        /// 물방울이 차례로 튀는 시간 (초). 고개를 터는 시간 안에 끝나야 함
         /// </summary>
-        private const float SpawnTime = .6f;
+        private const float SpawnTime = .26f;
 
         /// <summary>
         /// 화면에 부딪혀 퍼지는 시간 (초)

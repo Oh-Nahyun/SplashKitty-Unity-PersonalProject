@@ -68,6 +68,11 @@ namespace SplashKitty.InGame
         private const float PaddleHold = .5f;
 
         /// <summary>
+        /// 피버가 끝난 뒤 물에 빠졌다 떠오르는 연출의 재생 배속 (아래 Plunge 시각들은 1배속 기준)
+        /// </summary>
+        private const float PlungeSpeed = 2.3f;
+
+        /// <summary>
         /// 피버가 끝난 뒤 튜브 구멍 속으로 미끄러져 내려가는 시간 (초)
         /// </summary>
         private const float PlungeSlide = .7f;
@@ -429,7 +434,7 @@ namespace SplashKitty.InGame
             if (!IsPlunging) return;
 
             float before = _plunge;
-            _plunge += dt;
+            _plunge += dt * PlungeSpeed;
             if (before < PlungeSink && _plunge >= PlungeSink) Plunged?.Invoke(Position);
             if (before < PlungeSurface && _plunge >= PlungeSurface) Surfaced?.Invoke(Position);
             if (before < PlungeRisen && _plunge >= PlungeRisen) Shaken?.Invoke(Position);
