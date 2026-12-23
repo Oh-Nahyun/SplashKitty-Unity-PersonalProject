@@ -164,7 +164,6 @@ namespace SplashKitty.InGame
         private Material _gazeMaterial;
         private static readonly int Gaze = Shader.PropertyToID("_Gaze");
         private PawStrikeView _legs;
-        private readonly SpriteRenderer[] _ripples = new SpriteRenderer[3];
         private Sprite _idle, _happy;
         private readonly SpriteRenderer[] _drops = new SpriteRenderer[4];
         private SpriteRenderer _contact;
@@ -262,14 +261,7 @@ namespace SplashKitty.InGame
             _head.color = tint;
             _legs = gameObject.AddComponent<PawStrikeView>();
             _legs.Initialize(skin, 5, PawOrder, travel);
-            for (int i = 0; i < 3; i++)
-            {
-                var anchor = new GameObject("Surface").transform;
-                anchor.SetParent(transform, false);
-                anchor.localPosition = Vector2.up*51;
-                anchor.localScale = new Vector3(1,.62f,1);
-                _ripples[i] = PondArt.Layer(anchor, "Crest", -2);
-            }
+            TubeRipple.Attach(transform, _tubeOverride);
             _contact = PondArt.Layer(transform,"Contact",10);
             PondArt.Place(_contact, PondArt.Get("Ripple"),36,16);
             for (int i=0; i<4; i++)
@@ -543,15 +535,6 @@ namespace SplashKitty.InGame
             _legs.SetVisible(visible);
             if (paddling) _legs.PosePaddle();
             else _legs.Pose(_side, reach, lift, flick);
-            for (int i=0; i<3; i++)
-            {
-                float k = Repeat(t*.36f+i/3f,1);
-                float size = (93+k*68)*2;
-                var wave = _ripples[i];
-                PondArt.Place(wave,PondArt.Get("Ripple"),size*1.133f,size*1.133f);
-                wave.transform.localRotation = PondArt.Rotation(i*2+t*.13f);
-                wave.color = new Color(1,1,1,(1-k)*.92f);
-            }
         }
 
     }
