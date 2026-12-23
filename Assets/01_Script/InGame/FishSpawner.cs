@@ -112,11 +112,61 @@ namespace SplashKitty.InGame
         private readonly List<FishActor> _active = new();
 
         /// <summary>
-        /// 무리 계산용 버퍼: 같은 종 이웃 위치 합, 방향 합, 수
+        /// 이웃 계산에 쓰는 물고기 한 마리의 이번 프레임 값
         /// </summary>
-        private Vector2[] _flockPos = new Vector2[0];
-        private Vector2[] _flockDir = new Vector2[0];
-        private int[] _flockCount = new int[0];
+        private struct Neighbor
+        {
+            public FishActor Fish;
+            public Vector2 Position;
+            public Vector2 Direction;
+            public float Scale;
+
+            /// <summary>
+            /// 무리 번호 (혼자 다니는 물고기는 NoGroup)
+            /// </summary>
+            public int Group;
+
+            /// <summary>
+            /// 같은 칸에 먼저 들어온 물고기, 같은 무리에 먼저 들어온 물고기 (없으면 None)
+            /// </summary>
+            public int NextInCell, NextInGroup;
+
+            /// <summary>
+            /// 겹친 물고기에게서 밀려나는 방향의 합
+            /// </summary>
+            public Vector2 Separation;
+
+            /// <summary>
+            /// 가까운 무리의 위치 합, 방향 합, 수
+            /// </summary>
+            public Vector2 MatePositions, MateDirections;
+            public int MateCount;
+        }
+
+        /// <summary>
+        /// 이어지는 물고기가 없음을 나타내는 번호
+        /// </summary>
+        private const int None = -1;
+
+        /// <summary>
+        /// 무리 없이 혼자 다니는 물고기의 무리 번호
+        /// </summary>
+        private const int NoGroup = 0;
+
+        /// <summary>
+        /// 이웃 계산 대상 물고기 (매 프레임 다시 채움)
+        /// </summary>
+        private Neighbor[] _neighbors = new Neighbor[PoolDefaultCapacity];
+
+        /// <summary>
+        /// 연못을 나눈 칸마다 마지막으로 들어온 물고기 번호
+        /// </summary>
+        private int[] _cells = new int[0];
+
+        /// <summary>
+        /// 무리 번호마다 마지막으로 들어온 물고기 번호
+        /// </summary>
+        private readonly Dictionary<int, int> _groups = new();
 
         /// <summary>
         /// 마지막으로 부여한 무리 번호
@@ -376,73 +426,147 @@ namespace SplashKitty.InGame
         /// </summary>
         private void UpdateNeighbors()
         {
-            int count = _active.Count;
-
-            for (int i = 0; i < count; i++)
+            foreach (FishActor fish in _active)
             {
-                _active[i].Separation = _active[i].Flock = _active[i].FlockPull = Vector2.zero;
+                fish.Separation = fish.Flock = fish.FlockPull = Vector2.zero;
             }
-            if (count < 2 || _cat == null) return;
+            if (_active.Count < 2 || _cat == null) return;
 
-            if (_flockPos.Length < count)
-            {
-                _flockPos = new Vector2[count * 2];
-                _flockDir = new Vector2[count * 2];
-                _flockCount = new int[count * 2];
-            }
-            System.Array.Clear(_flockPos, 0, count);
-            System.Array.Clear(_flockDir, 0, count);
-            System.Array.Clear(_flockCount, 0, count);
-
+            int count = CollectNeighbors(out float maxScale);
             float unit = _cat.Unit;
-            float flockRadius = FlockRadius * unit;
+
+            SeparateNearby(count, unit, SeparationRadius * unit * maxScale);
+            GatherGroups(count, FlockRadius * unit);
+            ApplyNeighbors(count, FlockRadius * unit);
+        }
+
+        // transform을 읽는 비용이 크므로 물고기마다 한 번만 읽어 둠
+        private int CollectNeighbors(out float maxScale)
+        {
+            if (_neighbors.Length < _active.Count) _neighbors = new Neighbor[_active.Count * 2];
+
+            int count = 0;
+            maxScale = 0f;
+            foreach (FishActor fish in _active)
+            {
+                if (!fish.IsCatchable) continue;
+
+                _neighbors[count++] = new Neighbor
+                {
+                    Fish = fish,
+                    Position = fish.transform.position,
+                    Direction = fish.Direction,
+                    Scale = fish.Scale,
+                    Group = fish.Social == FishSocial.Solitary ? NoGroup : fish.GroupId,
+                };
+                maxScale = Mathf.Max(maxScale, fish.Scale);
+            }
+            return count;
+        }
+
+        // 칸 크기가 가장 먼 밀어내기 거리와 같으므로, 자기 칸과 둘레 8칸만 보면 됨
+        private void SeparateNearby(int count, float unit, float cellSize)
+        {
+            if (cellSize <= 0f) return;
+
+            Rect water = _cat.Water;
+            int columns = Mathf.FloorToInt(water.width / cellSize) + 1;
+            int rows = Mathf.FloorToInt(water.height / cellSize) + 1;
+
+            if (_cells.Length < columns * rows) _cells = new int[columns * rows];
+            System.Array.Fill(_cells, None, 0, columns * rows);
 
             for (int i = 0; i < count; i++)
             {
-                FishActor a = _active[i];
-                if (!a.IsCatchable) continue;
+                ref Neighbor fish = ref _neighbors[i];
+                int column = Mathf.Clamp((int)((fish.Position.x - water.xMin) / cellSize), 0, columns - 1);
+                int row = Mathf.Clamp((int)((fish.Position.y - water.yMin) / cellSize), 0, rows - 1);
+                int lastColumn = Mathf.Min(column + 1, columns - 1);
+                int lastRow = Mathf.Min(row + 1, rows - 1);
 
-                Vector2 pa = a.transform.position;
-                for (int j = i + 1; j < count; j++)
+                // 먼저 들어온 물고기하고만 비교해 한 쌍을 한 번씩만 계산
+                for (int y = Mathf.Max(row - 1, 0); y <= lastRow; y++)
                 {
-                    FishActor b = _active[j];
-                    if (!b.IsCatchable) continue;
-
-                    Vector2 pb = b.transform.position;
-                    Vector2 gap = pa - pb;
-                    float distance = gap.magnitude;
-                    // Only fish that spawned together flock, so separate schools of one species stay apart.
-                    bool flockmates = a.Social != FishSocial.Solitary && a.GroupId == b.GroupId;
-                    // Bigger fish keep more room, smaller ones swim closer together.
-                    float radius = unit * (a.Scale + b.Scale) * .5f * (!flockmates ? SeparationRadius
-                        : a.Social == FishSocial.School ? SchoolSeparationRadius : LooseSeparationRadius);
-
-                    if (distance < radius)
+                    for (int x = Mathf.Max(column - 1, 0); x <= lastColumn; x++)
                     {
-                        // Exactly stacked fish get a stable sideways split instead of a zero vector.
-                        Vector2 dir = distance > 1e-4f ? gap / distance : new Vector2(Mathf.Cos(i + j), Mathf.Sin(i + j));
-                        Vector2 push = dir * (1f - distance / radius);
-                        a.Separation += push;
-                        b.Separation -= push;
-                    }
-
-                    if (flockmates && distance < flockRadius)
-                    {
-                        _flockPos[i] += pb; _flockDir[i] += b.Direction; _flockCount[i]++;
-                        _flockPos[j] += pa; _flockDir[j] += a.Direction; _flockCount[j]++;
+                        for (int j = _cells[y * columns + x]; j != None; j = _neighbors[j].NextInCell)
+                        {
+                            Separate(ref _neighbors[j], ref fish, unit, i + j);
+                        }
                     }
                 }
-            }
 
+                ref int cell = ref _cells[row * columns + column];
+                fish.NextInCell = cell;
+                cell = i;
+            }
+        }
+
+        private static void Separate(ref Neighbor a, ref Neighbor b, float unit, int pair)
+        {
+            // Bigger fish keep more room, smaller ones swim closer together.
+            float radius = unit * (a.Scale + b.Scale) * .5f * PairRadius(a, b);
+            Vector2 gap = a.Position - b.Position;
+            float sqrDistance = gap.sqrMagnitude;
+            if (sqrDistance >= radius * radius) return;
+
+            float distance = Mathf.Sqrt(sqrDistance);
+            // Exactly stacked fish get a stable sideways split instead of a zero vector.
+            Vector2 direction = distance > 1e-4f ? gap / distance : new Vector2(Mathf.Cos(pair), Mathf.Sin(pair));
+            Vector2 push = direction * (1f - distance / radius);
+            a.Separation += push;
+            b.Separation -= push;
+        }
+
+        private static float PairRadius(in Neighbor a, in Neighbor b)
+        {
+            if (a.Group == NoGroup || a.Group != b.Group) return SeparationRadius;
+
+            return a.Fish.Social == FishSocial.School ? SchoolSeparationRadius : LooseSeparationRadius;
+        }
+
+        // Only fish that spawned together flock, so separate schools of one species stay apart.
+        private void GatherGroups(int count, float flockRadius)
+        {
+            float sqrRadius = flockRadius * flockRadius;
+
+            _groups.Clear();
             for (int i = 0; i < count; i++)
             {
-                int mates = _flockCount[i];
-                if (mates == 0) continue;
+                ref Neighbor fish = ref _neighbors[i];
+                if (fish.Group == NoGroup) continue;
 
-                FishActor fish = _active[i];
+                int last = _groups.TryGetValue(fish.Group, out int found) ? found : None;
+                for (int j = last; j != None; j = _neighbors[j].NextInGroup)
+                {
+                    ref Neighbor mate = ref _neighbors[j];
+                    if ((mate.Position - fish.Position).sqrMagnitude >= sqrRadius) continue;
+
+                    fish.MatePositions += mate.Position;
+                    fish.MateDirections += mate.Direction;
+                    fish.MateCount++;
+                    mate.MatePositions += fish.Position;
+                    mate.MateDirections += fish.Direction;
+                    mate.MateCount++;
+                }
+                fish.NextInGroup = last;
+                _groups[fish.Group] = i;
+            }
+        }
+
+        private void ApplyNeighbors(int count, float flockRadius)
+        {
+            for (int i = 0; i < count; i++)
+            {
+                ref Neighbor neighbor = ref _neighbors[i];
+                FishActor fish = neighbor.Fish;
+
+                fish.Separation = neighbor.Separation;
+                if (neighbor.MateCount == 0) continue;
+
                 bool school = fish.Social == FishSocial.School;
-                Vector2 pull = (_flockPos[i] / mates - (Vector2)fish.transform.position) / flockRadius;
-                Vector2 align = _flockDir[i] / mates;
+                Vector2 pull = (neighbor.MatePositions / neighbor.MateCount - neighbor.Position) / flockRadius;
+                Vector2 align = neighbor.MateDirections / neighbor.MateCount;
 
                 fish.FlockPull = Vector2.ClampMagnitude(pull, 1f);
                 fish.Flock = fish.FlockPull * (school ? SchoolCohesion : LooseCohesion)
