@@ -15,6 +15,26 @@ namespace SplashKitty.UI
         private const string UnknownClass = "collection-cell--unknown";
 
         /// <summary>
+        /// 완성 보너스 적용 중 USS 클래스
+        /// </summary>
+        private const string ActiveBonusClass = "collection-region-bonus--active";
+
+        /// <summary>
+        /// 달성한 최대 크기 USS 클래스
+        /// </summary>
+        private const string ReachedSizeClass = "collection-size--reached";
+
+        /// <summary>
+        /// 가치 보너스 값 USS 클래스
+        /// </summary>
+        private const string BonusValueClass = "collection-value--bonus";
+
+        /// <summary>
+        /// 아직 보너스가 없는 값 USS 클래스
+        /// </summary>
+        private const string PendingValueClass = "collection-value--pending";
+
+        /// <summary>
         /// 미발견 물고기 실루엣 색
         /// </summary>
         private static readonly Color SilhouetteColor = new(0f, 0f, 0f, 0.55f);
@@ -49,6 +69,7 @@ namespace SplashKitty.UI
             _context = context;
             _art = art;
             _summary = AddChild(container, new Label(), "collection-summary");
+            CreateMilestoneGuide(container);
 
             foreach (RegionRow region in context.Tables.Regions)
             {
@@ -56,12 +77,30 @@ namespace SplashKitty.UI
             }
         }
 
+        private void CreateMilestoneGuide(VisualElement parent)
+        {
+            VisualElement guide = AddChild(parent, new VisualElement(), "collection-guide");
+
+            AddChild(guide, new Label("많이 잡을수록 그 물고기의 가치가 올라간다냥!"), "collection-guide-title");
+            VisualElement row = AddChild(guide, new VisualElement(), "collection-guide-row");
+
+            foreach (CollectionMilestoneRow milestone in _context.Tables.CollectionMilestones)
+            {
+                VisualElement step = AddChild(row, new VisualElement(), "collection-guide-step");
+
+                AddChild(step, new Label($"{milestone.count:N0}마리"), "collection-guide-count");
+                AddChild(step, new Label($"+{UiFormat.Effect(milestone.bonusPercent)}%"), "collection-guide-bonus");
+            }
+        }
+
         private void CreateRegionSection(ScrollView container, RegionRow region)
         {
-            Label title = AddChild(container, new Label(), "collection-region-title");
+            VisualElement header = AddChild(container, new VisualElement(), "collection-region-header");
+            Label title = AddChild(header, new Label(), "collection-region-title");
+            Label bonus = AddChild(header, new Label(), "collection-region-bonus");
             VisualElement grid = AddChild(container, new VisualElement(), "collection-grid");
 
-            _regions.Add(new RegionView { Region = region, Title = title });
+            _regions.Add(new RegionView { Region = region, Title = title, Bonus = bonus });
             foreach (FishRow fish in _context.Tables.GetFishInRegion(region.id))
             {
                 CreateCell(grid, fish);
@@ -74,11 +113,36 @@ namespace SplashKitty.UI
             VisualElement icon = AddChild(root, new VisualElement(), "collection-icon");
             VisualElement text = AddChild(root, new VisualElement(), "collection-text");
             Label name = AddChild(text, new Label(), "collection-name");
-            Label detail = AddChild(text, new Label(), "collection-detail");
+            List<Label> sizes = CreateSizeLabels(CreateRow(text, "최대 크기"));
+            Label count = AddChild(CreateRow(text, "포획 수"), new Label(), "collection-value");
+            Label bonus = AddChild(CreateRow(text, "가치"), new Label(), "collection-value");
 
-            root.style.borderLeftColor = ColorUtil.Parse(_context.Tables.GetRarity(fish.rarityId).color);
             UiSprites.Apply(icon, _art, fish.spriteKey);
-            _cells.Add(new CellView { Fish = fish, Root = root, Icon = icon, Name = name, Detail = detail });
+            _cells.Add(new CellView
+            {
+                Fish = fish, Root = root, Icon = icon, Name = name,
+                Sizes = sizes, Count = count, Bonus = bonus
+            });
+        }
+
+        private static VisualElement CreateRow(VisualElement parent, string title)
+        {
+            VisualElement row = AddChild(parent, new VisualElement(), "collection-row");
+
+            AddChild(row, new Label(title), "collection-row-title");
+            return row;
+        }
+
+        private List<Label> CreateSizeLabels(VisualElement row)
+        {
+            List<Label> sizes = new();
+
+            foreach (SizeGradeRow size in _context.Tables.SizeGrades)
+            {
+                sizes.Add(AddChild(row, new Label(size.name), "collection-size"));
+            }
+
+            return sizes;
         }
 
         private static T AddChild<T>(VisualElement parent, T element, string className) where T : VisualElement
@@ -92,7 +156,8 @@ namespace SplashKitty.UI
         {
             CollectionSystem collection = _context.Collection;
 
-            UiText.SetIfChanged(_summary, $"발견한 물고기 {collection.DiscoveredCount} / {_context.Tables.Fish.Count}");
+            UiText.SetIfChanged(_summary,
+                $"발견한 물고기 종류 ( {collection.DiscoveredCount} / {_context.Tables.Fish.Count} )");
             foreach (RegionView region in _regions)
             {
                 RefreshRegionTitle(region, collection);
@@ -117,10 +182,13 @@ namespace SplashKitty.UI
                 }
             }
 
-            bool isComplete = found == fishList.Count && found > 0;
-            string completeText = isComplete ? "  ·  완성 보너스 적용" : string.Empty;
+            bool isComplete = collection.IsRegionComplete(region.Region.id);
+            string bonus = $"{region.Region.name} 물고기 가치 +{UiFormat.Effect(collection.RegionCompleteBonusPercent)}%";
 
-            UiText.SetIfChanged(region.Title, $"{region.Region.name}  ({found}/{fishList.Count}){completeText}");
+            region.Bonus.EnableInClassList(ActiveBonusClass, isComplete);
+            UiText.SetIfChanged(region.Title, $"{region.Region.name}  ( {found} / {fishList.Count} )");
+            UiText.SetIfChanged(region.Bonus,
+                isComplete ? $"완성 보너스 적용 중 : {bonus}" : $"{fishList.Count}종 모두 발견하면 {bonus}");
         }
 
         private void RefreshCell(CellView cell, CollectionSystem collection)
@@ -133,23 +201,37 @@ namespace SplashKitty.UI
             if (!isKnown)
             {
                 UiText.SetIfChanged(cell.Name, "???");
-                UiText.SetIfChanged(cell.Detail, string.Empty);
                 return;
             }
 
             UiText.SetIfChanged(cell.Name, cell.Fish.name);
-            UiText.SetIfChanged(cell.Detail, BuildDetailText(cell, entry, collection));
+            RefreshSizes(cell.Sizes, entry.maxSizeIndex);
+            UiText.SetIfChanged(cell.Count, $"{BigNumberFormatter.Format(entry.count)}마리");
+            RefreshBonus(cell.Bonus, collection.GetSpeciesBonusPercent(cell.Fish.id));
         }
 
-        private string BuildDetailText(CellView cell, CollectionEntry entry, CollectionSystem collection)
+        private static void RefreshSizes(List<Label> sizes, int maxSizeIndex)
         {
-            IReadOnlyList<SizeGradeRow> sizes = _context.Tables.SizeGrades;
-            double bonus = collection.GetSpeciesBonusPercent(cell.Fish.id);
-            bool hasMaxSize = entry.maxSizeIndex >= 0 && entry.maxSizeIndex < sizes.Count;
-            string maxSize = hasMaxSize ? sizes[entry.maxSizeIndex].name : "-";
-            string bonusText = bonus > 0 ? $"\n가치 +{UiFormat.Effect(bonus)}%" : string.Empty;
+            for (int i = 0; i < sizes.Count; i++)
+            {
+                sizes[i].EnableInClassList(ReachedSizeClass, i == maxSizeIndex);
+            }
+        }
 
-            return $"{BigNumberFormatter.Format(entry.count)}마리 · 최대 {maxSize}" + bonusText;
+        private void RefreshBonus(Label label, double bonus)
+        {
+            bool hasBonus = bonus > 0;
+
+            label.EnableInClassList(BonusValueClass, hasBonus);
+            label.EnableInClassList(PendingValueClass, !hasBonus);
+            UiText.SetIfChanged(label, hasBonus ? $"+{UiFormat.Effect(bonus)}%" : BuildFirstMilestoneText());
+        }
+
+        private string BuildFirstMilestoneText()
+        {
+            IReadOnlyList<CollectionMilestoneRow> milestones = _context.Tables.CollectionMilestones;
+
+            return milestones.Count > 0 ? $"{milestones[0].count:N0}마리부터" : "-";
         }
 
         private class CellView
@@ -175,9 +257,19 @@ namespace SplashKitty.UI
             public Label Name;
 
             /// <summary>
-            /// 포획 수와 보너스 라벨
+            /// 크기 등급 라벨 목록 (작은 순)
             /// </summary>
-            public Label Detail;
+            public List<Label> Sizes;
+
+            /// <summary>
+            /// 포획 수 라벨
+            /// </summary>
+            public Label Count;
+
+            /// <summary>
+            /// 종별 가치 보너스 라벨
+            /// </summary>
+            public Label Bonus;
         }
 
         private class RegionView
@@ -191,6 +283,11 @@ namespace SplashKitty.UI
             /// 지역 제목 라벨
             /// </summary>
             public Label Title;
+
+            /// <summary>
+            /// 지역 완성 보너스 라벨
+            /// </summary>
+            public Label Bonus;
         }
     }
 }

@@ -27,14 +27,14 @@ namespace SplashKitty.OutGame
         private readonly Dictionary<string, CollectionEntry> _byFish = new();
 
         /// <summary>
-        /// 지역 완성 보너스 (%)
-        /// </summary>
-        private readonly double _regionCompleteBonus;
-
-        /// <summary>
         /// 도감 변경 이벤트
         /// </summary>
         public event Action Changed;
+
+        /// <summary>
+        /// 지역 완성 보너스 (%)
+        /// </summary>
+        public double RegionCompleteBonusPercent { get; }
 
         /// <summary>
         /// 지금까지 잡은 물고기 총 수
@@ -63,7 +63,7 @@ namespace SplashKitty.OutGame
         {
             _tables = tables;
             _data = data;
-            _regionCompleteBonus = tables.GetConst(GameConstKeys.RegionCompleteBonus, DefaultRegionCompleteBonus);
+            RegionCompleteBonusPercent = tables.GetConst(GameConstKeys.RegionCompleteBonus, DefaultRegionCompleteBonus);
 
             foreach (CollectionEntry entry in data.collection)
             {
@@ -113,13 +113,13 @@ namespace SplashKitty.OutGame
 
             if (IsRegionComplete(fish.regionId))
             {
-                bonus += _regionCompleteBonus;
+                bonus += RegionCompleteBonusPercent;
             }
 
             return bonus;
         }
 
-        private bool IsRegionComplete(string regionId)
+        public bool IsRegionComplete(string regionId)
         {
             IReadOnlyList<FishRow> fishList = _tables.GetFishInRegion(regionId);
 

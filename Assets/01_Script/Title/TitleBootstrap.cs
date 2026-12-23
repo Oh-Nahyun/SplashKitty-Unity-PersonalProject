@@ -387,7 +387,7 @@ namespace SplashKitty.Title
             string other = isLocalAhead ? "서버 기록" : "이 기기 기록";
             bool choseRecommended = await _view.AskAsync("어느 연못을 이어 할까냥?",
                 "다른 기기에서 놀았던 기록이 있다냥.\n고르지 않은 쪽은 사라진다냥!\n\n"
-                + $"이 기기: {Describe(local)}\n서버: {Describe(server)}", recommended + " (추천)", other);
+                + $"이 기기 : {Describe(local)}\n서버 : {Describe(server)}", recommended + " (추천)", other);
 
             return choseRecommended == isLocalAhead;
         }
