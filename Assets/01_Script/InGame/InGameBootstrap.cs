@@ -226,6 +226,16 @@ namespace SplashKitty.InGame
             SceneManager.LoadScene(GameSession.TitleScene);
         }
 
+        // 저장은 OnApplicationQuit에서 처리
+        private static void QuitGame()
+        {
+#if UNITY_EDITOR
+            UnityEditor.EditorApplication.isPlaying = false;
+#else
+            Application.Quit();
+#endif
+        }
+
         // 물 밖으로 나올 때까지 HUD를 숨기고 앞발 조작을 잠금
         private void PlayIntro()
         {
@@ -413,6 +423,7 @@ namespace SplashKitty.InGame
             _hud.SkinButtonClicked += CycleSkin;
             _hud.SetAccount(_session.AccountName, ServerServices.GetOrNull() != null);
             _hud.TitleRequested += ReturnToTitle;
+            _hud.QuitRequested += QuitGame;
         }
 
         private void CycleSkin()

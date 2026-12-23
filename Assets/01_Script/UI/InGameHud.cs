@@ -75,6 +75,16 @@ namespace SplashKitty.UI
         private const float RevealSlide = 70f;
 
         /// <summary>
+        /// 한 번 더 누르기를 기다리는 시간 (초)
+        /// </summary>
+        private const float ConfirmDuration = 3f;
+
+        /// <summary>
+        /// 한 번 더 누르기를 기다리는 버튼 USS 클래스
+        /// </summary>
+        private const string ArmedClass = "pause-choice--armed";
+
+        /// <summary>
         /// 켜진 일시정지 버튼 USS 클래스
         /// </summary>
         private const string ToolButtonOnClass = "tool-button--on";
@@ -110,19 +120,34 @@ namespace SplashKitty.UI
         private Button _regionButton;
 
         /// <summary>
-        /// 계정 이름 또는 로그인 버튼 (타이틀로 돌아감)
+        /// 일시정지 창의 계정 안내 라벨
         /// </summary>
-        private Button _accountButton;
+        private Label _accountLabel;
 
         /// <summary>
-        /// 계정 버튼이 로그인 버튼인지 여부
+        /// 타이틀로 돌아가기 버튼
         /// </summary>
-        private bool _isLoginButton;
+        private Button _titleButton;
 
         /// <summary>
-        /// 타이틀로 돌아가려고 다시 누르기를 기다리는 기한 (초)
+        /// 게임 종료 버튼
         /// </summary>
-        private float _returnDeadline;
+        private Button _quitButton;
+
+        /// <summary>
+        /// 한 번 더 누르기를 기다리는 버튼 (없으면 null)
+        /// </summary>
+        private Button _armedButton;
+
+        /// <summary>
+        /// 기다리는 버튼의 원래 문구
+        /// </summary>
+        private string _armedButtonText;
+
+        /// <summary>
+        /// 한 번 더 누르기를 기다리는 기한 (초)
+        /// </summary>
+        private float _armedDeadline;
 
         /// <summary>
         /// 소리 켜기/끄기 버튼
@@ -178,6 +203,11 @@ namespace SplashKitty.UI
         /// 도감 창
         /// </summary>
         private VisualElement _collectionModal;
+
+        /// <summary>
+        /// 일시정지 창
+        /// </summary>
+        private VisualElement _pauseModal;
 
         /// <summary>
         /// 연못 이동 버튼 목록
@@ -240,6 +270,11 @@ namespace SplashKitty.UI
         private bool _isPaused;
 
         /// <summary>
+        /// 등장 연출이 끝나 HUD가 다 나타났는지 여부
+        /// </summary>
+        private bool _isRevealed = true;
+
+        /// <summary>
         /// 피버 타임 상태
         /// </summary>
         private FeverTime _fever;
@@ -274,13 +309,23 @@ namespace SplashKitty.UI
         /// </summary>
         public event Action TitleRequested;
 
+        /// <summary>
+        /// 게임 종료 이벤트
+        /// </summary>
+        public event Action QuitRequested;
+
         private void Update()
         {
             if (_context == null) return;
 
-            if (Input.GetKeyDown(KeyCode.Escape) && IsOpen(_modalLayer))
+            if (Input.GetKeyDown(KeyCode.Escape))
             {
-                CloseModal();
+                HandleEscape();
+            }
+
+            if (_armedButton != null && Time.unscaledTime >= _armedDeadline)
+            {
+                DisarmButton();
             }
 
             float dt = Time.unscaledDeltaTime;
@@ -365,7 +410,6 @@ namespace SplashKitty.UI
             _toast = _root.Q<Label>("toast");
             _toast.style.opacity = 0f;
             _regionButton = _root.Q<Button>("region-button");
-            _accountButton = _root.Q<Button>("account-button");
             _soundButton = _root.Q<Button>("sound-button");
             _soundIcon = _root.Q("sound-icon");
             _pauseButton = _root.Q<Button>("pause-button");
@@ -373,6 +417,10 @@ namespace SplashKitty.UI
             _modalLayer = _root.Q("modal-layer");
             _regionModal = _root.Q("region-modal");
             _collectionModal = _root.Q("collection-modal");
+            _pauseModal = _root.Q("pause-modal");
+            _accountLabel = _root.Q<Label>("pause-account");
+            _titleButton = _root.Q<Button>("title-button");
+            _quitButton = _root.Q<Button>("quit-button");
         }
 
         private void RegisterButtons()
@@ -381,11 +429,16 @@ namespace SplashKitty.UI
             _root.Q<Button>("book-button").clicked += () => OpenModal(_collectionModal);
             _root.Q<Button>("region-close").clicked += CloseModal;
             _root.Q<Button>("collection-close").clicked += CloseModal;
-            _accountButton.clicked += ConfirmReturnToTitle;
             _root.Q<Button>("skin-button").clicked += () => SkinButtonClicked?.Invoke();
             _soundButton.clicked += ToggleSound;
-            _pauseButton.clicked += TogglePause;
+            _pauseButton.clicked += () => OpenModal(_pauseModal);
+            _root.Q<Button>("resume-button").clicked += CloseModal;
+            _titleButton.clicked += () => ConfirmPress(_titleButton, () => TitleRequested?.Invoke());
+            _quitButton.clicked += () => ConfirmPress(_quitButton, () => QuitRequested?.Invoke());
             _modalLayer.RegisterCallback<PointerDownEvent>(CloseModalOnBackdropPress);
+
+            // 찰박 키(Space)가 마지막에 클릭한 버튼을 다시 누르지 않게 막음
+            _root.RegisterCallback<NavigationSubmitEvent>(evt => evt.StopPropagation(), TrickleDown.TrickleDown);
         }
 
         private void CreateViews(ArtCatalog art)
@@ -444,6 +497,7 @@ namespace SplashKitty.UI
         {
             float slide = (1f - amount) * RevealSlide;
 
+            _isRevealed = amount >= 1f;
             _root.style.visibility = amount > 0f ? Visibility.Visible : Visibility.Hidden;
             _root.style.opacity = amount;
             _root.Q("top-bar").style.translate = new Translate(0, -slide);
@@ -541,7 +595,9 @@ namespace SplashKitty.UI
         {
             _regionModal.style.display = modal == _regionModal ? DisplayStyle.Flex : DisplayStyle.None;
             _collectionModal.style.display = modal == _collectionModal ? DisplayStyle.Flex : DisplayStyle.None;
+            _pauseModal.style.display = modal == _pauseModal ? DisplayStyle.Flex : DisplayStyle.None;
             _modalLayer.style.display = DisplayStyle.Flex;
+            SetPaused(modal == _pauseModal);
             _isCollectionDirty = true;
             MarkDirty();
         }
@@ -551,26 +607,59 @@ namespace SplashKitty.UI
             _modalLayer.style.display = DisplayStyle.None;
             _regionModal.style.display = DisplayStyle.None;
             _collectionModal.style.display = DisplayStyle.None;
+            _pauseModal.style.display = DisplayStyle.None;
+            SetPaused(false);
         }
 
-        // 로그인했으면 계정 이름, 게스트면 로그인, 서버가 없으면 타이틀로 표시
+        // 열린 창이 있으면 닫고, 없으면 일시정지 창을 염 (등장 연출 중에는 무시)
+        private void HandleEscape()
+        {
+            if (IsOpen(_modalLayer))
+            {
+                CloseModal();
+            }
+            else if (_isRevealed)
+            {
+                OpenModal(_pauseModal);
+            }
+        }
+
+        // 서버가 없으면 계정 안내를 숨기고, 게스트면 타이틀 버튼을 로그인 안내로 바꿈
         public void SetAccount(string accountName, bool canLogin)
         {
-            _isLoginButton = accountName == null && canLogin;
-            _accountButton.text = accountName ?? (canLogin ? "로그인" : "타이틀");
+            bool isGuest = accountName == null;
+
+            _accountLabel.text = isGuest ? "게스트로 플레이 중이다냥" : $"{accountName} 님으로 플레이 중이다냥";
+            _accountLabel.style.display = isGuest && !canLogin ? DisplayStyle.None : DisplayStyle.Flex;
+            _titleButton.text = isGuest && canLogin ? "로그인하러 가기" : "타이틀로";
         }
 
-        // 잘못 눌러 게임이 끊기지 않도록 두 번 눌러야 타이틀로 돌아감
-        private void ConfirmReturnToTitle()
+        // 잘못 눌러 게임이 끊기지 않도록 같은 버튼을 두 번 눌러야 실행
+        private void ConfirmPress(Button button, Action action)
         {
-            if (Time.unscaledTime < _returnDeadline)
+            bool isConfirmed = _armedButton == button;
+
+            DisarmButton();
+            if (isConfirmed)
             {
-                TitleRequested?.Invoke();
+                action();
                 return;
             }
 
-            _returnDeadline = Time.unscaledTime + ToastDuration;
-            ShowToast(_isLoginButton ? "한 번 더 누르면 로그인하러 타이틀로 간다냥!" : "한 번 더 누르면 타이틀로 돌아간다냥!");
+            _armedButton = button;
+            _armedButtonText = button.text;
+            _armedDeadline = Time.unscaledTime + ConfirmDuration;
+            button.text = "한 번 더 눌러달라냥!";
+            button.AddToClassList(ArmedClass);
+        }
+
+        private void DisarmButton()
+        {
+            if (_armedButton == null) return;
+
+            _armedButton.text = _armedButtonText;
+            _armedButton.RemoveFromClassList(ArmedClass);
+            _armedButton = null;
         }
 
         private void ToggleSound()
@@ -585,21 +674,16 @@ namespace SplashKitty.UI
             UiSprites.Apply(_soundIcon, _art, AudioListener.pause ? ArtCatalog.Keys.SoundOffIcon : ArtCatalog.Keys.SoundIcon);
         }
 
-        private void TogglePause()
+        // 일시정지 창이 열려 있는 동안만 게임을 멈춤
+        private void SetPaused(bool isPaused)
         {
-            _isPaused = !_isPaused;
-            Time.timeScale = _isPaused ? 0f : 1f;
-            _pauseButton.EnableInClassList(ToolButtonOnClass, _isPaused);
-            RefreshPauseIcon();
+            DisarmButton();
+            if (_isPaused == isPaused) return;
 
-            if (_isPaused)
-            {
-                ShowToast("일시정지 중이다냥… (다시 누르면 계속)", float.PositiveInfinity);
-            }
-            else
-            {
-                _toastTimer = Mathf.Min(_toastTimer, ToastFadeTime);
-            }
+            _isPaused = isPaused;
+            Time.timeScale = isPaused ? 0f : 1f;
+            _pauseButton.EnableInClassList(ToolButtonOnClass, isPaused);
+            RefreshPauseIcon();
         }
 
         private void RefreshPauseIcon()

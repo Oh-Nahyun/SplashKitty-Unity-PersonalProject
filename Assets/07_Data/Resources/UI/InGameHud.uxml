@@ -26,7 +26,6 @@
                 </ui:VisualElement>
             </ui:VisualElement>
             <ui:VisualElement class="top-right" picking-mode="Ignore">
-                <ui:Button name="account-button" class="pill account-pill" text="로그인" />
                 <ui:Button name="skin-button" class="tool-button">
                     <ui:VisualElement name="skin-icon" class="tool-icon" picking-mode="Ignore" />
                 </ui:Button>
@@ -54,7 +53,7 @@
 
         <ui:VisualElement name="popup-layer" class="popup-layer" picking-mode="Ignore" />
 
-        <!-- 창: 연못 이동 / 도감 -->
+        <!-- 창: 연못 이동 / 도감 / 일시정지 -->
         <ui:VisualElement name="modal-layer" class="modal-layer">
             <ui:VisualElement name="region-modal" class="modal">
                 <ui:VisualElement class="modal-header">
@@ -69,6 +68,14 @@
                     <ui:Button name="collection-close" class="modal-close" text="닫기" />
                 </ui:VisualElement>
                 <ui:ScrollView name="collection-list" class="modal-scroll" />
+            </ui:VisualElement>
+            <ui:VisualElement name="pause-modal" class="modal modal--pause">
+                <ui:Label class="pause-title" text="일시정지" />
+                <ui:Label name="pause-account" class="pause-note" />
+                <ui:Label class="pause-note" text="기록은 자동으로 저장된다냥!" />
+                <ui:Button name="resume-button" class="pill pause-choice pause-choice--primary" text="계속하기" />
+                <ui:Button name="title-button" class="pill pause-choice" text="타이틀로" />
+                <ui:Button name="quit-button" class="pill pause-choice" text="게임 종료" />
             </ui:VisualElement>
         </ui:VisualElement>
     </ui:VisualElement>

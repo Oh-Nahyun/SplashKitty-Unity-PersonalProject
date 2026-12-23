@@ -136,12 +136,6 @@
 }
 
 /* ───── 상단 도구 버튼 ───── */
-.account-pill {
-    height: 50px;
-    padding: 0 22px 2px 22px;
-    font-size: 18px;
-}
-
 .tool-button {
     width: 62px;
     height: 62px;
@@ -575,6 +569,45 @@
     border-width: 0;
     border-radius: 4px;
     background-color: rgba(120, 84, 52, 0.6);
+}
+
+/* 일시정지 */
+.modal--pause {
+    width: 520px;
+    padding: 34px 60px 40px 60px;
+}
+
+.pause-title {
+    margin-bottom: 8px;
+    font-size: 38px;
+    color: rgb(84, 56, 34);
+    -unity-text-align: middle-center;
+}
+
+.pause-note {
+    font-size: 20px;
+    color: rgb(126, 94, 66);
+    white-space: normal;
+    -unity-text-align: middle-center;
+}
+
+.pause-choice {
+    height: 66px;
+    margin: 14px 0 0 0;
+    padding: 0 20px 3px 20px;
+    font-size: 24px;
+    justify-content: center;
+    -unity-text-align: middle-center;
+}
+
+.pause-choice--primary {
+    margin-top: 22px;
+    -unity-background-image-tint-color: rgb(255, 226, 160);
+}
+
+/* 한 번 더 누르기를 기다리는 동안 */
+.pause-choice--armed {
+    -unity-background-image-tint-color: rgb(255, 198, 176);
 }
 
 /* 연못 이동 */
