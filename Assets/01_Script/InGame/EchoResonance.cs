@@ -23,6 +23,11 @@ namespace SplashKitty.InGame
             /// 터질 때까지 남은 시간 (초)
             /// </summary>
             public float Timer;
+
+            /// <summary>
+            /// 파동을 일으킨 찰박에 따른 포획 주체
+            /// </summary>
+            public CatchKind Kind;
         }
 
         /// <summary>
@@ -66,7 +71,7 @@ namespace SplashKitty.InGame
         private MainCatMotion _cat;
 
         /// <summary>
-        /// 파동 1회에 필요한 찰박 수
+        /// 파동 1회에 필요한 직접 찰박 수
         /// </summary>
         private int _chargeRequired;
 
@@ -76,20 +81,25 @@ namespace SplashKitty.InGame
         private float _delay;
 
         /// <summary>
-        /// 앞발 반경 대비 기본 파동 반경 배수
+        /// 앞발 반경 대비 파동 반경 배수
         /// </summary>
-        private float _baseRadius;
+        private float _radius;
 
         /// <summary>
-        /// 현재 충전된 찰박 수
+        /// 현재 충전된 직접 찰박 수
         /// </summary>
         private int _charge;
 
         /// <summary>
+        /// 자동 찰박이 파동을 일으킬 확률 (0 ~ 1)
+        /// </summary>
+        private float AutoChance =>
+            _context == null ? 0f : (float)(_context.Upgrades.GetEffect(UpgradeEffectType.EchoChance) / 100d);
+
+        /// <summary>
         /// 메아리 발을 1레벨 이상 올렸는지 여부
         /// </summary>
-        private bool IsUnlocked =>
-            _context != null && _context.Upgrades.GetEffect(UpgradeEffectType.EchoRadius) > 0d;
+        private bool IsUnlocked => AutoChance > 0f;
 
         private void Update()
         {
@@ -109,7 +119,7 @@ namespace SplashKitty.InGame
                 }
 
                 _pending.RemoveAt(i);
-                Burst(pending.Position, pending.Radius);
+                Burst(pending);
             }
         }
 
@@ -123,7 +133,7 @@ namespace SplashKitty.InGame
             _cat = cat;
             _chargeRequired = Mathf.Max(1, (int)context.Tables.GetConst(GameConstKeys.EchoChargeRequired, 3));
             _delay = (float)context.Tables.GetConst(GameConstKeys.EchoDelay, 0.35);
-            _baseRadius = (float)context.Tables.GetConst(GameConstKeys.EchoBaseRadius, 1.6);
+            _radius = (float)context.Tables.GetConst(GameConstKeys.EchoRadius, 2);
         }
 
         public void OnPawSplash(Vector2 position, float pawRadius)
@@ -134,31 +144,37 @@ namespace SplashKitty.InGame
             if (_charge < _chargeRequired) return;
 
             _charge = 0;
-            if (_pending.Count >= MaxPending) return;
-
-            ScheduleBurst(position, pawRadius);
+            ScheduleBurst(position, pawRadius, CatchKind.Echo);
         }
 
-        private void ScheduleBurst(Vector2 position, float pawRadius)
+        public void OnAutoSplash(Vector2 position, float pawRadius)
         {
-            float bonus = (float)(_context.Upgrades.GetEffect(UpgradeEffectType.EchoRadius) / 100d);
+            if (Random.value >= AutoChance) return;
+
+            ScheduleBurst(position, pawRadius, CatchKind.AutoEcho);
+        }
+
+        private void ScheduleBurst(Vector2 position, float pawRadius, CatchKind kind)
+        {
+            if (_pending.Count >= MaxPending) return;
 
             _pending.Add(new PendingBurst
             {
                 Position = position,
-                Radius = pawRadius * _baseRadius * (1f + bonus),
+                Radius = pawRadius * _radius,
                 Timer = _delay,
+                Kind = kind,
             });
         }
 
-        private void Burst(Vector2 position, float radius)
+        private void Burst(PendingBurst burst)
         {
-            _wave.Play(position, radius);
+            _wave.Play(burst.Position, burst.Radius);
 
-            _spawner.FindCatchablesInRadius(position, radius, _hits);
+            _spawner.FindCatchablesInRadius(burst.Position, burst.Radius, _hits);
             if (_hits.Count == 0) return;
 
-            if (_catchService.CatchAll(_hits, _cat.transform, position, CatchKind.Echo) > 0)
+            if (_catchService.CatchAll(_hits, _cat.transform, burst.Position, burst.Kind) > 0)
             {
                 _cat.PlayCatch();
             }

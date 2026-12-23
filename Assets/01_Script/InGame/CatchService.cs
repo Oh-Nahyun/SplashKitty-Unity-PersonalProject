@@ -14,9 +14,14 @@ namespace SplashKitty.InGame
         Paw,
 
         /// <summary>
-        /// 공명 파동
+        /// 직접 찰박이 일으킨 공명 파동
         /// </summary>
         Echo,
+
+        /// <summary>
+        /// 자동 찰박이 일으킨 공명 파동 (자동 찰박처럼 연속을 쌓지 않음)
+        /// </summary>
+        AutoEcho,
 
         /// <summary>
         /// 동료 고양이

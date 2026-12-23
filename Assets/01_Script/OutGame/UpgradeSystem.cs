@@ -57,9 +57,9 @@ namespace SplashKitty.OutGame
         public const string MythicChance = "MythicChance";
 
         /// <summary>
-        /// 공명 범위 증가, 0이면 공명 미해금 (%)
+        /// 자동 찰박이 공명을 일으킬 확률, 0이면 공명 미해금 (%)
         /// </summary>
-        public const string EchoRadius = "EchoRadius";
+        public const string EchoChance = "EchoChance";
 
         /// <summary>
         /// 자동 찰박 속도 증가, 0이면 자동 찰박 미해금 (%)

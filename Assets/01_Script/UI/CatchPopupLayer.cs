@@ -252,6 +252,7 @@ namespace SplashKitty.UI
                     ShowLabel(textOrigin, "+" + value, SmallClass);
                     break;
                 case CatchKind.Echo:
+                case CatchKind.AutoEcho:
                     ShowLabel(textOrigin, $"공명! +{value}", EchoClass);
                     break;
                 default:

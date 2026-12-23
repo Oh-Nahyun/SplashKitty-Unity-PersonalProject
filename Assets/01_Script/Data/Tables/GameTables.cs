@@ -97,9 +97,9 @@ namespace SplashKitty.Data
         public const string EchoDelay = "echo_delay";
 
         /// <summary>
-        /// 메아리 기본 반지름 키
+        /// 앞발 반경 대비 메아리 반지름 배수 키
         /// </summary>
-        public const string EchoBaseRadius = "echo_base_radius";
+        public const string EchoRadius = "echo_radius";
 
         /// <summary>
         /// 자동 찰박 기본 주기 키

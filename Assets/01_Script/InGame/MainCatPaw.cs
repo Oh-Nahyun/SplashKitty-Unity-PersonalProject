@@ -225,6 +225,10 @@ namespace SplashKitty.InGame
             {
                 _echo.OnPawSplash(point, radius);
             }
+            else if (kind == CatchKind.Auto)
+            {
+                _echo.OnAutoSplash(point, radius);
+            }
 
             CatchFishInRadius(point, radius, kind);
         }
