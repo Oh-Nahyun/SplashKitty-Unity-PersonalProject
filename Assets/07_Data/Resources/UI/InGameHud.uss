@@ -720,10 +720,10 @@
     color: rgb(255, 252, 238);
 }
 
-/* 지금 있는 연못: 노란 카드보다 진한 꿀색 */
+/* 지금 있는 연못: 노란 카드와 같은 계열의 진한 노랑 (해금 가능 카드의 연두와 초록처럼) */
 .region-button--current .region-status {
-    background-color: rgb(182, 120, 24);
-    color: rgb(255, 246, 224);
+    background-color: rgb(222, 158, 24);
+    color: rgb(255, 255, 255);
 }
 
 .region-button--locked .region-name {
