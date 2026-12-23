@@ -47,12 +47,12 @@ namespace SplashKitty.InGame
         /// <summary>
         /// 클릭으로 건너뛸 때 빨리 감는 배율
         /// </summary>
-        private const float SkipSpeed = 5f;
+        public const float SkipSpeed = 5f;
 
         /// <summary>
-        /// 씬을 넘어올 때 누른 클릭을 건너뛰기로 읽지 않는 시간 (초)
+        /// 연출을 시작할 때 누른 클릭을 건너뛰기로 읽지 않는 시간 (초)
         /// </summary>
-        private const float SkipGuard = .35f;
+        public const float SkipGuard = .35f;
 
         /// <summary>
         /// 로딩으로 프레임이 끊겨도 연출이 건너뛰지 않게 하는 한 프레임 최대 시간 (초)
@@ -90,7 +90,7 @@ namespace SplashKitty.InGame
         private WaterLens _lens;
 
         /// <summary>
-        /// 타이틀에서 이어지는 처음 물 색
+        /// 타이틀이나 이전 연못에서 이어지는 처음 물 색
         /// </summary>
         private Color _startColor;
 
@@ -137,13 +137,18 @@ namespace SplashKitty.InGame
         /// <summary>
         /// 카메라를 바로 물속 화면으로 덮음 (셰이더를 쓸 수 없으면 null)
         /// </summary>
-        public static SurfacingIntro Begin(Camera targetCamera)
+        public static SurfacingIntro Begin(Camera targetCamera) => Begin(WaterLens.Attach(targetCamera), false);
+
+        /// <summary>
+        /// 풍덩 빠진 물속 화면을 그대로 이어받음 (물속 화면이 없으면 null)
+        /// </summary>
+        public static SurfacingIntro Begin(WaterLens lens, bool isSkipping)
         {
-            WaterLens lens = WaterLens.Attach(targetCamera);
             if (lens == null) return null;
 
-            SurfacingIntro intro = targetCamera.gameObject.AddComponent<SurfacingIntro>();
+            SurfacingIntro intro = lens.gameObject.AddComponent<SurfacingIntro>();
             intro._lens = lens;
+            intro._isSkipping = isSkipping;
             intro._startColor = intro._waterColor = lens.WaterColor;
             intro.ApplyLens();
             return intro;

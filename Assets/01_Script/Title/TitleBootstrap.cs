@@ -3,6 +3,7 @@ using System.Text.RegularExpressions;
 using System.Threading;
 using System.Threading.Tasks;
 using SplashKitty.Data;
+using SplashKitty.InGame;
 using SplashKitty.Network;
 using SplashKitty.OutGame;
 using SplashKitty.UI;

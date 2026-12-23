@@ -142,6 +142,16 @@ namespace SplashKitty.InGame
         /// </summary>
         private MainCatPaw _paw;
 
+        /// <summary>
+        /// 피버 타임
+        /// </summary>
+        private FeverTime _fever;
+
+        /// <summary>
+        /// 연출을 보여줄 카메라
+        /// </summary>
+        private Camera _camera;
+
         private async void Start()
         {
             Camera targetCamera = Camera.main;
@@ -154,6 +164,7 @@ namespace SplashKitty.InGame
             }
 
             // 데이터를 읽는 동안에도 빈 화면 대신 물속이 보이도록 먼저 덮음
+            _camera = targetCamera;
             _intro = SurfacingIntro.Begin(targetCamera);
             _session = GameSession.Current;
             if (_session == null)
@@ -241,8 +252,42 @@ namespace SplashKitty.InGame
         {
             if (_intro == null) return;
 
-            _paw.enabled = false;
-            _intro.Rise(_pond.WaterColor, _hud.SetReveal, () => _paw.enabled = true);
+            SetPlayable(false);
+            _intro.Rise(_pond.WaterColor, _hud.SetReveal, () => SetPlayable(true));
+        }
+
+        // 조작할 수 없는 동안에는 피버 시간도 멈춤
+        private void SetPlayable(bool isPlayable)
+        {
+            _paw.enabled = isPlayable;
+            _fever.enabled = isPlayable;
+        }
+
+        // 풍덩 빠져 화면이 물로 덮인 사이에 연못을 바꾸고, 새 연못에서 물 밖으로 나옴
+        private async void TravelTo(RegionRow region)
+        {
+            SetPlayable(false);
+            try
+            {
+                (WaterLens lens, bool isSkipped) = await DiveTransition.PlayAsync(_camera, _pond.WaterColor, _hud.SetReveal,
+                    destroyCancellationToken, canSkip: true);
+
+                // 앞선 등장 연출의 물방울이 아직 마르는 중이면 정리
+                if (_intro) Destroy(_intro);
+
+                _context.Regions.TrySelect(region);
+                _intro = SurfacingIntro.Begin(lens, isSkipped);
+                PlayIntro();
+            }
+            catch (OperationCanceledException)
+            {
+                return;
+            }
+
+            if (_intro) return;
+
+            _hud.SetReveal(1f);
+            SetPlayable(true);
         }
 
         private void Update()
@@ -422,6 +467,7 @@ namespace SplashKitty.InGame
             _hud.SetSkinIcon(_skins[SavedSkinIndex()].Idle);
             _hud.SkinButtonClicked += CycleSkin;
             _hud.SetAccount(_session.AccountName, ServerServices.GetOrNull() != null);
+            _hud.RegionRequested += TravelTo;
             _hud.TitleRequested += ReturnToTitle;
             _hud.QuitRequested += QuitGame;
         }
@@ -444,13 +490,12 @@ namespace SplashKitty.InGame
 
         private void BuildFever(CatchService catchService)
         {
-            FeverTime fever = CreateChild<FeverTime>("Fever");
-
-            fever.Initialize(_context.Tables);
-            catchService.BindFever(fever);
-            fever.Started += () => _mainCat.BeginFever(fever.StrikeTimeScale, fever.StrikeCooldown);
-            fever.Ended += _mainCat.EndFever;
-            _hud.BindFever(fever);
+            _fever = CreateChild<FeverTime>("Fever");
+            _fever.Initialize(_context.Tables);
+            catchService.BindFever(_fever);
+            _fever.Started += () => _mainCat.BeginFever(_fever.StrikeTimeScale, _fever.StrikeCooldown);
+            _fever.Ended += _mainCat.EndFever;
+            _hud.BindFever(_fever);
         }
 
         private void BuildMainCatPaw(Camera targetCamera, CatchService catchService, SplashEffects splashes,

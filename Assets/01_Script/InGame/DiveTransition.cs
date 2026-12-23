@@ -1,13 +1,12 @@
 using System;
 using System.Threading;
 using System.Threading.Tasks;
-using SplashKitty.InGame;
 using UnityEngine;
 
-namespace SplashKitty.Title
+namespace SplashKitty.InGame
 {
     /// <summary>
-    /// 연못으로 풍덩 빠지는 화면 전환. 인게임 등장 연출의 첫 장면(깊은 물속)에서 끝나 자연스럽게 이어짐
+    /// 연못으로 풍덩 빠지는 화면 전환 (게임 시작, 연못 이동). 등장 연출의 첫 장면(깊은 물속)에서 끝나 자연스럽게 이어짐
     /// </summary>
     public static class DiveTransition
     {
@@ -17,7 +16,7 @@ namespace SplashKitty.Title
         private const float Duration = 1.5f;
 
         /// <summary>
-        /// 타이틀 UI가 사라지는 시간 (초)
+        /// UI가 사라지는 시간 (초)
         /// </summary>
         private const float FadeTime = .35f;
 
@@ -41,10 +40,16 @@ namespace SplashKitty.Title
         /// </summary>
         private static readonly AnimationCurve LeanCurve = WaterLens.Smooth((0, 0), (1.25f, 1));
 
-        public static async Task PlayAsync(Camera targetCamera, Color waterColor, Action<float> setUiAlpha, CancellationToken token)
+        /// <summary>
+        /// 물에 잠길 때까지 재생. 등장 연출로 이어 쓸 물속 화면(셰이더를 쓸 수 없으면 null)과 건너뛰었는지를 돌려줌
+        /// </summary>
+        public static async Task<(WaterLens Lens, bool IsSkipped)> PlayAsync(Camera targetCamera, Color waterColor,
+            Action<float> setUiAlpha, CancellationToken token, bool canSkip = false)
         {
             WaterLens lens = WaterLens.Attach(targetCamera);
             float time = 0;
+            float elapsed = 0;
+            bool isSkipped = false;
 
             if (lens != null) lens.WaterColor = waterColor;
             while (time < Duration)
@@ -58,8 +63,15 @@ namespace SplashKitty.Title
 
                 setUiAlpha(1 - Mathf.Clamp01(time / FadeTime));
                 await Awaitable.NextFrameAsync(token);
-                time += Mathf.Min(Time.unscaledDeltaTime, MaxDeltaTime);
+
+                float dt = Mathf.Min(Time.unscaledDeltaTime, MaxDeltaTime);
+
+                elapsed += dt;
+                if (canSkip && elapsed > SurfacingIntro.SkipGuard && Input.anyKeyDown) isSkipped = true;
+                time += isSkipped ? dt * SurfacingIntro.SkipSpeed : dt;
             }
+
+            return (lens, isSkipped);
         }
     }
 }

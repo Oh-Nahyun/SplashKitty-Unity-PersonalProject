@@ -44,16 +44,16 @@ namespace SplashKitty.UI
         private readonly GameContext _context;
 
         /// <summary>
-        /// 지역을 고른 뒤 부를 함수
+        /// 갈 수 있는 지역을 고른 뒤 부를 함수
         /// </summary>
-        private readonly Action _onSelected;
+        private readonly Action<RegionRow> _onSelected;
 
         /// <summary>
         /// 지역 표 행, 버튼, 상태 글자 목록
         /// </summary>
         private readonly List<(RegionRow row, Button button, Label status)> _buttons = new();
 
-        public RegionBarView(VisualElement container, GameContext context, Action onSelected)
+        public RegionBarView(VisualElement container, GameContext context, Action<RegionRow> onSelected)
         {
             _context = context;
             _onSelected = onSelected;
@@ -84,10 +84,7 @@ namespace SplashKitty.UI
 
             if (!regions.IsUnlocked(row.id) && !regions.TryUnlock(row)) return;
 
-            if (regions.TrySelect(row))
-            {
-                _onSelected?.Invoke();
-            }
+            _onSelected?.Invoke(row);
         }
 
         public void Refresh()

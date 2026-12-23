@@ -1,5 +1,6 @@
 using System;
 using SplashKitty.Core;
+using SplashKitty.Data;
 using SplashKitty.InGame;
 using SplashKitty.OutGame;
 using UnityEngine;
@@ -305,6 +306,11 @@ namespace SplashKitty.UI
         public event Action SkinButtonClicked;
 
         /// <summary>
+        /// 다른 연못으로 이동하기 이벤트
+        /// </summary>
+        public event Action<RegionRow> RegionRequested;
+
+        /// <summary>
         /// 타이틀로 돌아가기 이벤트
         /// </summary>
         public event Action TitleRequested;
@@ -445,7 +451,7 @@ namespace SplashKitty.UI
         {
             Sprite coinSprite = art != null ? art.Get(ArtCatalog.Keys.CoinIcon) : null;
 
-            _regionList = new RegionBarView(_root.Q("region-list"), _context, CloseModal);
+            _regionList = new RegionBarView(_root.Q("region-list"), _context, RequestRegion);
             _upgradeBar = new UpgradeCardBarView(_root.Q<ScrollView>("upgrade-bar"), _context, art, message => ShowToast(message));
             _collectionPanel = new CollectionPanelView(_root.Q<ScrollView>("collection-list"), _context, art);
             _popups = new CatchPopupLayer(_root.Q("popup-layer"), _camera, _coinPill, coinSprite, StartCoinPulse);
@@ -593,6 +599,9 @@ namespace SplashKitty.UI
 
         private void OpenModal(VisualElement modal)
         {
+            // 연출로 HUD가 사라지거나 나타나는 중에는 창을 열지 않음
+            if (!_isRevealed) return;
+
             _regionModal.style.display = modal == _regionModal ? DisplayStyle.Flex : DisplayStyle.None;
             _collectionModal.style.display = modal == _collectionModal ? DisplayStyle.Flex : DisplayStyle.None;
             _pauseModal.style.display = modal == _pauseModal ? DisplayStyle.Flex : DisplayStyle.None;
@@ -611,14 +620,23 @@ namespace SplashKitty.UI
             SetPaused(false);
         }
 
-        // 열린 창이 있으면 닫고, 없으면 일시정지 창을 염 (등장 연출 중에는 무시)
+        private void RequestRegion(RegionRow region)
+        {
+            CloseModal();
+            if (region.id != _context.Regions.Current.id)
+            {
+                RegionRequested?.Invoke(region);
+            }
+        }
+
+        // 열린 창이 있으면 닫고, 없으면 일시정지 창을 염
         private void HandleEscape()
         {
             if (IsOpen(_modalLayer))
             {
                 CloseModal();
             }
-            else if (_isRevealed)
+            else
             {
                 OpenModal(_pauseModal);
             }
