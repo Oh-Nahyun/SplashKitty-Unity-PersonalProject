@@ -16,13 +16,14 @@
         <!-- 아래: 시작과 계정 -->
         <ui:VisualElement class="title-bottom" picking-mode="Ignore">
             <ui:Label name="greeting" class="title-message" picking-mode="Ignore" />
-            <ui:VisualElement name="title-actions" class="title-actions" picking-mode="Ignore">
-                <ui:Button name="start-button" class="pill start-button" />
-                <ui:VisualElement class="account-row" picking-mode="Ignore">
+            <ui:VisualElement name="title-actions" class="modal title-actions" picking-mode="Ignore">
+                <ui:Label name="account-hint" class="account-hint" text="계정이 있으면 어디서든 이어 할 수 있다냥!" picking-mode="Ignore" />
+                <ui:VisualElement name="account-row" class="account-row" picking-mode="Ignore">
                     <ui:Button name="login-button" class="pill account-button" text="로그인" />
-                    <ui:Button name="signup-button" class="pill account-button" text="회원가입" />
-                    <ui:Button name="logout-button" class="pill account-button" text="로그아웃" />
+                    <ui:Button name="signup-button" class="pill account-button account-button--second" text="회원가입" />
                 </ui:VisualElement>
+                <ui:Button name="start-button" class="pill start-button" />
+                <ui:Button name="logout-button" class="pill account-button logout-button" text="로그아웃" />
             </ui:VisualElement>
         </ui:VisualElement>
 

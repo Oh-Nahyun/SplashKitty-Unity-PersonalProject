@@ -6,13 +6,15 @@
     color: rgb(84, 56, 34);
 }
 
+/* 그림 중심이 아니라 가운데 글자인 '박'이 화면 중앙에 오도록 67px 오른쪽으로 옮기고, 흔들릴 때도 '박'을 축으로 돎 */
 .title-logo {
     position: absolute;
     top: 56px;
     left: 50%;
     width: 900px;
     height: 330px;
-    margin-left: -450px;
+    margin-left: -383px;
+    transform-origin: 383px 50%;
     -unity-background-scale-mode: scale-to-fit;
 }
 
@@ -46,7 +48,9 @@
     background-color: rgb(255, 176, 76);
 }
 
+/* Jua 글자는 줄 상자 안에서 위로 치우쳐 있어 점과 눈높이가 맞도록 내림 */
 .server-label {
+    translate: 0 1.5px;
     margin: 0;
     padding: 0;
     font-size: 19px;
@@ -87,16 +91,21 @@
     -unity-text-align: middle-center;
 }
 
+/* 시작과 계정 버튼을 묶는 종이 카드 */
 .title-actions {
-    align-items: center;
+    display: flex;
+    width: 540px;
+    padding: 26px 50px;
+    align-items: stretch;
     visibility: hidden;
 }
 
+/* 버튼 글자도 위로 치우치는 만큼 위쪽 여백을 더 줘 가운데에 맞춤 */
 .start-button {
-    min-width: 400px;
-    height: 92px;
-    padding: 0 48px 4px 48px;
-    font-size: 42px;
+    height: 88px;
+    margin: 0;
+    padding: 4px 10px 0 10px;
+    font-size: 40px;
     justify-content: center;
     -unity-text-align: middle-center;
     -unity-background-image-tint-color: rgb(255, 226, 160);
@@ -114,16 +123,39 @@
     -unity-background-image-tint-color: rgb(244, 206, 130);
 }
 
-.account-row {
-    flex-direction: row;
-    margin-top: 14px;
+.account-hint {
+    margin: 0 0 4px 0;
+    padding: 0;
+    font-size: 19px;
+    color: rgb(126, 94, 66);
+    -unity-text-align: middle-center;
 }
 
+.account-row {
+    flex-direction: row;
+    margin-bottom: 3px;
+}
+
+/* 보이는 버튼끼리 폭을 나눠 가져 양 끝이 시작 버튼과 맞음 */
 .account-button {
-    height: 52px;
-    min-width: 150px;
-    font-size: 21px;
+    flex-grow: 1;
+    flex-basis: 0;
+    height: 60px;
+    margin: 0;
+    padding: 2px 10px 0 10px;
+    font-size: 25px;
     -unity-text-align: middle-center;
+}
+
+.account-button--second {
+    margin-left: 16px;
+}
+
+/* 로그인한 뒤 시작 버튼 아래에 홀로 놓임 */
+.logout-button {
+    flex-grow: 0;
+    flex-basis: auto;
+    margin-top: 14px;
 }
 
 .title-version {
@@ -180,6 +212,7 @@
 .auth-submit {
     height: 68px;
     margin: 0;
+    padding: 3px 26px 0 26px;
     justify-content: center;
     font-size: 28px;
     -unity-text-align: middle-center;
@@ -223,7 +256,7 @@
     flex-grow: 1;
     flex-basis: 0;
     height: 62px;
-    padding: 0 10px 2px 10px;
+    padding: 2px 10px 0 10px;
     font-size: 22px;
     -unity-text-align: middle-center;
 }

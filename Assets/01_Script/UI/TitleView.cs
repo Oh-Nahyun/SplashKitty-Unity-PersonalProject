@@ -64,8 +64,8 @@ namespace SplashKitty.UI
         /// </summary>
         private const float LogoSpeed = 1.6f;
 
-        private VisualElement _root, _logo, _actions, _statusBox, _dot, _authLayer, _confirmRow, _dialogLayer;
-        private Label _greeting, _statusLabel, _authTitle, _authError, _dialogTitle, _dialogBody;
+        private VisualElement _root, _logo, _actions, _accountRow, _statusBox, _dot, _authLayer, _confirmRow, _dialogLayer;
+        private Label _greeting, _accountHint, _statusLabel, _authTitle, _authError, _dialogTitle, _dialogBody;
         private Button _start, _login, _signUp, _logout, _retry, _authSubmit, _authSwitch, _dialogPrimary, _dialogSecondary;
         private TextField _email, _password, _confirm;
 
@@ -100,6 +100,8 @@ namespace SplashKitty.UI
             _logo = _root.Q("title-logo");
             _actions = _root.Q("title-actions");
             _greeting = _root.Q<Label>("greeting");
+            _accountRow = _root.Q("account-row");
+            _accountHint = _root.Q<Label>("account-hint");
             _statusBox = _root.Q("server-status");
             _statusLabel = _root.Q<Label>("server-label");
             _dot = _root.Q("server-dot");
@@ -143,7 +145,6 @@ namespace SplashKitty.UI
         private void OnFieldKeyDown(KeyDownEvent evt)
         {
             if (evt.keyCode is KeyCode.Return or KeyCode.KeypadEnter) SubmitAuth();
-            else if (evt.keyCode == KeyCode.Escape) CloseAuth();
         }
 
         private void BindDialog()
@@ -160,6 +161,9 @@ namespace SplashKitty.UI
         private void Update()
         {
             if (_logo == null) return;
+
+            // 입력 칸을 고르지 않은 상태에서도 닫히도록 창이 아닌 화면 전체에서 확인
+            if (Input.GetKeyDown(KeyCode.Escape) && _authLayer.resolvedStyle.display == DisplayStyle.Flex) CloseAuth();
 
             float t = Time.unscaledTime * LogoSpeed;
 
@@ -187,8 +191,8 @@ namespace SplashKitty.UI
 
             _greeting.text = hasAccount ? $"{accountName} 집사, 어서 오라냥!" : string.Empty;
             _start.text = canLogin ? "게스트로 풍덩!" : "연못으로 풍덩!";
-            Show(_login, canLogin);
-            Show(_signUp, canLogin);
+            Show(_accountRow, canLogin);
+            Show(_accountHint, canLogin);
             Show(_logout, hasAccount);
             _actions.style.visibility = Visibility.Visible;
             _retry.SetEnabled(true);
@@ -215,8 +219,8 @@ namespace SplashKitty.UI
         {
             _isSignUp = signUp;
             _authTitle.text = signUp ? "회원가입" : "로그인";
-            _authSubmit.text = signUp ? "가입하기" : "로그인하기";
-            _authSwitch.text = signUp ? "이미 계정이 있다면 로그인" : "처음이라면 회원가입";
+            _authSubmit.text = signUp ? "회원가입하기" : "로그인하기";
+            _authSwitch.text = signUp ? "이미 계정이 있다면 로그인해달라냥!" : "처음이라면 회원가입해달라냥!";
             _password.value = _confirm.value = string.Empty;
             Show(_confirmRow, signUp);
             ShowAuthError(string.Empty);
