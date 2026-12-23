@@ -597,10 +597,8 @@
     -unity-slice-right: 24;
     -unity-slice-top: 24;
     -unity-slice-bottom: 24;
-    color: rgb(84, 56, 34);
-    font-size: 22px;
-    white-space: normal;
-    -unity-text-align: middle-center;
+    align-items: center;
+    justify-content: center;
     transition-property: translate;
     transition-duration: 0.12s;
 }
@@ -619,22 +617,61 @@
 /* 지금 있는 연못: 햇살 노랑 */
 .region-button--current,
 .region-button--current:hover {
-    -unity-background-image-tint-color: rgb(255, 226, 150);
-    color: rgb(112, 70, 18);
+    -unity-background-image-tint-color: rgb(255, 235, 184);
 }
 
 /* 잠김: 회갈색으로 바램 */
 .region-button--locked,
 .region-button--locked:hover {
-    -unity-background-image-tint-color: rgb(214, 206, 194);
-    color: rgb(150, 134, 116);
+    -unity-background-image-tint-color: rgb(222, 214, 202);
 }
 
 /* 해금 가능: 연두 물든 종이 */
 .region-button--affordable,
 .region-button--affordable:hover {
     -unity-background-image-tint-color: rgb(206, 236, 184);
-    color: rgb(50, 94, 36);
+}
+
+/* 이름은 크고 진하게, 상태는 그 아래 색 알약으로 구분 */
+.region-name {
+    margin: 0 0 7px 0;
+    padding: 0;
+    font-size: 25px;
+    color: rgb(62, 40, 22);
+}
+
+/* 이동할 수 있는 연못: 갈색 */
+.region-status {
+    margin: 0;
+    padding: 3px 16px 4px 16px;
+    border-radius: 15px;
+    font-size: 18px;
+    background-color: rgb(142, 97, 55);
+    color: rgb(255, 252, 238);
+}
+
+/* 지금 있는 연못: 노란 카드보다 진한 꿀색 */
+.region-button--current .region-status {
+    background-color: rgb(182, 120, 24);
+    color: rgb(255, 246, 224);
+}
+
+.region-button--locked .region-name {
+    color: rgb(90, 70, 52);
+}
+
+.region-button--locked .region-status {
+    background-color: rgb(242, 233, 214);
+    color: rgb(78, 60, 44);
+}
+
+.region-button--affordable .region-name {
+    color: rgb(62, 40, 22);
+}
+
+.region-button--affordable .region-status {
+    background-color: rgb(84, 140, 62);
+    color: rgb(255, 252, 238);
 }
 
 /* 도감 */

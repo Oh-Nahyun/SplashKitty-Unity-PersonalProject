@@ -29,6 +29,16 @@ namespace SplashKitty.UI
         private const string AffordableClass = "region-button--affordable";
 
         /// <summary>
+        /// 지역 이름 USS 클래스
+        /// </summary>
+        private const string NameClass = "region-name";
+
+        /// <summary>
+        /// 이름 아래 상태 알약 USS 클래스
+        /// </summary>
+        private const string StatusClass = "region-status";
+
+        /// <summary>
         /// 게임 상태 묶음
         /// </summary>
         private readonly GameContext _context;
@@ -39,9 +49,9 @@ namespace SplashKitty.UI
         private readonly Action _onSelected;
 
         /// <summary>
-        /// 지역 표 행과 버튼 목록
+        /// 지역 표 행, 버튼, 상태 글자 목록
         /// </summary>
-        private readonly List<(RegionRow row, Button button)> _buttons = new();
+        private readonly List<(RegionRow row, Button button, Label status)> _buttons = new();
 
         public RegionBarView(VisualElement container, GameContext context, Action onSelected)
         {
@@ -53,9 +63,19 @@ namespace SplashKitty.UI
                 Button button = new(() => OnClick(region));
 
                 button.AddToClassList(ButtonClass);
+                AddLabel(button, NameClass).text = region.name;
                 container.Add(button);
-                _buttons.Add((region, button));
+                _buttons.Add((region, button, AddLabel(button, StatusClass)));
             }
+        }
+
+        private static Label AddLabel(VisualElement parent, string className)
+        {
+            Label label = new() { pickingMode = PickingMode.Ignore };
+
+            label.AddToClassList(className);
+            parent.Add(label);
+            return label;
         }
 
         private void OnClick(RegionRow row)
@@ -75,7 +95,7 @@ namespace SplashKitty.UI
             RegionSystem regions = _context.Regions;
             string currentId = regions.Current.id;
 
-            foreach ((RegionRow row, Button button) in _buttons)
+            foreach ((RegionRow row, Button button, Label status) in _buttons)
             {
                 bool isUnlocked = regions.IsUnlocked(row.id);
                 bool isCurrent = row.id == currentId;
@@ -84,7 +104,7 @@ namespace SplashKitty.UI
                 button.EnableInClassList(CurrentClass, isCurrent);
                 button.EnableInClassList(LockedClass, !isUnlocked);
                 button.EnableInClassList(AffordableClass, !isUnlocked && blocker == RegionLockReason.None);
-                UiText.SetIfChanged(button, $"{row.name}\n{BuildStatusText(row, isCurrent, isUnlocked, blocker)}");
+                UiText.SetIfChanged(status, BuildStatusText(row, isCurrent, isUnlocked, blocker));
             }
         }
 
@@ -95,8 +115,9 @@ namespace SplashKitty.UI
             if (blocker == RegionLockReason.ComingSoon) return "준비 중";
             if (blocker == RegionLockReason.NeedPrestige) return $"환생 {row.requiredPrestige}회 필요";
             if (blocker == RegionLockReason.NeedPreviousRegion) return "이전 지역 필요";
+            if (blocker == RegionLockReason.NotEnoughCoins) return $"코인 {UiFormat.Coins(row.unlockCost)} 필요";
 
-            return $"해금 {UiFormat.Coins(row.unlockCost)}";
+            return $"코인 {UiFormat.Coins(row.unlockCost)}로 해금";
         }
     }
 }
