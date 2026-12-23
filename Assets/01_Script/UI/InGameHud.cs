@@ -51,11 +51,6 @@ namespace SplashKitty.UI
         private const string FeverActiveClass = "fever-gauge--active";
 
         /// <summary>
-        /// 충전 중 피버 게이지 문구
-        /// </summary>
-        private const string FeverChargingText = "피버";
-
-        /// <summary>
         /// 피버 게이지가 다시 그려지는 최소 변화량
         /// </summary>
         private const float FeverRedrawEpsilon = 0.002f;
@@ -68,7 +63,7 @@ namespace SplashKitty.UI
         /// <summary>
         /// 피버 중 게이지가 두근거릴 때 커지는 비율
         /// </summary>
-        private const float FeverPulseScale = 0.05f;
+        private const float FeverPulseScale = 0.025f;
 
         /// <summary>
         /// 등장할 때 상단 바와 카드 줄이 화면 밖에서 미끄러져 들어오는 거리 (px)
@@ -477,7 +472,8 @@ namespace SplashKitty.UI
         {
             _feverGauge.RemoveFromClassList(FeverActiveClass);
             _feverGauge.style.scale = new Scale(Vector3.one);
-            _feverLabel.text = FeverChargingText;
+            // 남은 시간이 0에 가까워도 충전 문구로 바로 돌아오도록 다시 그림
+            _shownFever = -1f;
         }
 
         private void TickFever()
@@ -496,6 +492,10 @@ namespace SplashKitty.UI
 
             _shownFever = gauge;
             _feverFill.style.width = Length.Percent(gauge * 100f);
+            if (!_fever.IsActive)
+            {
+                _feverLabel.text = $"피버 타임까지 {_fever.CatchesLeft}마리";
+            }
         }
 
         // 등장 연출에서 HUD를 나타냄 (0: 숨김, 1: 평소)

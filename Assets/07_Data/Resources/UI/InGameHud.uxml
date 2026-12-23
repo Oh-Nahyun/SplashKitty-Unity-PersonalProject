@@ -2,27 +2,28 @@
     <Style src="InGameHud.uss" />
     <ui:VisualElement name="hud-root" class="hud-root" picking-mode="Ignore">
 
-        <!-- 상단: 로고 · 잡은 수/코인 · 도구 버튼 -->
+        <!-- 상단: 로고 · 잡은 수/코인과 피버 게이지 · 도구 버튼 -->
         <ui:VisualElement name="top-bar" class="top-bar" picking-mode="Ignore">
             <ui:VisualElement class="top-left" picking-mode="Ignore">
                 <ui:VisualElement name="logo" class="logo" picking-mode="Ignore" />
                 <ui:Button name="region-button" class="pill region-pill" text="동네 연못" />
             </ui:VisualElement>
             <ui:VisualElement class="top-center" picking-mode="Ignore">
-                <ui:VisualElement class="stat-row" picking-mode="Ignore">
-                    <ui:VisualElement class="pill stat-pill" picking-mode="Ignore">
-                        <ui:VisualElement name="fish-icon" class="pill-icon" picking-mode="Ignore" />
-                        <ui:Label name="fish-count" class="stat-value" text="0" picking-mode="Ignore" />
-                        <ui:Label class="stat-unit" text="마리" picking-mode="Ignore" />
-                    </ui:VisualElement>
-                    <ui:VisualElement name="coin-pill" class="pill stat-pill" picking-mode="Ignore">
-                        <ui:VisualElement name="coin-icon" class="pill-icon" picking-mode="Ignore" />
-                        <ui:Label name="coin-label" class="stat-value" text="0" picking-mode="Ignore" />
-                    </ui:VisualElement>
+                <ui:VisualElement class="pill stat-pill stat-pill--fish" picking-mode="Ignore">
+                    <ui:VisualElement name="fish-icon" class="pill-icon" picking-mode="Ignore" />
+                    <ui:Label name="fish-count" class="stat-value" text="0" picking-mode="Ignore" />
+                    <ui:Label class="stat-unit" text="마리" picking-mode="Ignore" />
+                </ui:VisualElement>
+                <ui:VisualElement name="coin-pill" class="pill stat-pill" picking-mode="Ignore">
+                    <ui:VisualElement name="coin-icon" class="pill-icon" picking-mode="Ignore" />
+                    <ui:Label name="coin-label" class="stat-value" text="0" picking-mode="Ignore" />
                 </ui:VisualElement>
                 <ui:VisualElement name="fever-gauge" class="fever-gauge" picking-mode="Ignore">
-                    <ui:VisualElement name="fever-fill" class="fever-fill" picking-mode="Ignore" />
-                    <ui:Label name="fever-label" class="fever-label" text="피버" picking-mode="Ignore" />
+                    <ui:VisualElement class="fever-clip" picking-mode="Ignore">
+                        <ui:VisualElement name="fever-fill" class="fever-fill" picking-mode="Ignore" />
+                    </ui:VisualElement>
+                    <ui:VisualElement class="fever-frame" picking-mode="Ignore" />
+                    <ui:Label name="fever-label" class="fever-label" picking-mode="Ignore" />
                 </ui:VisualElement>
             </ui:VisualElement>
             <ui:VisualElement class="top-right" picking-mode="Ignore">

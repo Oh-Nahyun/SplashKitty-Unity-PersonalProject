@@ -12,7 +12,7 @@
 .top-bar {
     flex-direction: row;
     justify-content: space-between;
-    align-items: flex-start;
+    align-items: center;
     padding: 16px 24px 0 24px;
 }
 
@@ -23,21 +23,13 @@
     align-items: center;
 }
 
-.top-center {
-    flex-direction: column;
-}
-
-.stat-row {
-    flex-direction: row;
-    align-items: center;
-}
-
-.top-left {
+/* 양쪽 폭이 같아야 잡은 수와 코인이 화면 한가운데에 옴 */
+.top-left,
+.top-right {
     width: 520px;
 }
 
 .top-right {
-    width: 520px;
     justify-content: flex-end;
 }
 
@@ -64,19 +56,33 @@
     font-size: 26px;
 }
 
-.logo {
-    width: 270px;
-    height: 96px;
-    -unity-background-scale-mode: scale-to-fit;
-}
-
 .region-pill {
+    flex-shrink: 0;
     height: 48px;
     padding: 0 22px 2px 22px;
     font-size: 19px;
 }
 
+.logo {
+    flex-shrink: 0;
+    width: 270px;
+    height: 96px;
+    -unity-background-scale-mode: scale-to-fit;
+}
+
+/* 숫자가 바뀔 때마다 칸과 아래 게이지의 폭이 흔들리지 않게 최소 폭을 둠 */
+.stat-pill {
+    flex-shrink: 0;
+    min-width: 216px;
+    justify-content: center;
+}
+
+.stat-pill--fish {
+    min-width: 264px;
+}
+
 .pill-icon {
+    flex-shrink: 0;
     width: 40px;
     height: 40px;
     margin-right: 10px;
@@ -94,24 +100,55 @@
     color: rgb(156, 128, 100);
 }
 
-/* ───── 피버 게이지 ───── */
+/* ───── 피버 게이지 (종이 → 채움 → 잉크 테두리 → 글자 순서로 겹침) ───── */
+/* 위 칸들의 바깥 여백(8px)만큼 들여 양 끝을 맞추고 바로 아래에 붙임 */
 .fever-gauge {
-    width: 320px;
-    height: 26px;
-    margin-top: 8px;
-    padding: 4px 5px;
-    background-image: resource("UI/Scroll_Track");
-    -unity-slice-left: 10;
-    -unity-slice-right: 10;
-    -unity-slice-top: 8;
-    -unity-slice-bottom: 8;
+    position: absolute;
+    top: 64px;
+    left: 8px;
+    right: 8px;
+    height: 44px;
+    background-image: resource("UI/Paper_Pill");
+    -unity-slice-left: 26;
+    -unity-slice-right: 26;
+    -unity-slice-top: 22;
+    -unity-slice-bottom: 22;
+}
+
+/* 채움이 둥근 종이 밖으로 나가지 않게 잉크 테두리 한가운데에서 자름 */
+.fever-clip {
+    position: absolute;
+    left: 4px;
+    right: 4px;
+    top: 5px;
+    bottom: 6px;
+    border-radius: 16px;
+    overflow: hidden;
 }
 
 .fever-fill {
     height: 100%;
     width: 0;
-    border-radius: 9px;
-    background-color: rgb(255, 176, 76);
+    border-right-width: 2px;
+    border-color: rgba(150, 84, 30, 0.45);
+    background-image: resource("UI/Fever_Fill");
+    background-size: 640px 100%;
+    background-position: left center;
+    background-repeat: repeat-x;
+    -unity-background-image-tint-color: rgb(255, 200, 98);
+}
+
+.fever-frame {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    bottom: 0;
+    background-image: resource("UI/Fever_Frame");
+    -unity-slice-left: 26;
+    -unity-slice-right: 26;
+    -unity-slice-top: 22;
+    -unity-slice-bottom: 22;
 }
 
 .fever-label {
@@ -121,14 +158,14 @@
     top: 0;
     bottom: 0;
     margin: 0;
-    padding: 0 0 1px 0;
-    font-size: 15px;
+    padding: 0 0 2px 0;
+    font-size: 20px;
     color: rgb(84, 56, 34);
     -unity-text-align: middle-center;
 }
 
 .fever-gauge--active .fever-fill {
-    background-color: rgb(255, 102, 128);
+    -unity-background-image-tint-color: rgb(255, 142, 142);
 }
 
 .fever-gauge--active .fever-label {

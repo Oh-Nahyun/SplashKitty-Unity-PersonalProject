@@ -87,6 +87,11 @@ namespace SplashKitty.InGame
         public float Gauge01 => IsActive ? _remaining / _duration : _gauge;
 
         /// <summary>
+        /// 피버 타임까지 더 잡아야 하는 물고기 수
+        /// </summary>
+        public int CatchesLeft => Mathf.Max(0, Mathf.RoundToInt((1f - _gauge) * _gaugeCatches));
+
+        /// <summary>
         /// 피버 타임 지속 시간 (초)
         /// </summary>
         public float Duration => _duration;
