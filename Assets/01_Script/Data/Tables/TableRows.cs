@@ -66,6 +66,11 @@ namespace SplashKitty.Data
         public string pondStyle;
 
         /// <summary>
+        /// 배경 음악 이름 (비어 있으면 음악 없음)
+        /// </summary>
+        public string bgm;
+
+        /// <summary>
         /// 아직 준비 중이라 해금할 수 없는 지역인지
         /// </summary>
         public bool locked;

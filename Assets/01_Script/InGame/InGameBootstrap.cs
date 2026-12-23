@@ -106,6 +106,11 @@ namespace SplashKitty.InGame
         private FishSpawner _spawner;
 
         /// <summary>
+        /// 배경 음악
+        /// </summary>
+        private BgmPlayer _bgm;
+
+        /// <summary>
         /// 메인 고양이
         /// </summary>
         private MainCatMotion _mainCat;
@@ -287,10 +292,11 @@ namespace SplashKitty.InGame
             _fever.enabled = isPlayable;
         }
 
-        // 조작을 잠그고 HUD를 지우며 지금 연못에 풍덩 빠짐
+        // 조작을 잠그고 HUD와 음악을 지우며 지금 연못에 풍덩 빠짐
         private Task<(WaterLens Lens, bool IsSkipped)> DiveAsync()
         {
             SetPlayable(false);
+            _bgm.Stop();
             return DiveTransition.PlayAsync(_camera, _pond.WaterColor, _hud.SetReveal, destroyCancellationToken, canSkip: true);
         }
 
@@ -394,6 +400,7 @@ namespace SplashKitty.InGame
             BuildHud(targetCamera, catchService);
             BuildFever(catchService);
             BuildMainCatPaw(targetCamera, catchService, splashes, echo, _mainCat);
+            _bgm = CreateChild<BgmPlayer>("Bgm");
             ApplyCurrentRegion();
         }
 
@@ -564,9 +571,12 @@ namespace SplashKitty.InGame
 
         private void ApplyCurrentRegion()
         {
-            _currentRegionId = _context.Regions.Current.id;
-            _pond.ApplyRegion(_context.Regions.Current);
+            RegionRow region = _context.Regions.Current;
+
+            _currentRegionId = region.id;
+            _pond.ApplyRegion(region);
             _spawner.SetTint(_pond.Tint);
+            _bgm.Play(region.bgm);
         }
 
         private void OnRegionChanged()
@@ -575,9 +585,7 @@ namespace SplashKitty.InGame
 
             if (region.id != _currentRegionId)
             {
-                _currentRegionId = region.id;
-                _pond.ApplyRegion(region);
-                _spawner.SetTint(_pond.Tint);
+                ApplyCurrentRegion();
                 _spawner.DismissAll();
             }
 

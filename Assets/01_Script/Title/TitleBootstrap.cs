@@ -2,6 +2,7 @@ using System;
 using System.Text.RegularExpressions;
 using System.Threading;
 using System.Threading.Tasks;
+using SplashKitty.Core;
 using SplashKitty.Data;
 using SplashKitty.InGame;
 using SplashKitty.Network;
@@ -46,6 +47,11 @@ namespace SplashKitty.Title
         /// 배경 연못
         /// </summary>
         private TitlePond _pond;
+
+        /// <summary>
+        /// 배경 음악
+        /// </summary>
+        private BgmPlayer _bgm;
 
         /// <summary>
         /// 화면 카메라
@@ -99,6 +105,8 @@ namespace SplashKitty.Title
 
             _pond = new GameObject("TitlePond").AddComponent<TitlePond>();
             _pond.Build(_camera, _tables);
+            _bgm = new GameObject("Bgm").AddComponent<BgmPlayer>();
+            _bgm.Play(_tables.Regions[0].bgm);
             _view = new GameObject("TitleView").AddComponent<TitleView>();
             _view.Build();
             _view.SetAlpha(1f);
@@ -289,6 +297,7 @@ namespace SplashKitty.Title
             AsyncOperation loading = SceneManager.LoadSceneAsync(GameSession.InGameScene);
 
             loading.allowSceneActivation = false;
+            _bgm.Stop();
             await DiveTransition.PlayAsync(_camera, _pond.WaterColor, _view.SetAlpha, token);
             loading.allowSceneActivation = true;
             await loading;
