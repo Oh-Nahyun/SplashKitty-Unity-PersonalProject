@@ -15,7 +15,7 @@ namespace SplashKitty.InGame
         /// <summary>
         /// 고양이 묶음 정렬 순서 (물 표현 레이어와 연잎보다 위, 튀어 오른 물고기보다 아래)
         /// </summary>
-        private const int CatSortingOrder = 7;
+        internal const int CatSortingOrder = 7;
 
         /// <summary>
         /// 화면 높이 1단위당 카메라에서 멀어지는 깊이 (위쪽 고양이가 뒤에 그려지도록)
@@ -235,8 +235,10 @@ namespace SplashKitty.InGame
             Position = moved;
         }
 
-        // 같은 정렬 순서의 고양이끼리는 카메라 거리로 겹침이 정해지므로, 화면 아래쪽일수록 가깝게 둠
-        private static Vector3 DepthSorted(Vector2 position) => new(position.x, position.y, position.y * DepthPerHeight);
+        // 같은 정렬 순서의 고양이와 갈대끼리는 카메라 거리로 겹침이 정해지므로, 화면 아래쪽일수록 가깝게 둠
+        internal static Vector3 DepthSorted(Vector2 position) => DepthSorted(position, position.y);
+
+        internal static Vector3 DepthSorted(Vector2 position, float footY) => new(position.x, position.y, footY * DepthPerHeight);
 
         public void Build(Camera camera, FishSpawner school, int skin, Color tint,
             float size = 1f, float travel = 40f, Sprite tube = null, Vector2? start = null)

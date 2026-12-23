@@ -16,9 +16,9 @@ namespace SplashKitty.InGame
         private static readonly Vector2 CellSize = new(320f, 360f);
 
         /// <summary>
-        /// 갈대 정렬 순서 (물 표현 레이어 위, 안개층과 고양이 아래)
+        /// 포기 중심에서 밑동까지 내려간 거리 (배경 px)
         /// </summary>
-        private const int ReedOrder = 5;
+        private const float FootDrop = 60f;
 
         /// <summary>
         /// 갈대 흔들림 (밑동은 그대로, 끝으로 갈수록 크게)
@@ -69,6 +69,11 @@ namespace SplashKitty.InGame
         /// </summary>
         private SpriteRenderer[] _clumps;
 
+        /// <summary>
+        /// 갈대 앞뒤를 마지막으로 맞춘 배경 배치, 화면 크기가 바뀌면 달라짐
+        /// </summary>
+        private Matrix4x4 _placedMatrix;
+
         public void Build()
         {
             Texture2D atlas = Resources.Load<Texture2D>("KittyMotion/" + AtlasTexture);
@@ -79,7 +84,7 @@ namespace SplashKitty.InGame
                 (Vector2Int cell, Vector2 center) = Layout[i];
                 // 아틀라스 PNG는 위에서부터 행을 세지만 텍스처 좌표는 아래부터
                 Rect rect = new(cell.x * CellSize.x, atlas.height - (cell.y + 1) * CellSize.y, CellSize.x, CellSize.y);
-                SpriteRenderer clump = PondArt.Layer(transform, AtlasTexture, ReedOrder);
+                SpriteRenderer clump = PondArt.Layer(transform, AtlasTexture, MainCatMotion.CatSortingOrder);
                 SwayArt.Settings sway = Sway;
 
                 clump.sprite = Sprite.Create(atlas, rect, Vector2.one * 0.5f, 1, 0, SpriteMeshType.FullRect);
@@ -88,6 +93,26 @@ namespace SplashKitty.InGame
                 sway.Phase = center.x * PhasePerPixel + center.y * PhasePerPixel * 0.5f;
                 SwayArt.Apply(clump, sway);
                 _clumps[i] = clump;
+            }
+            SortByFoot();
+        }
+
+        private void LateUpdate()
+        {
+            if (transform.localToWorldMatrix != _placedMatrix) SortByFoot();
+        }
+
+        // 고양이와 같은 정렬 순서에 두고 밑동 높이로 앞뒤를 정함: 밑동이 고양이보다 아래면 앞, 위면 뒤
+        private void SortByFoot()
+        {
+            _placedMatrix = transform.localToWorldMatrix;
+            for (int i = 0; i < Layout.Length; i++)
+            {
+                Vector2 center = Layout[i].Center;
+                Vector2 position = transform.TransformPoint(center);
+                float footY = transform.TransformPoint(center + Vector2.down * FootDrop).y;
+
+                _clumps[i].transform.position = MainCatMotion.DepthSorted(position, footY);
             }
         }
 
