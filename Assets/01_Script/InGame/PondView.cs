@@ -123,6 +123,21 @@ namespace SplashKitty.InGame
         private static readonly Color MistWaterHighlight = new(0.94f, 0.94f, 1f, 0.16f);
 
         /// <summary>
+        /// 기본 연못 윤슬 색과 세기 (배경에 그려진 크림색 붓 자국에 맞춤)
+        /// </summary>
+        private static readonly Color DefaultSunGlint = new(1f, 0.93f, 0.64f, 0.56f);
+
+        /// <summary>
+        /// 벚꽃 개울 윤슬 색과 세기 (꽃잎에 어울리는 살구빛)
+        /// </summary>
+        private static readonly Color SakuraSunGlint = new(1f, 0.9f, 0.8f, 0.56f);
+
+        /// <summary>
+        /// 안개 호수 윤슬 색과 세기 (안개에 가려 옅은 라벤더빛)
+        /// </summary>
+        private static readonly Color MistSunGlint = new(0.93f, 0.94f, 1f, 0.45f);
+
+        /// <summary>
         /// 테두리 색에 섞는 검정 비율
         /// </summary>
         private const float RimDarken = 0.35f;
@@ -156,6 +171,11 @@ namespace SplashKitty.InGame
         /// 물고기 위를 덮는 물빛, 일렁이는 빛 레이어
         /// </summary>
         private SpriteRenderer _waterSurface;
+
+        /// <summary>
+        /// 물 위에서 반짝이는 윤슬 레이어
+        /// </summary>
+        private SunGlint _sunGlint;
 
         /// <summary>
         /// 벚꽃 개울에서 물 위를 떠내려가는 꽃잎
@@ -247,6 +267,20 @@ namespace SplashKitty.InGame
             _waterSurface.sortingOrder = WaterSurfaceOrder;
         }
 
+        /// <summary>
+        /// 물 위에 햇살이 길을 내며 반짝이는 윤슬을 얹음
+        /// </summary>
+        public void ShowSunGlint()
+        {
+            if (_background == null || _sunGlint) return;
+
+            GameObject go = new("SunGlint");
+            go.transform.SetParent(transform, false);
+            _sunGlint = go.AddComponent<SunGlint>();
+            _sunGlint.Build(_camera, WaterSurfaceOrder);
+            _sunGlint.SetColor(DefaultSunGlint, _background.color);
+        }
+
         private void FitToCameraView(Transform target, Sprite sprite)
         {
             float viewHeight = _camera.orthographicSize * 2f;
@@ -315,6 +349,7 @@ namespace SplashKitty.InGame
                 _decor.SetTint(tint);
                 // 물빛과 빛 그물도 배경과 같은 지역 색으로 물듦
                 if (_waterSurface) _waterSurface.color = new Color(tint.r, tint.g, tint.b, 1f);
+                if (_sunGlint) _sunGlint.SetColor(GetSunGlintColor(_style), tint);
             }
             else
             {
@@ -374,6 +409,13 @@ namespace SplashKitty.InGame
             }
             if (_willowLeaves) _willowLeaves.SetVisible(mist);
         }
+
+        private static Color GetSunGlintColor(string style) => style switch
+        {
+            PondDecor.SakuraStyle => SakuraSunGlint,
+            PondDecor.MistStyle => MistSunGlint,
+            _ => DefaultSunGlint,
+        };
 
         private static Color GetBackgroundTint(RegionRow region)
         {

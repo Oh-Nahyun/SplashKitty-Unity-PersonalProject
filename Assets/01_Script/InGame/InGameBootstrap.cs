@@ -397,7 +397,6 @@ namespace SplashKitty.InGame
             _mainCat.Build(targetCamera, _spawner, SavedSkinIndex(), mainCatColor);
             _spawner.BindCat(_mainCat);
             BuildLensDrops(targetCamera);
-            BuildSplashes(playArea);
             Rect catBounds = ComputeCatBounds(playArea);
             EchoResonance echo = BuildEcho(catchService);
 
@@ -466,6 +465,7 @@ namespace SplashKitty.InGame
         {
             _pond = CreateChild<PondView>("Pond");
             _pond.Initialize(area, targetCamera, PondArt.Get("PondWater"));
+            _pond.ShowSunGlint();
         }
 
         private T CreateChild<T>(string childName) where T : Component
@@ -485,13 +485,6 @@ namespace SplashKitty.InGame
         }
 
         private int SavedSkinIndex() => Mathf.Clamp(_context.Data.catSkinIndex, 0, _skins.Length - 1);
-
-        private void BuildSplashes(Rect playArea)
-        {
-            SplashEffects splashes = CreateChild<SplashEffects>("Effects");
-
-            splashes.Initialize(playArea);
-        }
 
         private EchoResonance BuildEcho(CatchService catchService)
         {

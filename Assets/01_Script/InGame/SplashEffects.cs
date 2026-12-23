@@ -8,11 +8,6 @@ namespace SplashKitty.InGame
         private enum Kind
         {
             /// <summary>
-            /// 물 위 반짝임
-            /// </summary>
-            Sparkle,
-
-            /// <summary>
             /// 고양이 튜브 주변 잔물결
             /// </summary>
             AmbientRipple,
@@ -67,52 +62,12 @@ namespace SplashKitty.InGame
         private const float WakeDuration = 1.2f;
 
         /// <summary>
-        /// 반짝임 생성 간격 최솟값 (초)
-        /// </summary>
-        private const float MinSparkleInterval = 0.12f;
-
-        /// <summary>
-        /// 반짝임 생성 간격 최댓값 (초)
-        /// </summary>
-        private const float MaxSparkleInterval = 0.3f;
-
-        /// <summary>
-        /// 반짝임 크기 최솟값 (유닛)
-        /// </summary>
-        private const float MinSparkleSize = 0.14f;
-
-        /// <summary>
-        /// 반짝임 크기 최댓값 (유닛)
-        /// </summary>
-        private const float MaxSparkleSize = 0.26f;
-
-        /// <summary>
-        /// 반짝임 재생 시간 최솟값 (초)
-        /// </summary>
-        private const float MinSparkleDuration = 1f;
-
-        /// <summary>
-        /// 반짝임 재생 시간 최댓값 (초)
-        /// </summary>
-        private const float MaxSparkleDuration = 1.8f;
-
-        /// <summary>
-        /// 반짝임 최대 알파
-        /// </summary>
-        private const float SparkleAlpha = 0.9f;
-
-        /// <summary>
-        /// 반짝임이 도는 각도 (deg)
-        /// </summary>
-        private const float SparkleSpin = 45f;
-
-        /// <summary>
         /// 튜브 잔물결 최대 알파
         /// </summary>
         private const float AmbientRippleAlpha = 0.35f;
 
         /// <summary>
-        /// 반짝임, 잔물결 정렬 순서 (물 표현 레이어 위 수면)
+        /// 잔물결 정렬 순서 (물 표현 레이어 위 수면)
         /// </summary>
         private const int AmbientOrder = 5;
 
@@ -131,16 +86,6 @@ namespace SplashKitty.InGame
         /// </summary>
         private int _next;
 
-        /// <summary>
-        /// 반짝임이 생기는 월드 영역
-        /// </summary>
-        private Rect _sparkleArea;
-
-        /// <summary>
-        /// 다음 반짝임까지 남은 시간 (초)
-        /// </summary>
-        private float _sparkleTimer;
-
         private void Awake()
         {
             for (int i = 0; i < PoolSize; i++)
@@ -153,17 +98,10 @@ namespace SplashKitty.InGame
         {
             float dt = Time.deltaTime;
 
-            TickSparkles(dt);
-
             for (int i = 0; i < PoolSize; i++)
             {
                 TickEffect(ref _effects[i], dt);
             }
-        }
-
-        public void Initialize(Rect sparkleArea)
-        {
-            _sparkleArea = sparkleArea;
         }
 
         public void PlayWake(Vector2 position) => Spawn(Kind.AmbientRipple, position, WakeSize, WakeDuration, 0f);
@@ -175,21 +113,6 @@ namespace SplashKitty.InGame
             SpriteRenderer pooledRenderer = go.AddComponent<SpriteRenderer>();
             pooledRenderer.enabled = false;
             return pooledRenderer;
-        }
-
-        private void TickSparkles(float dt)
-        {
-            if (_sparkleArea.width <= 0f) return;
-
-            _sparkleTimer -= dt;
-            if (_sparkleTimer > 0f) return;
-
-            _sparkleTimer = Random.Range(MinSparkleInterval, MaxSparkleInterval);
-            float x = Random.Range(_sparkleArea.xMin, _sparkleArea.xMax);
-            float y = Random.Range(_sparkleArea.yMin, _sparkleArea.yMax);
-            float size = Random.Range(MinSparkleSize, MaxSparkleSize);
-            float duration = Random.Range(MinSparkleDuration, MaxSparkleDuration);
-            Spawn(Kind.Sparkle, new Vector2(x, y), size, duration, 0f);
         }
 
         private void TickEffect(ref Effect fx, float dt)
@@ -217,23 +140,11 @@ namespace SplashKitty.InGame
 
             switch (fx.Kind)
             {
-                case Kind.Sparkle:
-                    ApplySparkle(fx, fxTransform, t);
-                    break;
                 case Kind.AmbientRipple:
                     fxTransform.localScale = AmbientRippleAspect * (fx.Size * Mathf.Lerp(1f, 2.6f, t));
                     fx.Renderer.color = Color.white.WithAlpha(AmbientRippleAlpha * (1f - t));
                     break;
             }
-        }
-
-        private static void ApplySparkle(in Effect fx, Transform fxTransform, float t)
-        {
-            float pulse = Mathf.Sin(t * Mathf.PI);
-
-            fxTransform.localScale = Vector3.one * (fx.Size * pulse);
-            fxTransform.rotation = Quaternion.Euler(0f, 0f, t * SparkleSpin);
-            fx.Renderer.color = Color.white.WithAlpha(pulse * SparkleAlpha);
         }
 
         private void Spawn(Kind kind, Vector2 position, float size, float duration, float delay)
@@ -246,23 +157,17 @@ namespace SplashKitty.InGame
             fx.Duration = duration;
             fx.Age = delay;
             fx.IsActive = true;
-            PrepareRenderer(fx.Renderer, kind, position);
+            PrepareRenderer(fx.Renderer, position);
         }
 
-        private static void PrepareRenderer(SpriteRenderer fxRenderer, Kind kind, Vector2 position)
+        private static void PrepareRenderer(SpriteRenderer fxRenderer, Vector2 position)
         {
             Transform fxTransform = fxRenderer.transform;
 
             fxRenderer.enabled = false;
-            fxRenderer.sprite = GetSprite(kind);
+            fxRenderer.sprite = ProceduralSprites.ThinRing;
             fxRenderer.sortingOrder = AmbientOrder;
             fxTransform.SetPositionAndRotation(position, Quaternion.identity);
         }
-
-        private static Sprite GetSprite(Kind kind) => kind switch
-        {
-            Kind.Sparkle => ProceduralSprites.Star,
-            _ => ProceduralSprites.ThinRing,
-        };
     }
 }
