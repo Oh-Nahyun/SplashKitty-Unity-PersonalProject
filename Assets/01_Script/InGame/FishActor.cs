@@ -195,7 +195,7 @@ namespace SplashKitty.InGame
         private enum State { Swimming, Flying, Leaving }
         private State _state;
         private MainCatMotion _cat;
-        private SpriteRenderer _star;
+        private FishGlint _glint;
         private SpriteRenderer _body, _tail, _shade, _shadeTail, _wake, _glow;
         private string _key;
         private Look _look;
@@ -261,9 +261,7 @@ namespace SplashKitty.InGame
             _shadeTail = PondArt.Layer(transform,"TailShadow",-4);
             _wake = PondArt.Layer(transform,"Wake",2);
             _glow = PondArt.Layer(transform,"Glow",0);
-            _star = PondArt.Layer(transform,"Glint",5);
-            _star.sprite = ProceduralSprites.Star;
-            _star.color = new Color(1,.94f,.62f);
+            _glint = new FishGlint(transform);
             _glow.sprite = ProceduralSprites.SoftCircle;
             _glow.transform.localScale = new Vector3(80,50,1);
         }
@@ -306,7 +304,7 @@ namespace SplashKitty.InGame
             }
         }
 
-        public void Spawn(FishRow fish, int sizeIndex, Color? glow, Vector2 position, float lifetime,
+        public void Spawn(FishRow fish, int sizeIndex, int rarityRank, Color? glow, Vector2 position, float lifetime,
             MainCatMotion cat, float randomA, float randomB)
         {
             Generation++;
@@ -316,6 +314,7 @@ namespace SplashKitty.InGame
             _key = Looks.ContainsKey(fish.spriteKey) ? fish.spriteKey : "fish_pink";
             _look = Looks[_key];
             _golden = _key == GoldenKey;
+            _glint.Setup(rarityRank,randomA,60*_look.Crop.y/_look.Crop.x);
             _gait = Gaits[_look.Motion];
             _bend = _look.Motion == FishMotion.Serpentine && BendMaterial() != null;
             _effort = 1;
@@ -393,12 +392,7 @@ namespace SplashKitty.InGame
                 _wake.transform.localPosition = Vector2.right*13;
                 _wake.color = new Color(1,1,1,.56f*Sin(wave/.67f*PI)*alpha);
             }
-            _star.enabled = _golden;
-            if (_star.enabled)
-            {
-                _star.transform.position = transform.position + new Vector3(-14,11,0)*u;
-                _star.transform.localScale = Vector3.one*((12+4*Sin(Time.time*5))/size);
-            }
+            _glint.Tick(size,alpha);
             return alpha > 0;
         }
 
@@ -523,7 +517,8 @@ namespace SplashKitty.InGame
             _body.sortingOrder = 11;
             _tail.sortingOrder = 10;
             _body.color = _tail.color = new Color(Tint.r,Tint.g,Tint.b,1);
-            _star.enabled = _shade.enabled = _shadeTail.enabled = _wake.enabled = _glow.enabled = false;
+            _glint.Hide();
+            _shade.enabled = _shadeTail.enabled = _wake.enabled = _glow.enabled = false;
         }
 
         public void BeginLeave()

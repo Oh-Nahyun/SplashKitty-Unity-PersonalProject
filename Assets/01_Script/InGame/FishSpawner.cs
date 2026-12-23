@@ -528,19 +528,18 @@ namespace SplashKitty.InGame
         private void SpawnFish(FishRow row, Vector2 position, float headingRandom, float speedRandom, int groupId)
         {
             int sizeIndex = _roller.RollSizeIndex();
-            Color? glow = GetGlowColor(row);
+            RarityRow rarity = _context.Tables.GetRarity(row.rarityId);
             FishActor fish = _pool.Get();
 
             fish.Tint = _tint;
             fish.GroupId = groupId;
-            fish.Spawn(row, sizeIndex, glow,
+            fish.Spawn(row, sizeIndex, rarity.rank, GetGlowColor(rarity),
                 position, _lifetime, _cat, headingRandom, speedRandom);
             _active.Add(fish);
         }
 
-        private Color? GetGlowColor(FishRow row)
+        private static Color? GetGlowColor(RarityRow rarity)
         {
-            RarityRow rarity = _context.Tables.GetRarity(row.rarityId);
             if (rarity.rank < GlowMinRank) return null;
 
             return ColorUtil.Parse(rarity.color).WithAlpha(GlowAlpha);

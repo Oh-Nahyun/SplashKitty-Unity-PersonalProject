@@ -16,6 +16,11 @@ namespace SplashKitty.InGame
         private const int BurstSpikes = 12;
 
         /// <summary>
+        /// 별 가장자리 선명도 (클수록 날카로움)
+        /// </summary>
+        private const float StarEdgeSharpness = 14f;
+
+        /// <summary>
         /// 찰박 물보라 고리 안쪽 반지름 (텍스처 비율)
         /// </summary>
         private const float BurstRingInner = 0.26f;
@@ -297,8 +302,9 @@ namespace SplashKitty.InGame
         {
             float x = Mathf.Abs(u - 0.5f) * 2f;
             float y = Mathf.Abs(v - 0.5f) * 2f;
-            bool isInsideAstroid = Mathf.Sqrt(x) + Mathf.Sqrt(y) <= 1f;
-            return isInsideAstroid ? Color.white : Color.clear;
+            float insideAstroid = 1f - Mathf.Sqrt(x) - Mathf.Sqrt(y);
+            // 투명한 쪽도 흰색으로 두어 경계에 어두운 선이 섞이지 않게 함
+            return new Color(1f, 1f, 1f, Mathf.Clamp01(insideAstroid * StarEdgeSharpness + 0.5f));
         }
 
         private static Color ShadeCircle(float u, float v) =>
