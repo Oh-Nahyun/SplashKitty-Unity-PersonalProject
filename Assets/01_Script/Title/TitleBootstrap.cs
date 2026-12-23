@@ -91,6 +91,9 @@ namespace SplashKitty.Title
                 return;
             }
 
+            // 인게임에서 돌아왔으면 데이터를 읽는 동안에도 물속이 이어져 보이도록 먼저 덮음
+            SurfacingIntro intro = SurfacingIntro.BeginIfCarried(_camera);
+
             _server = ServerServices.GetOrNull();
             _tables = await new LocalTableProvider().LoadAsync(destroyCancellationToken);
 
@@ -98,7 +101,12 @@ namespace SplashKitty.Title
             _pond.Build(_camera, _tables);
             _view = new GameObject("TitleView").AddComponent<TitleView>();
             _view.Build();
-            _view.StartClicked += () => Run(StartGameAsync);
+            _view.SetAlpha(1f);
+            if (intro) intro.Rise(_pond.WaterColor, _view.SetAlpha, () => { });
+            _view.StartClicked += () =>
+            {
+                if (_view.IsShown) Run(StartGameAsync);
+            };
             _view.RetryClicked += () => Run(ConnectAsync);
             _view.LogoutClicked += Logout;
             _view.AuthRequested += OpenAuth;

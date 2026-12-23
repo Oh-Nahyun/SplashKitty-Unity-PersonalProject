@@ -660,6 +660,7 @@ namespace SplashKitty.UI
             DisarmButton();
             if (isConfirmed)
             {
+                CloseModal();
                 action();
                 return;
             }

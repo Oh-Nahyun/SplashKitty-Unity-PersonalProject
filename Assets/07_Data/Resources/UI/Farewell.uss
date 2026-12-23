@@ -1,0 +1,24 @@
+/* 게임을 끌 때 물속에서 보이는 작별 인사 */
+.farewell-root {
+    flex-grow: 1;
+    align-items: center;
+    justify-content: center;
+}
+
+.farewell-content {
+    align-items: center;
+}
+
+.farewell-cat {
+    width: 300px;
+    height: 300px;
+    -unity-background-scale-mode: scale-to-fit;
+}
+
+.farewell-message {
+    margin-top: 18px;
+    font-size: 52px;
+    color: rgb(255, 250, 232);
+    -unity-font-definition: url("/Assets/06_Font/Jua-Regular.ttf");
+    -unity-text-align: middle-center;
+}

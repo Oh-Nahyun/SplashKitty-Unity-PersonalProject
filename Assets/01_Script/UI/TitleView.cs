@@ -268,7 +268,12 @@ namespace SplashKitty.UI
         }
 
         /// <summary>
-        /// 연못으로 들어갈 때 화면 전체를 흐리게 지움
+        /// 화면이 다 나타나 버튼을 누를 수 있는지 여부
+        /// </summary>
+        public bool IsShown => _root.style.opacity.value >= 1f;
+
+        /// <summary>
+        /// 연못으로 들어가거나 돌아올 때 화면 전체의 투명도를 바꿈
         /// </summary>
         public void SetAlpha(float alpha)
         {

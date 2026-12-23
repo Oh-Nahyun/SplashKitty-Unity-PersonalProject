@@ -231,15 +231,39 @@ namespace SplashKitty.InGame
             }, SyncToastDuration);
         }
 
-        private void ReturnToTitle()
+        // 풍덩 빠져 화면이 물로 덮인 사이에 씬을 바꾸고, 타이틀 연못에서 물 밖으로 나옴
+        private async void ReturnToTitle()
         {
             _saver.SaveIfDirty();
-            SceneManager.LoadScene(GameSession.TitleScene);
+            try
+            {
+                Color waterColor = _pond.WaterColor;
+                (_, bool isSkipped) = await DiveAsync();
+
+                _saver.SaveIfDirty();
+                SurfacingIntro.CarryToNextScene(waterColor, isSkipped);
+                SceneManager.LoadScene(GameSession.TitleScene);
+            }
+            catch (OperationCanceledException)
+            {
+            }
         }
 
-        // 저장은 OnApplicationQuit에서 처리
-        private static void QuitGame()
+        // 물에 잠긴 채 작별 인사를 하고 끔. 연출 중 바뀐 기록은 OnApplicationQuit에서 저장
+        private async void QuitGame()
         {
+            _saver.SaveIfDirty();
+            try
+            {
+                await DiveAsync();
+                await CreateChild<FarewellView>("Farewell")
+                    .PlayAsync(panelSettings, _skins[SavedSkinIndex()].Happy, destroyCancellationToken);
+            }
+            catch (OperationCanceledException)
+            {
+                return;
+            }
+
 #if UNITY_EDITOR
             UnityEditor.EditorApplication.isPlaying = false;
 #else
@@ -263,14 +287,19 @@ namespace SplashKitty.InGame
             _fever.enabled = isPlayable;
         }
 
+        // 조작을 잠그고 HUD를 지우며 지금 연못에 풍덩 빠짐
+        private Task<(WaterLens Lens, bool IsSkipped)> DiveAsync()
+        {
+            SetPlayable(false);
+            return DiveTransition.PlayAsync(_camera, _pond.WaterColor, _hud.SetReveal, destroyCancellationToken, canSkip: true);
+        }
+
         // 풍덩 빠져 화면이 물로 덮인 사이에 연못을 바꾸고, 새 연못에서 물 밖으로 나옴
         private async void TravelTo(RegionRow region)
         {
-            SetPlayable(false);
             try
             {
-                (WaterLens lens, bool isSkipped) = await DiveTransition.PlayAsync(_camera, _pond.WaterColor, _hud.SetReveal,
-                    destroyCancellationToken, canSkip: true);
+                (WaterLens lens, bool isSkipped) = await DiveAsync();
 
                 // 앞선 등장 연출의 물방울이 아직 마르는 중이면 정리
                 if (_intro) Destroy(_intro);

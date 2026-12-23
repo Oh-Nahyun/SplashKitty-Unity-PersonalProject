@@ -1,0 +1,9 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" editor-extension-mode="False">
+    <Style src="Farewell.uss" />
+    <ui:VisualElement name="farewell-root" class="farewell-root" picking-mode="Ignore">
+        <ui:VisualElement name="farewell-content" class="farewell-content" picking-mode="Ignore">
+            <ui:VisualElement name="farewell-cat" class="farewell-cat" picking-mode="Ignore" />
+            <ui:Label class="farewell-message" text="또 놀러 오라냥!" picking-mode="Ignore" />
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

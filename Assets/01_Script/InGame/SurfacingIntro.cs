@@ -85,6 +85,16 @@ namespace SplashKitty.InGame
         private static readonly AnimationCurve FocusCurve = WaterLens.Smooth((2, .9f), (3.5f, 0));
 
         /// <summary>
+        /// 물에 잠긴 채 씬을 넘어갈 때 이어 줄 물 색 (잠기지 않았으면 null)
+        /// </summary>
+        private static Color? _carriedColor;
+
+        /// <summary>
+        /// 앞 씬에서 연출을 건너뛰었는지 여부
+        /// </summary>
+        private static bool _isCarriedSkip;
+
+        /// <summary>
         /// 물속 화면
         /// </summary>
         private WaterLens _lens;
@@ -153,6 +163,32 @@ namespace SplashKitty.InGame
             intro.ApplyLens();
             return intro;
         }
+
+        /// <summary>
+        /// 다음 씬이 물속에서 시작하도록 물 색과 건너뛰기를 남김
+        /// </summary>
+        public static void CarryToNextScene(Color waterColor, bool isSkipping)
+        {
+            _carriedColor = waterColor;
+            _isCarriedSkip = isSkipping;
+        }
+
+        /// <summary>
+        /// 앞 씬에서 물에 잠긴 채 넘어왔을 때만 물속 화면으로 덮음 (아니면 null)
+        /// </summary>
+        public static SurfacingIntro BeginIfCarried(Camera targetCamera)
+        {
+            if (_carriedColor is not { } waterColor) return null;
+
+            WaterLens lens = WaterLens.Attach(targetCamera);
+
+            _carriedColor = null;
+            if (lens != null) lens.WaterColor = waterColor;
+            return Begin(lens, _isCarriedSkip);
+        }
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetStatics() => _carriedColor = null;
 
         /// <summary>
         /// 연못이 준비된 뒤 물 밖으로 떠오르기 시작

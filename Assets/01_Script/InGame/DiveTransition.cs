@@ -6,7 +6,7 @@ using UnityEngine;
 namespace SplashKitty.InGame
 {
     /// <summary>
-    /// 연못으로 풍덩 빠지는 화면 전환 (게임 시작, 연못 이동). 등장 연출의 첫 장면(깊은 물속)에서 끝나 자연스럽게 이어짐
+    /// 연못으로 풍덩 빠지는 화면 전환 (게임 시작, 연못 이동, 나가기). 등장 연출의 첫 장면(깊은 물속)에서 끝나 자연스럽게 이어짐
     /// </summary>
     public static class DiveTransition
     {
