@@ -34,6 +34,11 @@ namespace SplashKitty.InGame
         private const float Opacity = .8f;
 
         /// <summary>
+        /// 물고기를 잡는 반경 대비 보이는 크기
+        /// </summary>
+        private const float VisualScale = .85f;
+
+        /// <summary>
         /// 모두 사라지는 시간 (초)
         /// </summary>
         private const float Duration = 1.15f;
@@ -190,7 +195,7 @@ namespace SplashKitty.InGame
 
             Wave wave = Rent();
             wave.Point = point;
-            wave.Radius = radius;
+            wave.Radius = radius * VisualScale;
             wave.Age = 0;
             wave.Seed = Random.Range(0f, 40f);
             wave.IsActive = true;
