@@ -182,30 +182,39 @@ namespace SplashKitty.UI
             if (next == null) return "더 이상 돌파할 수 없다냥";
 
             _builder.Clear();
-            _builder.Append(next.tier).Append("단계 돌파 조건 —");
+            _builder.Append(next.tier).Append("단계 돌파 조건");
+
+            int headerLength = _builder.Length;
 
             if ((blockers & BreakthroughBlocker.Material) != 0)
             {
+                AppendSeparator(headerLength);
                 AppendMaterialRequirement(next);
             }
 
             if ((blockers & BreakthroughBlocker.Region) != 0)
             {
-                _builder.Append(' ').Append(_context.Tables.GetRegion(next.requiredRegionId).name).Append(" 해금");
+                AppendSeparator(headerLength);
+                _builder.Append(_context.Tables.GetRegion(next.requiredRegionId).name).Append(" 해금");
             }
 
             if ((blockers & BreakthroughBlocker.Prestige) != 0)
             {
-                _builder.Append(" 환생 ").Append(next.requiredPrestige).Append("회");
+                AppendSeparator(headerLength);
+                _builder.Append("환생 ").Append(next.requiredPrestige).Append("회");
             }
 
             if ((blockers & BreakthroughBlocker.Coins) != 0)
             {
-                _builder.Append(" 코인 부족");
+                AppendSeparator(headerLength);
+                _builder.Append("코인 부족");
             }
 
             return _builder.ToString();
         }
+
+        // 첫 조건 앞에는 쌍점, 그다음 조건 앞에는 &를 붙임
+        private void AppendSeparator(int headerLength) => _builder.Append(_builder.Length == headerLength ? " : " : " & ");
 
         private void AppendMaterialRequirement(UpgradeTierRow next)
         {
@@ -213,7 +222,7 @@ namespace SplashKitty.UI
             string fishName = isKnown ? _context.Tables.GetFish(next.materialFishId).name : "???";
             int have = _context.Inventory.GetCount(next.materialFishId);
 
-            _builder.Append(' ').Append(fishName).Append(' ').Append(have).Append('/').Append(next.materialCount).Append("마리");
+            _builder.Append(fishName).Append(' ').Append(have).Append('/').Append(next.materialCount).Append("마리");
         }
 
         public void Refresh()
