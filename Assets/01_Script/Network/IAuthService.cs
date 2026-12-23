@@ -14,14 +14,19 @@ namespace SplashKitty.Network
         public string UserId { get; }
 
         /// <summary>
-        /// 화면에 보이는 로그인 아이디
+        /// 로그인 이메일
         /// </summary>
-        public string LoginId { get; }
+        public string Email { get; }
 
-        public Account(string userId, string loginId)
+        /// <summary>
+        /// 화면에 보이는 이름 (방송이나 캡처에 이메일이 드러나지 않도록 @ 앞부분만)
+        /// </summary>
+        public string DisplayName => Email.Split('@')[0];
+
+        public Account(string userId, string email)
         {
             UserId = userId;
-            LoginId = loginId;
+            Email = email;
         }
     }
 
@@ -32,9 +37,9 @@ namespace SplashKitty.Network
         /// </summary>
         Account Current { get; }
 
-        Task SignUpAsync(string loginId, string password, CancellationToken token);
+        Task SignUpAsync(string email, string password, CancellationToken token);
 
-        Task LoginAsync(string loginId, string password, CancellationToken token);
+        Task LoginAsync(string email, string password, CancellationToken token);
 
         /// <summary>
         /// 저장된 로그인을 이어 감. 서버에 닿지 않을 때는 기기에 남은 계정만 불러와 오프라인 플레이에 사용

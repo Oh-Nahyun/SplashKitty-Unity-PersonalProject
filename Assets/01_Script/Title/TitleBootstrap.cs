@@ -34,9 +34,9 @@ namespace SplashKitty.Title
         private const int MinPasswordLength = 8;
 
         /// <summary>
-        /// 아이디 형식
+        /// 이메일 형식 (이름@도메인.끝)
         /// </summary>
-        private static readonly Regex LoginIdPattern = new("^[A-Za-z0-9_]{4,20}$");
+        private static readonly Regex EmailPattern = new(@"^[^@\s]+@[^@\s.]+(\.[^@\s.]+)+$");
 
         /// <summary>
         /// 타이틀 화면
@@ -118,8 +118,8 @@ namespace SplashKitty.Title
             _view.RetryClicked += () => Run(ConnectAsync);
             _view.LogoutClicked += Logout;
             _view.AuthRequested += OpenAuth;
-            _view.AuthSubmitted += (signUp, id, password, confirm) =>
-                Run(token => SubmitAuthAsync(signUp, id, password, confirm, token));
+            _view.AuthSubmitted += (signUp, email, password, confirm) =>
+                Run(token => SubmitAuthAsync(signUp, email, password, confirm, token));
 
             Run(ConnectAsync);
         }
@@ -207,7 +207,7 @@ namespace SplashKitty.Title
             return error.Error == ApiError.Maintenance ? ServerStatus.Maintenance : ServerStatus.Offline;
         }
 
-        private void ShowReady() => _view.ShowReady(Account?.LoginId, _status);
+        private void ShowReady() => _view.ShowReady(Account?.DisplayName, _status);
 
         private Task TellExpiredAsync() => _view.AskAsync("다시 로그인해달라냥", "로그인한 지 오래돼서 만료됐다냥.", "확인");
 
@@ -235,9 +235,9 @@ namespace SplashKitty.Title
                     : "인터넷 연결을 확인하고 '다시 연결'을 눌러달라냥.", "확인"));
         }
 
-        private async Task SubmitAuthAsync(bool signUp, string id, string password, string confirm, CancellationToken token)
+        private async Task SubmitAuthAsync(bool signUp, string email, string password, string confirm, CancellationToken token)
         {
-            string problem = FindProblem(signUp, id, password, confirm);
+            string problem = FindProblem(signUp, email, password, confirm);
             if (problem != null)
             {
                 _view.ShowAuthError(problem);
@@ -248,8 +248,8 @@ namespace SplashKitty.Title
             _view.SetAuthBusy(true);
             try
             {
-                if (signUp) await _server.Auth.SignUpAsync(id, password, token);
-                else await _server.Auth.LoginAsync(id, password, token);
+                if (signUp) await _server.Auth.SignUpAsync(email, password, token);
+                else await _server.Auth.LoginAsync(email, password, token);
 
                 _view.CloseAuth();
                 ShowReady();
@@ -258,11 +258,12 @@ namespace SplashKitty.Title
             {
                 _view.ShowAuthError(e.Error switch
                 {
-                    ApiError.Unauthorized => "아이디나 비밀번호가 맞지 않다냥.",
-                    ApiError.Conflict => "이미 쓰고 있는 아이디다냥.",
+                    ApiError.Unauthorized => "이메일이나 비밀번호가 맞지 않다냥.",
+                    ApiError.Conflict => "이미 가입한 이메일이다냥.",
+                    ApiError.EmailUnconfirmed => "메일함에서 확인 링크를 누른 뒤 로그인해달라냥.",
                     ApiError.Maintenance => "지금은 서버 점검 중이다냥.",
                     ApiError.Offline => "서버에 연결할 수 없다냥. 인터넷 연결을 확인해달라냥.",
-                    ApiError.Rejected => "아이디나 비밀번호 형식을 다시 확인해달라냥.",
+                    ApiError.Rejected => "이메일이나 비밀번호 형식을 다시 확인해달라냥.",
                     _ => "서버에 문제가 생겼다냥. 잠시 후 다시 시도해달라냥.",
                 });
             }
@@ -272,11 +273,11 @@ namespace SplashKitty.Title
             }
         }
 
-        private static string FindProblem(bool signUp, string id, string password, string confirm)
+        private static string FindProblem(bool signUp, string email, string password, string confirm)
         {
-            if (id.Length == 0 || password.Length == 0) return "아이디와 비밀번호를 입력해달라냥.";
+            if (email.Length == 0 || password.Length == 0) return "이메일과 비밀번호를 입력해달라냥.";
+            if (!EmailPattern.IsMatch(email)) return "이메일 형식이 맞지 않다냥. (예 : nyang@pond.com)";
             if (!signUp) return null;
-            if (!LoginIdPattern.IsMatch(id)) return "아이디는 영문, 숫자, 밑줄로 4~20자다냥.";
             if (password.Length < MinPasswordLength) return $"비밀번호는 {MinPasswordLength}자 이상이다냥.";
             return password != confirm ? "비밀번호 확인이 서로 다르다냥." : null;
         }
@@ -336,7 +337,7 @@ namespace SplashKitty.Title
 
             UserData data = server == null ? local : await ResolveAsync(repository, local, server, token);
 
-            return new GameSession(_tables, data, repository, account.LoginId);
+            return new GameSession(_tables, data, repository, account.DisplayName);
         }
 
         // 서버 기록을 확인하지 못했을 때: 기기에 이 계정 기록이 있을 때만 이어 함 (새로 시작하면 서버 기록과 충돌)

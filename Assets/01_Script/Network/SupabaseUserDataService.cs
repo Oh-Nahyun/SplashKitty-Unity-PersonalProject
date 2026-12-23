@@ -6,14 +6,30 @@ using UnityEngine;
 
 namespace SplashKitty.Network
 {
-    public class RestUserDataService : IUserDataService
+    /// <summary>
+    /// Supabase user_saves 표에 저장하는 유저 데이터 (본인 행만 읽고 쓸 수 있음)
+    /// </summary>
+    public class SupabaseUserDataService : IUserDataService
     {
         /// <summary>
-        /// 유저 데이터 API 경로
+        /// 유저 데이터 불러오기 함수 경로
         /// </summary>
-        private const string Path = "/user/data";
+        private const string LoadPath = "/rest/v1/rpc/load_user_save";
 
-        // 유저 데이터는 문자열로 감싸 보내 서버가 클라이언트 필드 구성을 몰라도 되게 함
+        /// <summary>
+        /// 유저 데이터 저장 함수 경로
+        /// </summary>
+        private const string StorePath = "/rest/v1/rpc/store_user_save";
+
+        // 유저 데이터는 문자열로 감싸 주고받아 서버가 클라이언트 필드 구성을 몰라도 되게 함
+        [Serializable]
+        private class StoreBody
+        {
+            public int p_base_revision;
+            public string p_save_id;
+            public string p_data;
+        }
+
         [Serializable]
         private class SaveBody
         {
@@ -27,22 +43,23 @@ namespace SplashKitty.Network
         /// </summary>
         private readonly ApiClient _api;
 
-        public RestUserDataService(ApiClient api)
+        public SupabaseUserDataService(ApiClient api)
         {
             _api = api;
         }
 
         public async Task<ServerSave> FetchAsync(CancellationToken token)
         {
-            SaveBody body = await _api.GetAsync<SaveBody>(Path, token, true);
+            SaveBody body = await _api.GetAsync<SaveBody>(LoadPath, token, true);
 
             return new ServerSave(body.revision, body.saveId, ParseData(body));
         }
 
         public async Task<int> SaveAsync(int baseRevision, string saveId, string dataJson, CancellationToken token)
         {
-            SaveBody request = new() { revision = baseRevision, saveId = saveId, data = dataJson };
-            SaveBody response = await _api.PutAsync<SaveBody>(Path, request, token);
+            StoreBody request = new() { p_base_revision = baseRevision, p_save_id = saveId, p_data = dataJson };
+            // 같은 saveId는 서버가 한 번만 처리하므로 다시 보내도 됨
+            SaveBody response = await _api.PostAsync<SaveBody>(StorePath, request, token, true, true);
 
             return response.revision;
         }

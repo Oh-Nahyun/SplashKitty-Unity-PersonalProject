@@ -26,28 +26,28 @@ namespace SplashKitty.Network
         /// <summary>
         /// 기획 데이터
         /// </summary>
-        public RestTableProvider Tables { get; }
+        public SupabaseTableProvider Tables { get; }
 
-        private ServerServices(string baseUrl)
+        private ServerServices(string baseUrl, string apiKey)
         {
-            ApiClient api = new(baseUrl);
+            ApiClient api = new(baseUrl, apiKey);
 
-            Auth = new RestAuthService(api);
-            UserData = new RestUserDataService(api);
-            Tables = new RestTableProvider(api, new LocalTableProvider());
+            Auth = new SupabaseAuthService(api);
+            UserData = new SupabaseUserDataService(api);
+            Tables = new SupabaseTableProvider(api, new LocalTableProvider());
         }
 
         /// <summary>
-        /// 서버 주소가 설정돼 있지 않으면 null
+        /// 서버 주소나 공개 키가 설정돼 있지 않으면 null
         /// </summary>
         public static ServerServices GetOrNull()
         {
             if (_instance != null) return _instance;
 
             ServerConfig config = Resources.Load<ServerConfig>(ServerConfig.ResourcePath);
-            string baseUrl = config != null ? config.BaseUrl : string.Empty;
+            if (config == null || config.BaseUrl.Length == 0 || config.PublishableKey.Length == 0) return null;
 
-            if (!string.IsNullOrEmpty(baseUrl)) _instance = new ServerServices(baseUrl);
+            _instance = new ServerServices(config.BaseUrl, config.PublishableKey);
             return _instance;
         }
 

@@ -12,4 +12,5 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 16fc45e624541bb40aafa522ca50c6bb, type: 3}
   m_Name: ServerConfig
   m_EditorClassIdentifier: Assembly-CSharp::SplashKitty.Network.ServerConfig
-  baseUrl: 
+  baseUrl: https://ovqaaoqfrqgtsuyqfjfp.supabase.co
+  publishableKey: sb_publishable_5Ksm925oGc0ggqWLb-TimA_DqaPCB2x

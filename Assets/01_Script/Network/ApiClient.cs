@@ -8,7 +8,7 @@ using UnityEngine.Networking;
 namespace SplashKitty.Network
 {
     /// <summary>
-    /// 시간 제한, 재시도, 토큰 갱신을 처리하는 REST 클라이언트
+    /// 시간 제한, 재시도, 토큰 갱신을 처리하는 Supabase REST 클라이언트
     /// </summary>
     public class ApiClient
     {
@@ -27,16 +27,24 @@ namespace SplashKitty.Network
         /// </summary>
         private const float FirstRetryDelay = 1f;
 
+        // 데이터 API는 message, 인증 API는 msg와 error_code로 실패 이유를 알려 줌
         [Serializable]
         private class ErrorBody
         {
             public string message;
+            public string msg;
+            public string error_code;
         }
 
         /// <summary>
         /// 서버 주소
         /// </summary>
         private readonly string _baseUrl;
+
+        /// <summary>
+        /// 프로젝트 공개 키
+        /// </summary>
+        private readonly string _apiKey;
 
         /// <summary>
         /// 액세스 토큰 (메모리에만 보관)
@@ -48,23 +56,26 @@ namespace SplashKitty.Network
         /// </summary>
         public Func<CancellationToken, Task> RefreshToken { get; set; }
 
-        public ApiClient(string baseUrl)
+        public ApiClient(string baseUrl, string apiKey)
         {
             _baseUrl = baseUrl;
+            _apiKey = apiKey;
         }
 
-        public Task<T> GetAsync<T>(string path, CancellationToken token, bool authorized = false,
+        public async Task<T> GetAsync<T>(string path, CancellationToken token, bool authorized = false,
             int retries = MaxRetries, int timeout = DefaultTimeout) =>
-            SendAsync<T>(UnityWebRequest.kHttpVerbGET, path, null, authorized, retries, timeout, token);
+            Parse<T>(await SendAsync(UnityWebRequest.kHttpVerbGET, path, null, authorized, retries, timeout, token));
 
-        public Task<T> PutAsync<T>(string path, object body, CancellationToken token) =>
-            SendAsync<T>(UnityWebRequest.kHttpVerbPUT, path, body, true, MaxRetries, DefaultTimeout, token);
+        // 가입 요청이 두 번 처리되지 않도록 POST는 다시 보내도 되는 요청(isRepeatable)만 재시도
+        public async Task<T> PostAsync<T>(string path, object body, CancellationToken token, bool authorized = false,
+            bool isRepeatable = false) =>
+            Parse<T>(await SendAsync(UnityWebRequest.kHttpVerbPOST, path, body, authorized, isRepeatable ? MaxRetries : 0,
+                DefaultTimeout, token));
 
-        // 가입 요청이 두 번 처리되지 않도록 POST는 자동으로 다시 보내지 않음
-        public Task<T> PostAsync<T>(string path, object body, CancellationToken token) =>
-            SendAsync<T>(UnityWebRequest.kHttpVerbPOST, path, body, false, 0, DefaultTimeout, token);
+        public Task PostAsync(string path, object body, CancellationToken token, bool authorized = false) =>
+            SendAsync(UnityWebRequest.kHttpVerbPOST, path, body, authorized, 0, DefaultTimeout, token);
 
-        private async Task<T> SendAsync<T>(string method, string path, object body, bool authorized, int retries,
+        private async Task<string> SendAsync(string method, string path, object body, bool authorized, int retries,
             int timeout, CancellationToken token)
         {
             string json = body != null ? JsonUtility.ToJson(body) : null;
@@ -74,7 +85,7 @@ namespace SplashKitty.Network
             {
                 try
                 {
-                    return Parse<T>(await SendOnceAsync(method, path, json, authorized, timeout, token));
+                    return await SendOnceAsync(method, path, json, authorized, timeout, token);
                 }
                 catch (ApiException e) when (e.Error == ApiError.Unauthorized && authorized && !refreshed && RefreshToken != null)
                 {
@@ -99,6 +110,7 @@ namespace SplashKitty.Network
             request.timeout = timeout;
             // 다른 주소로 넘기는 응답을 따라가다 토큰이 새지 않도록 막음
             request.redirectLimit = 0;
+            request.SetRequestHeader("apikey", _apiKey);
             if (json != null)
             {
                 request.uploadHandler = new UploadHandlerRaw(Encoding.UTF8.GetBytes(json));
@@ -136,7 +148,8 @@ namespace SplashKitty.Network
         private static ApiException ToException(UnityWebRequest request)
         {
             long status = request.responseCode;
-            string message = ReadMessage(request.downloadHandler?.text) ?? request.error;
+            ErrorBody body = ReadErrorOrNull(request.downloadHandler?.text);
+            string message = FirstFilled(body?.message, body?.msg, request.error);
 
             if (request.result == UnityWebRequest.Result.ConnectionError || status == 0)
             {
@@ -153,17 +166,18 @@ namespace SplashKitty.Network
                 _ => ApiError.Server,
             };
 
-            return new ApiException(error, message);
+            return new ApiException(error, message, body?.error_code);
         }
 
-        private static string ReadMessage(string text)
+        private static string FirstFilled(params string[] values) => Array.Find(values, v => !string.IsNullOrEmpty(v));
+
+        private static ErrorBody ReadErrorOrNull(string text)
         {
             if (string.IsNullOrEmpty(text)) return null;
 
             try
             {
-                string message = JsonUtility.FromJson<ErrorBody>(text)?.message;
-                return string.IsNullOrEmpty(message) ? null : message;
+                return JsonUtility.FromJson<ErrorBody>(text);
             }
             catch (ArgumentException)
             {

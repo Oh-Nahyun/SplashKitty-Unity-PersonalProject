@@ -304,28 +304,32 @@ Assets/
 | 유저 데이터 연동 | 재화, 업그레이드 레벨·돌파 단계, 도감, 지역 해금, 환생 정보 저장·불러오기 |
 | 기획 데이터 연동 | 지역, 물고기, 등급, 업그레이드, 돌파, 진주 트리, 상수 테이블 다운로드 |
 
-### 10-2. 백엔드 선택지 (결정 필요)
+### 10-2. 백엔드 (Supabase로 결정)
 
-| 안 | 구성 | 장점 | 단점 |
-| --- | --- | --- | --- |
-| A. Unity Gaming Services | Authentication + Cloud Save + Remote Config(+ Cloud Code) | 구축 빠름, Unity 연동 쉬움 | 서버 내부 구현 경험은 적음 |
-| B. 직접 구축 | REST API 서버 + DB | 서버 설계·API·DB 경험 최대 | 개발 기간 부담, 배포·운영 필요 |
+| 역할 | 구성 |
+| --- | --- |
+| 인증 | Supabase Auth 이메일 로그인 (액세스 토큰은 메모리, 갱신 토큰만 기기에 보관) |
+| 유저 데이터 | `user_saves` 표, 행 단위 보안(RLS)으로 본인 행만 읽기·쓰기 |
+| 기획 데이터 | 테이블별 표 8개, 누구나 읽기만 가능하고 수정은 대시보드에서만 |
 
-- 게임잼 기간을 고려하면 **A안 우선 구현 후 여유 시 B안 확장**이 현실적인 선택
-- 클라이언트는 `IAuthService`, `IUserDataService`, `ITableService` 인터페이스로 추상화 → 백엔드 교체 시 구현체만 변경
+- 클라이언트는 `IAuthService`, `IUserDataService`, `ITableProvider` 인터페이스로 추상화 → 백엔드 교체 시 구현체만 변경
+- 서버 스키마는 `supabase/migrations`, 기획 데이터 초기값은 `supabase/seed.sql`에서 관리
+- 내장 JSON을 고친 뒤 `node Tools/Supabase/make-seed.js`로 `seed.sql`을 다시 만들어 서버에 반영
 
-### 10-3. API 목록 (B안 기준 예시)
+### 10-3. API 목록
 
 | Method | 경로 | 설명 |
 | --- | --- | --- |
-| POST | `/auth/signup` | 회원가입 |
-| POST | `/auth/login` | 로그인, 액세스·리프레시 토큰 발급 |
-| POST | `/auth/refresh` | 토큰 갱신 |
-| GET | `/tables/version` | 기획 데이터 버전 조회 |
-| GET | `/tables` | 기획 데이터 전체 다운로드 |
-| GET | `/user/data` | 유저 데이터 조회 |
-| PUT | `/user/data` | 유저 데이터 저장 (revision 포함) |
-| POST | `/user/offline-reward` | 서버 시간 기준 오프라인 보상 정산 |
+| POST | `/auth/v1/signup` | 회원가입 |
+| POST | `/auth/v1/token?grant_type=password` | 로그인, 액세스·리프레시 토큰 발급 |
+| POST | `/auth/v1/token?grant_type=refresh_token` | 토큰 갱신 |
+| POST | `/auth/v1/logout?scope=local` | 이 기기 로그아웃 |
+| GET | `/rest/v1/rpc/game_tables_version` | 기획 데이터 버전 조회 (내용으로 계산해 표를 고치면 자동 변경) |
+| GET | `/rest/v1/rpc/game_tables` | 기획 데이터 전체 다운로드 |
+| GET | `/rest/v1/rpc/load_user_save` | 유저 데이터 조회 |
+| POST | `/rest/v1/rpc/store_user_save` | 유저 데이터 저장 (revision이 다르면 409) |
+
+- 오프라인 보상 정산은 아직 구현 전
 
 ### 10-4. 기획 데이터 테이블
 

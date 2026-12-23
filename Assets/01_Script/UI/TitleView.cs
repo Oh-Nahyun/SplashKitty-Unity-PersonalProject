@@ -67,7 +67,7 @@ namespace SplashKitty.UI
         private VisualElement _root, _logo, _actions, _statusBox, _dot, _authLayer, _confirmRow, _dialogLayer;
         private Label _greeting, _statusLabel, _authTitle, _authError, _dialogTitle, _dialogBody;
         private Button _start, _login, _signUp, _logout, _retry, _authSubmit, _authSwitch, _dialogPrimary, _dialogSecondary;
-        private TextField _id, _password, _confirm;
+        private TextField _email, _password, _confirm;
 
         /// <summary>
         /// 로그인 창이 회원가입 모드인지 여부
@@ -89,7 +89,7 @@ namespace SplashKitty.UI
         public event Action<bool> AuthRequested;
 
         /// <summary>
-        /// 계정 정보 제출 (회원가입 여부, 아이디, 비밀번호, 비밀번호 확인)
+        /// 계정 정보 제출 (회원가입 여부, 이메일, 비밀번호, 비밀번호 확인)
         /// </summary>
         public event Action<bool, string, string, string> AuthSubmitted;
 
@@ -128,14 +128,14 @@ namespace SplashKitty.UI
             _authSubmit = _root.Q<Button>("auth-submit");
             _authSwitch = _root.Q<Button>("auth-switch");
             _confirmRow = _root.Q("auth-confirm-row");
-            _id = _root.Q<TextField>("auth-id");
+            _email = _root.Q<TextField>("auth-email");
             _password = _root.Q<TextField>("auth-password");
             _confirm = _root.Q<TextField>("auth-confirm");
 
             _root.Q<Button>("auth-close").clicked += CloseAuth;
             _authSubmit.clicked += SubmitAuth;
             _authSwitch.clicked += () => OpenAuth(!_isSignUp);
-            _id.RegisterCallback<KeyDownEvent>(OnFieldKeyDown, TrickleDown.TrickleDown);
+            _email.RegisterCallback<KeyDownEvent>(OnFieldKeyDown, TrickleDown.TrickleDown);
             _password.RegisterCallback<KeyDownEvent>(OnFieldKeyDown, TrickleDown.TrickleDown);
             _confirm.RegisterCallback<KeyDownEvent>(OnFieldKeyDown, TrickleDown.TrickleDown);
         }
@@ -222,7 +222,7 @@ namespace SplashKitty.UI
             ShowAuthError(string.Empty);
             SetAuthBusy(false);
             Show(_authLayer, true);
-            _id.Focus();
+            _email.Focus();
         }
 
         public void CloseAuth()
@@ -243,7 +243,7 @@ namespace SplashKitty.UI
         {
             if (!_authSubmit.enabledSelf) return;
 
-            AuthSubmitted?.Invoke(_isSignUp, _id.value.Trim(), _password.value, _confirm.value);
+            AuthSubmitted?.Invoke(_isSignUp, _email.value.Trim(), _password.value, _confirm.value);
         }
 
         /// <summary>

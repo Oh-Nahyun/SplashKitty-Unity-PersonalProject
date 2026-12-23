@@ -9,14 +9,24 @@ using UnityEngine;
 namespace SplashKitty.Network
 {
     /// <summary>
-    /// 서버 기획 데이터. 버전이 바뀔 때만 내려받고, 실패하면 캐시 → 내장 테이블 순으로 사용
+    /// Supabase 기획 데이터. 버전이 바뀔 때만 내려받고, 실패하면 캐시 → 내장 테이블 순으로 사용
     /// </summary>
-    public class RestTableProvider : ITableProvider
+    public class SupabaseTableProvider : ITableProvider
     {
         /// <summary>
         /// 캐시 파일 이름
         /// </summary>
         private const string CacheFileName = "tables.json";
+
+        /// <summary>
+        /// 버전 확인 함수 경로
+        /// </summary>
+        private const string VersionPath = "/rest/v1/rpc/game_tables_version";
+
+        /// <summary>
+        /// 전체 기획 데이터 함수 경로
+        /// </summary>
+        private const string TablesPath = "/rest/v1/rpc/game_tables";
 
         /// <summary>
         /// 서버가 살아 있는지 겸해서 보는 버전 확인 시간 제한 (초)
@@ -63,7 +73,7 @@ namespace SplashKitty.Network
         /// </summary>
         public ApiException LastError { get; private set; }
 
-        public RestTableProvider(ApiClient api, ITableProvider embedded)
+        public SupabaseTableProvider(ApiClient api, ITableProvider embedded)
         {
             _api = api;
             _embedded = embedded;
@@ -77,13 +87,13 @@ namespace SplashKitty.Network
             LastError = null;
             try
             {
-                VersionBody latest = await _api.GetAsync<VersionBody>("/tables/version", token, false, 0, VersionTimeout);
+                VersionBody latest = await _api.GetAsync<VersionBody>(VersionPath, token, false, 0, VersionTimeout);
 
                 if (string.IsNullOrEmpty(latest.version)) throw new ApiException(ApiError.Server, "기획 데이터 버전이 없음");
 
                 if (tables == null || latest.version != cache.version)
                 {
-                    TablesBody downloaded = await _api.GetAsync<TablesBody>("/tables", token);
+                    TablesBody downloaded = await _api.GetAsync<TablesBody>(TablesPath, token);
                     GameTables fresh = ParseOrNull(downloaded);
 
                     if (fresh != null)

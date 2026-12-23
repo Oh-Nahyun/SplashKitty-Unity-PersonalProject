@@ -25,6 +25,11 @@ namespace SplashKitty.Network
         Conflict,
 
         /// <summary>
+        /// 확인 메일의 링크를 아직 누르지 않은 계정
+        /// </summary>
+        EmailUnconfirmed,
+
+        /// <summary>
         /// 그 밖의 잘못된 요청 (4xx)
         /// </summary>
         Rejected,
@@ -42,9 +47,15 @@ namespace SplashKitty.Network
         /// </summary>
         public ApiError Error { get; }
 
-        public ApiException(ApiError error, string message) : base(message)
+        /// <summary>
+        /// 서버가 알려 준 세부 실패 코드 (없으면 null)
+        /// </summary>
+        public string Code { get; }
+
+        public ApiException(ApiError error, string message, string code = null) : base(message)
         {
             Error = error;
+            Code = code;
         }
     }
 }
