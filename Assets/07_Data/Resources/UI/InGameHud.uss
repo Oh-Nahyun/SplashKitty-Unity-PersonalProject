@@ -146,7 +146,7 @@
     width: 62px;
     height: 62px;
     margin: 0 4px;
-    padding: 11px 11px 13px 11px;
+    padding: 12px 12px 13px 12px;
     border-width: 0;
     border-radius: 0;
     background-color: rgba(0, 0, 0, 0);
@@ -185,12 +185,9 @@
     -unity-background-scale-mode: scale-to-fit;
 }
 
-.tool-icon--round {
-    border-radius: 20px;
-}
-
-.tool-button--off {
-    opacity: 0.5;
+/* 색연필 아이콘은 그림 둘레에 여백이 있어 조금 크게 그림 */
+.tool-icon--pencil {
+    margin: -2px;
 }
 
 .tool-button--on,

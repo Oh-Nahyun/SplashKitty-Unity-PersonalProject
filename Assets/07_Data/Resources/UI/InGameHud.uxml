@@ -28,16 +28,16 @@
             <ui:VisualElement class="top-right" picking-mode="Ignore">
                 <ui:Button name="account-button" class="pill account-pill" text="로그인" />
                 <ui:Button name="skin-button" class="tool-button">
-                    <ui:VisualElement name="skin-icon" class="tool-icon tool-icon--round" picking-mode="Ignore" />
+                    <ui:VisualElement name="skin-icon" class="tool-icon" picking-mode="Ignore" />
                 </ui:Button>
                 <ui:Button name="book-button" class="tool-button">
-                    <ui:VisualElement name="book-icon" class="tool-icon" picking-mode="Ignore" />
+                    <ui:VisualElement name="book-icon" class="tool-icon tool-icon--pencil" picking-mode="Ignore" />
                 </ui:Button>
                 <ui:Button name="sound-button" class="tool-button">
-                    <ui:VisualElement name="sound-icon" class="tool-icon" picking-mode="Ignore" />
+                    <ui:VisualElement name="sound-icon" class="tool-icon tool-icon--pencil" picking-mode="Ignore" />
                 </ui:Button>
                 <ui:Button name="pause-button" class="tool-button">
-                    <ui:VisualElement name="pause-icon" class="tool-icon" picking-mode="Ignore" />
+                    <ui:VisualElement name="pause-icon" class="tool-icon tool-icon--pencil" picking-mode="Ignore" />
                 </ui:Button>
             </ui:VisualElement>
         </ui:VisualElement>

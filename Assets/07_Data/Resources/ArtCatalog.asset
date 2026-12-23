@@ -79,8 +79,12 @@ MonoBehaviour:
     sprite: {fileID: 21300000, guid: 92477bb5a56c5cfde99a6bbf3d9eb553, type: 3}
   - key: icon_sound
     sprite: {fileID: 21300000, guid: 3432eb99a8ee2aba722642a1a399b922, type: 3}
+  - key: icon_sound_off
+    sprite: {fileID: 21300000, guid: f2daadfbc1f45e899d32acb517bf6d02, type: 3}
   - key: icon_pause
     sprite: {fileID: 21300000, guid: a71aba9b008a5501a2b60051a573ca65, type: 3}
+  - key: icon_play
+    sprite: {fileID: 21300000, guid: aa7baad4a9a9ae4991abbfd4695fc3e5, type: 3}
   - key: upgrade_paw_power
     sprite: {fileID: 21300000, guid: 34a2370652ed2da9e0c838603b5835b1, type: 3}
   - key: upgrade_paw_size

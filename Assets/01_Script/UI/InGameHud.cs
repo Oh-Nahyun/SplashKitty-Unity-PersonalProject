@@ -45,11 +45,6 @@ namespace SplashKitty.UI
         private const string DefaultLayoutPath = "UI/InGameHud";
 
         /// <summary>
-        /// 꺼진 소리 버튼 USS 클래스
-        /// </summary>
-        private const string ToolButtonOffClass = "tool-button--off";
-
-        /// <summary>
         /// 피버 타임 중 게이지 USS 클래스
         /// </summary>
         private const string FeverActiveClass = "fever-gauge--active";
@@ -135,9 +130,24 @@ namespace SplashKitty.UI
         private Button _soundButton;
 
         /// <summary>
+        /// 소리 버튼 아이콘, 음소거 여부에 따라 그림이 바뀜
+        /// </summary>
+        private VisualElement _soundIcon;
+
+        /// <summary>
+        /// 아이콘을 바꿔 끼울 때 쓰는 스프라이트 목록
+        /// </summary>
+        private ArtCatalog _art;
+
+        /// <summary>
         /// 일시정지 버튼
         /// </summary>
         private Button _pauseButton;
+
+        /// <summary>
+        /// 일시정지 버튼 아이콘, 멈춘 동안에는 재생 그림으로 바뀜
+        /// </summary>
+        private VisualElement _pauseIcon;
 
         /// <summary>
         /// 고양이 선택 버튼 아이콘
@@ -321,8 +331,11 @@ namespace SplashKitty.UI
 
         private void BindElements(ArtCatalog art)
         {
+            _art = art;
             ApplyIcons(art);
             QueryElements();
+            RefreshSoundIcon();
+            RefreshPauseIcon();
             RegisterButtons();
             CreateViews(art);
         }
@@ -333,8 +346,6 @@ namespace SplashKitty.UI
             UiSprites.Apply(_root.Q("coin-icon"), art, ArtCatalog.Keys.CoinIcon);
             UiSprites.Apply(_root.Q("fish-icon"), art, ArtCatalog.Keys.FishIcon);
             UiSprites.Apply(_root.Q("book-icon"), art, ArtCatalog.Keys.BookIcon);
-            UiSprites.Apply(_root.Q("sound-icon"), art, ArtCatalog.Keys.SoundIcon);
-            UiSprites.Apply(_root.Q("pause-icon"), art, ArtCatalog.Keys.PauseIcon);
         }
 
         private void QueryElements()
@@ -351,7 +362,9 @@ namespace SplashKitty.UI
             _regionButton = _root.Q<Button>("region-button");
             _accountButton = _root.Q<Button>("account-button");
             _soundButton = _root.Q<Button>("sound-button");
+            _soundIcon = _root.Q("sound-icon");
             _pauseButton = _root.Q<Button>("pause-button");
+            _pauseIcon = _root.Q("pause-icon");
             _modalLayer = _root.Q("modal-layer");
             _regionModal = _root.Q("region-modal");
             _collectionModal = _root.Q("collection-modal");
@@ -558,7 +571,13 @@ namespace SplashKitty.UI
         private void ToggleSound()
         {
             AudioListener.pause = !AudioListener.pause;
-            _soundButton.EnableInClassList(ToolButtonOffClass, AudioListener.pause);
+            RefreshSoundIcon();
+        }
+
+        // 음소거는 씬이 바뀌어도 유지되므로 HUD를 만들 때도 현재 상태에 맞춤
+        private void RefreshSoundIcon()
+        {
+            UiSprites.Apply(_soundIcon, _art, AudioListener.pause ? ArtCatalog.Keys.SoundOffIcon : ArtCatalog.Keys.SoundIcon);
         }
 
         private void TogglePause()
@@ -566,6 +585,7 @@ namespace SplashKitty.UI
             _isPaused = !_isPaused;
             Time.timeScale = _isPaused ? 0f : 1f;
             _pauseButton.EnableInClassList(ToolButtonOnClass, _isPaused);
+            RefreshPauseIcon();
 
             if (_isPaused)
             {
@@ -575,6 +595,11 @@ namespace SplashKitty.UI
             {
                 _toastTimer = Mathf.Min(_toastTimer, ToastFadeTime);
             }
+        }
+
+        private void RefreshPauseIcon()
+        {
+            UiSprites.Apply(_pauseIcon, _art, _isPaused ? ArtCatalog.Keys.PlayIcon : ArtCatalog.Keys.PauseIcon);
         }
 
         private void CloseModalOnBackdropPress(PointerDownEvent evt)

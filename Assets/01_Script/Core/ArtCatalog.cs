@@ -70,9 +70,19 @@ namespace SplashKitty.Core
             public const string SoundIcon = "icon_sound";
 
             /// <summary>
+            /// 소리 꺼짐 아이콘 스프라이트 키
+            /// </summary>
+            public const string SoundOffIcon = "icon_sound_off";
+
+            /// <summary>
             /// 일시정지 아이콘 스프라이트 키
             /// </summary>
             public const string PauseIcon = "icon_pause";
+
+            /// <summary>
+            /// 재생(계속하기) 아이콘 스프라이트 키
+            /// </summary>
+            public const string PlayIcon = "icon_play";
 
             /// <summary>
             /// 앞발 발끝 스프라이트 키
