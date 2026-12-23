@@ -31,11 +31,6 @@ namespace SplashKitty.UI
         private const string MaxedClass = "upgrade-card--maxed";
 
         /// <summary>
-        /// 가로 스크롤 손잡이 위 발도장 클래스
-        /// </summary>
-        private const string ScrollPawClass = "scroll-paw";
-
-        /// <summary>
         /// 효과 설명 한 줄 최대 폭 (한글 글자 수 기준)
         /// </summary>
         private const float DescLineWidth = 14.5f;
@@ -90,8 +85,6 @@ namespace SplashKitty.UI
             {
                 container.Add(CreateCard(upgrade));
             }
-
-            Child(container.horizontalScroller.slider.Q(className: Slider.draggerUssClassName), ScrollPawClass);
         }
 
         private VisualElement CreateCard(UpgradeRow upgrade)
