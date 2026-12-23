@@ -150,8 +150,13 @@ namespace SplashKitty.UI
             switch (upgrades.GetStatus(row))
             {
                 case UpgradeStatus.CanLevelUp:
-                    if (!upgrades.TryLevelUp(row))
+                    if (upgrades.TryLevelUp(row))
                     {
+                        SfxPlayer.PlayUi(SfxPlayer.Buy);
+                    }
+                    else
+                    {
+                        SfxPlayer.PlayUi(SfxPlayer.Denied);
                         _showMessage("코인이 부족하다냥…");
                     }
                     break;
@@ -161,6 +166,7 @@ namespace SplashKitty.UI
                     break;
 
                 default:
+                    SfxPlayer.PlayUi(SfxPlayer.Toast);
                     _showMessage($"{row.name}은(는) 이미 최고 레벨이다냥!");
                     break;
             }
@@ -170,10 +176,12 @@ namespace SplashKitty.UI
         {
             if (upgrades.TryBreakthrough(row))
             {
+                SfxPlayer.PlayUi(SfxPlayer.Breakthrough);
                 _showMessage($"{row.name} {upgrades.GetTier(row.id)}단계 돌파 성공이다냥!");
                 return;
             }
 
+            SfxPlayer.PlayUi(SfxPlayer.Denied);
             _showMessage(BuildRequirement(upgrades.GetNextTier(row), upgrades.GetBreakthroughBlockers(row)));
         }
 

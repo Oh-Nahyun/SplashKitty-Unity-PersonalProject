@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using SplashKitty.Core;
 using SplashKitty.Data;
 using SplashKitty.OutGame;
 using UnityEngine.UIElements;
@@ -82,7 +83,16 @@ namespace SplashKitty.UI
         {
             RegionSystem regions = _context.Regions;
 
-            if (!regions.IsUnlocked(row.id) && !regions.TryUnlock(row)) return;
+            if (!regions.IsUnlocked(row.id))
+            {
+                if (!regions.TryUnlock(row))
+                {
+                    SfxPlayer.PlayUi(SfxPlayer.Denied);
+                    return;
+                }
+
+                SfxPlayer.PlayUi(SfxPlayer.Unlock);
+            }
 
             _onSelected?.Invoke(row);
         }

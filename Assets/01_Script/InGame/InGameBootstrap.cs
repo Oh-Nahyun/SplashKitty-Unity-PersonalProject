@@ -153,6 +153,11 @@ namespace SplashKitty.InGame
         private FeverTime _fever;
 
         /// <summary>
+        /// 연못 효과음
+        /// </summary>
+        private InGameSfx _sfx;
+
+        /// <summary>
         /// 연출을 보여줄 카메라
         /// </summary>
         private Camera _camera;
@@ -227,6 +232,7 @@ namespace SplashKitty.InGame
 
         private void OnSyncStateChanged(SyncState state)
         {
+            SfxPlayer.PlayUi(SfxPlayer.Toast);
             _hud.ShowToast(state switch
             {
                 SyncState.Online => "다시 연결됐다냥! 기록을 서버에 올렸다냥.",
@@ -288,11 +294,12 @@ namespace SplashKitty.InGame
             _intro.Rise(_pond.WaterColor, _hud.SetReveal, () => SetPlayable(true));
         }
 
-        // 조작할 수 없는 동안에는 피버 시간도 멈춤
+        // 조작할 수 없는 동안에는 피버 시간도 멈추고 연못 효과음도 내지 않음
         private void SetPlayable(bool isPlayable)
         {
             _paw.enabled = isPlayable;
             _fever.enabled = isPlayable;
+            _sfx.enabled = isPlayable;
         }
 
         // 조작을 잠그고 HUD와 음악을 지우며 지금 연못에 풍덩 빠짐
@@ -400,10 +407,12 @@ namespace SplashKitty.InGame
             Rect catBounds = ComputeCatBounds(playArea);
             EchoResonance echo = BuildEcho(catchService);
 
-            BuildHelperCats(catchService, area, catBounds);
+            HelperCats helpers = BuildHelperCats(catchService, area, catBounds);
             BuildHud(targetCamera, catchService);
             BuildFever(catchService);
             BuildMainCatPaw(targetCamera, catchService, echo, _mainCat);
+            _sfx = CreateChild<InGameSfx>("Sfx");
+            _sfx.Initialize(_context, catchService, _fever, echo, _mainCat, helpers);
             _bgm = CreateChild<BgmPlayer>("Bgm");
             ApplyCurrentRegion();
         }
@@ -494,13 +503,14 @@ namespace SplashKitty.InGame
             return echo;
         }
 
-        private void BuildHelperCats(CatchService catchService, PondArea area, Rect catBounds)
+        private HelperCats BuildHelperCats(CatchService catchService, PondArea area, Rect catBounds)
         {
             HelperCats helpers = CreateChild<HelperCats>("HelperCats");
             CatSkin[] helperSkins = { _skins[_skins.Length - 1], _skins[0] };
 
             helpers.Initialize(_context, _spawner, catchService, area, catBounds, helperSkins,
                 GetSprite(ArtCatalog.Keys.SwimRingBlue), _mainCat);
+            return helpers;
         }
 
         private void BuildHud(Camera targetCamera, CatchService catchService)
@@ -519,6 +529,7 @@ namespace SplashKitty.InGame
         {
             if (_skins.Length <= 1)
             {
+                SfxPlayer.PlayUi(SfxPlayer.Denied);
                 _hud.ShowToast("다른 고양이는 아직 준비 중이다냥!");
                 return;
             }
@@ -527,6 +538,7 @@ namespace SplashKitty.InGame
 
             _context.Data.catSkinIndex = index;
             _mainCat.SetSkin(index);
+            SfxPlayer.PlayUi(SfxPlayer.Meow);
             _hud.SetSkinIcon(_skins[index].Idle);
             _saver.MarkDirty();
         }

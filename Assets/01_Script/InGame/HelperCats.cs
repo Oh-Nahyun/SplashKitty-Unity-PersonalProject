@@ -133,6 +133,16 @@ namespace SplashKitty.InGame
         private readonly HashSet<int> _touching = new();
 
         /// <summary>
+        /// 튜브끼리 부딪혔을 때 세기(0 ~ 1)를 알리는 이벤트
+        /// </summary>
+        public event System.Action<float> Bumped;
+
+        /// <summary>
+        /// 동료 고양이가 물을 쳤을 때 알리는 이벤트
+        /// </summary>
+        public event System.Action Splashed;
+
+        /// <summary>
         /// 게임 시스템 묶음
         /// </summary>
         private GameContext _context;
@@ -252,6 +262,7 @@ namespace SplashKitty.InGame
                 float power = first.IsDashing || second.IsDashing ? DashBumpPower : IdleBumpPower;
                 first.Bump(-offset, power);
                 second.Bump(offset, power);
+                Bumped?.Invoke(power);
             }
 
             if (depth >= 1f) return;
@@ -347,6 +358,7 @@ namespace SplashKitty.InGame
         private void HandleStruck(MainCatMotion rider, Vector2 point, float radius)
         {
             rider.PlaySplash(point, radius, PawSplashStyle.PickCrown());
+            Splashed?.Invoke();
             _spawner.FindCatchablesInRadius(point, radius, _hits);
             if (_hits.Count == 0) return;
 

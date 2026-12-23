@@ -348,6 +348,7 @@ namespace SplashKitty.UI
             if (_isPaused)
             {
                 Time.timeScale = 1f;
+                SfxPlayer.StopLoop();
             }
 
             if (_context == null) return;
@@ -389,6 +390,7 @@ namespace SplashKitty.UI
             RefreshPauseIcon();
             RegisterButtons();
             CreateViews(art);
+            _root.Query<Button>().ForEach(button => button.clicked += SfxPlayer.PlayClick);
         }
 
         private void ApplyIcons(ArtCatalog art)
@@ -607,11 +609,18 @@ namespace SplashKitty.UI
             _pauseModal.style.display = modal == _pauseModal ? DisplayStyle.Flex : DisplayStyle.None;
             _modalLayer.style.display = DisplayStyle.Flex;
             SetPaused(modal == _pauseModal);
+            SfxPlayer.PlayUi(SfxPlayer.Open);
             _isCollectionDirty = true;
             MarkDirty();
         }
 
         private void CloseModal()
+        {
+            HideModal();
+            SfxPlayer.PlayUi(SfxPlayer.Close);
+        }
+
+        private void HideModal()
         {
             _modalLayer.style.display = DisplayStyle.None;
             _regionModal.style.display = DisplayStyle.None;
@@ -622,11 +631,14 @@ namespace SplashKitty.UI
 
         private void RequestRegion(RegionRow region)
         {
-            CloseModal();
-            if (region.id != _context.Regions.Current.id)
+            if (region.id == _context.Regions.Current.id)
             {
-                RegionRequested?.Invoke(region);
+                CloseModal();
+                return;
             }
+
+            HideModal();
+            RegionRequested?.Invoke(region);
         }
 
         // 열린 창이 있으면 닫고, 없으면 일시정지 창을 염
@@ -660,7 +672,7 @@ namespace SplashKitty.UI
             DisarmButton();
             if (isConfirmed)
             {
-                CloseModal();
+                HideModal();
                 action();
                 return;
             }
@@ -684,6 +696,7 @@ namespace SplashKitty.UI
         private void ToggleSound()
         {
             AudioListener.pause = !AudioListener.pause;
+            if (AudioListener.pause) SfxPlayer.StopAll();
             RefreshSoundIcon();
         }
 
@@ -701,6 +714,8 @@ namespace SplashKitty.UI
 
             _isPaused = isPaused;
             Time.timeScale = isPaused ? 0f : 1f;
+            if (isPaused) SfxPlayer.StartLoop(SfxPlayer.Purr);
+            else SfxPlayer.StopLoop();
             _pauseButton.EnableInClassList(ToolButtonOnClass, isPaused);
             RefreshPauseIcon();
         }

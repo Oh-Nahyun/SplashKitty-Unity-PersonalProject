@@ -1,7 +1,9 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
 using SplashKitty.Data;
 using SplashKitty.OutGame;
 using UnityEngine;
+using Random = UnityEngine.Random;
 
 namespace SplashKitty.InGame
 {
@@ -91,6 +93,11 @@ namespace SplashKitty.InGame
         private int _charge;
 
         /// <summary>
+        /// 파동이 터질 때 알리는 이벤트
+        /// </summary>
+        public event Action<CatchKind> Resonated;
+
+        /// <summary>
         /// 자동 찰박이 파동을 일으킬 확률 (0 ~ 1)
         /// </summary>
         private float AutoChance =>
@@ -170,6 +177,7 @@ namespace SplashKitty.InGame
         private void Burst(PendingBurst burst)
         {
             _wave.Play(burst.Position, burst.Radius);
+            Resonated?.Invoke(burst.Kind);
 
             _spawner.FindCatchablesInRadius(burst.Position, burst.Radius, _hits);
             if (_hits.Count == 0) return;

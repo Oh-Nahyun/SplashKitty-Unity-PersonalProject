@@ -63,6 +63,11 @@ namespace SplashKitty.InGame
         private const float StrikeCooldown = .09f;
 
         /// <summary>
+        /// 허탕 친 뒤 앞발을 털기 시작하는 시각 (초)
+        /// </summary>
+        private const float FlickStart = .2f;
+
+        /// <summary>
         /// 피버 중 클릭 한 번에 물장구를 이어 치는 시간 (초)
         /// </summary>
         private const float PaddleHold = .5f;
@@ -206,6 +211,12 @@ namespace SplashKitty.InGame
         private Sprite _ringFull, _ringEmpty;
 
         public event Action<Vector2, CatchKind, float> Struck;
+
+        /// <summary>
+        /// 허탕 치고 앞발을 털기 시작할 때 알리는 이벤트
+        /// </summary>
+        public event Action Flicked;
+
         public event Action<Vector2> Plunged;
         public event Action<Vector2> Surfaced;
 
@@ -217,6 +228,7 @@ namespace SplashKitty.InGame
         public Vector2 Position { get; private set; }
         public float Unit { get; private set; }
         public Rect Water { get; private set; }
+        private bool IsPaddling => _fever && (_paddle > 0 || _moving);
         public bool IsDashing => _moving || _next.HasValue;
         public bool Started { get; private set; }
         public bool IsPlunging => _plunge >= 0;
@@ -402,7 +414,9 @@ namespace SplashKitty.InGame
             float dt = Min(.08f, Time.deltaTime);
             if (dt <= 0) return;
             Layout();
+            float sinceBefore = _since;
             _since += dt;
+            if (sinceBefore <= FlickStart && _since > FlickStart && _missed && !_moving && !IsPaddling && !IsPlunging) Flicked?.Invoke();
             _joy -= dt;
             _paddle -= dt;
             TickPlunge(dt);
@@ -479,12 +493,12 @@ namespace SplashKitty.InGame
             float t = Time.time, phase = _moving ? Clamp01(_elapsed/_duration) : 0;
             float lift = Sin(phase*PI);
             float reach = _moving ? PawStrikeView.Extension(phase) : PawStrikeView.Recovery(_since);
-            bool paddling = _fever && (_paddle > 0 || _moving);
+            bool paddling = IsPaddling;
             float lean = paddling ? 0 : reach*_side;
             bool happy = paddling || IsShaking || (!_moving && _joy > 0 && _since > .075f);
             bool visible = BodyVisible;
             Vector2 body = BodyOffset(t, out float tilt);
-            float flick = !_moving && _missed && _since > .2f && _since < .68f
+            float flick = !_moving && _missed && _since > FlickStart && _since < .68f
                 ? Sin((_since-.2f)*41)*Sin((_since-.2f)*PI/.48f) : 0;
             float bump = BumpWave;
             tilt -= _bumpAway.x * bump * BumpTilt;

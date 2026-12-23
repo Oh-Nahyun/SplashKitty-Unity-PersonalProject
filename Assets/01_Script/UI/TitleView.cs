@@ -120,6 +120,7 @@ namespace SplashKitty.UI
             _signUp.clicked += () => AuthRequested?.Invoke(true);
             _logout.clicked += () => LogoutClicked?.Invoke();
             _retry.clicked += () => RetryClicked?.Invoke();
+            _root.Query<Button>().ForEach(button => button.clicked += SfxPlayer.PlayClick);
         }
 
         private void BindAuth()
@@ -225,6 +226,7 @@ namespace SplashKitty.UI
             Show(_confirmRow, signUp);
             ShowAuthError(string.Empty);
             SetAuthBusy(false);
+            if (_authLayer.resolvedStyle.display == DisplayStyle.None) SfxPlayer.PlayUi(SfxPlayer.Open);
             Show(_authLayer, true);
             _email.Focus();
         }
@@ -233,9 +235,14 @@ namespace SplashKitty.UI
         {
             _password.value = _confirm.value = string.Empty;
             Show(_authLayer, false);
+            SfxPlayer.PlayUi(SfxPlayer.Close);
         }
 
-        public void ShowAuthError(string message) => _authError.text = message;
+        public void ShowAuthError(string message)
+        {
+            _authError.text = message;
+            if (message.Length > 0) SfxPlayer.PlayUi(SfxPlayer.Denied);
+        }
 
         public void SetAuthBusy(bool isBusy)
         {
@@ -261,6 +268,7 @@ namespace SplashKitty.UI
             _dialogSecondary.text = secondary ?? string.Empty;
             Show(_dialogSecondary, secondary != null);
             Show(_dialogLayer, true);
+            SfxPlayer.PlayUi(SfxPlayer.Open);
             _dialog = new TaskCompletionSource<bool>();
             return _dialog.Task;
         }
@@ -268,6 +276,7 @@ namespace SplashKitty.UI
         private void CloseDialog(bool result)
         {
             Show(_dialogLayer, false);
+            SfxPlayer.PlayUi(SfxPlayer.Close);
             _dialog?.TrySetResult(result);
         }
 

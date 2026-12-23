@@ -29,6 +29,11 @@ namespace SplashKitty.Title
         private const float CloseGrace = 3f;
 
         /// <summary>
+        /// 게임을 켠 뒤 고양이가 인사하기까지 시간 (초)
+        /// </summary>
+        private const float GreetDelay = .8f;
+
+        /// <summary>
         /// 비밀번호 최소 길이
         /// </summary>
         private const int MinPasswordLength = 8;
@@ -110,7 +115,8 @@ namespace SplashKitty.Title
             _view = new GameObject("TitleView").AddComponent<TitleView>();
             _view.Build();
             _view.SetAlpha(1f);
-            if (intro) intro.Rise(_pond.WaterColor, _view.SetAlpha, () => { });
+            if (intro) intro.Rise(_pond.WaterColor, _view.SetAlpha, () => SfxPlayer.Play(SfxPlayer.Meow));
+            else GreetAfterDelay();
             _view.StartClicked += () =>
             {
                 if (_view.IsShown) Run(StartGameAsync);
@@ -122,6 +128,18 @@ namespace SplashKitty.Title
                 Run(token => SubmitAuthAsync(signUp, email, password, confirm, token));
 
             Run(ConnectAsync);
+        }
+
+        private async void GreetAfterDelay()
+        {
+            try
+            {
+                await Awaitable.WaitForSecondsAsync(GreetDelay, destroyCancellationToken);
+                SfxPlayer.Play(SfxPlayer.Meow);
+            }
+            catch (OperationCanceledException)
+            {
+            }
         }
 
         private void Update()
