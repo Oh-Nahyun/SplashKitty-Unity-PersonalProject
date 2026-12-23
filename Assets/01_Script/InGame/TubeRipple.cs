@@ -26,12 +26,12 @@ namespace SplashKitty.InGame
         /// <summary>
         /// 고양이 위치에서 물결 중심까지 높이 (튜브 좌표)
         /// </summary>
-        private const float Lift = 51f;
+        internal const float Lift = 51f;
 
         /// <summary>
         /// 동료용 작은 튜브에 맞춘 물결 크기 비율
         /// </summary>
-        private const float SmallTubeScale = .88f;
+        internal const float SmallTubeScale = .88f;
 
         /// <summary>
         /// 고양이마다 물결 모양이 달라지도록 씨앗을 벌리는 간격
@@ -57,11 +57,6 @@ namespace SplashKitty.InGame
         private static Material _material;
 
         /// <summary>
-        /// 셰이더가 모양을 그릴 빈 사각형
-        /// </summary>
-        private static Sprite _quad;
-
-        /// <summary>
         /// 다음 고양이가 받을 씨앗 번호
         /// </summary>
         private static int _nextSeed;
@@ -72,7 +67,7 @@ namespace SplashKitty.InGame
 
             SpriteRenderer ripple = PondArt.Layer(cat, "TubeRipple", 0);
             float scale = isSmallTube ? SmallTubeScale : 1f;
-            PondArt.Place(ripple, _quad, QuadSize.x * scale, QuadSize.y * scale);
+            PondArt.Place(ripple, PondArt.Blank, QuadSize.x * scale, QuadSize.y * scale);
             ripple.transform.localPosition = Vector3.up * Lift;
             ripple.transform.position += Vector3.forward * BackDepth;
             ripple.sharedMaterial = _material;
@@ -91,22 +86,13 @@ namespace SplashKitty.InGame
 
         private static bool Prepare()
         {
-            if (!_material)
-            {
-                Shader shader = Resources.Load<Shader>(ShaderPath);
-                if (!shader) return false;
+            if (_material) return true;
 
-                _material = new Material(shader);
-                _material.SetVector(SizeId, QuadSize);
-            }
+            Shader shader = Resources.Load<Shader>(ShaderPath);
+            if (!shader) return false;
 
-            if (!_quad)
-            {
-                Texture2D texture = Texture2D.whiteTexture;
-                _quad = Sprite.Create(texture, new Rect(0, 0, texture.width, texture.height), Vector2.one * .5f, 1, 0,
-                    SpriteMeshType.FullRect);
-            }
-
+            _material = new Material(shader);
+            _material.SetVector(SizeId, QuadSize);
             return true;
         }
     }

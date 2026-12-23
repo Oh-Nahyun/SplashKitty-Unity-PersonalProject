@@ -164,6 +164,7 @@ namespace SplashKitty.InGame
         private Material _gazeMaterial;
         private static readonly int Gaze = Shader.PropertyToID("_Gaze");
         private PawStrikeView _legs;
+        private TubeWake _wake;
         private Sprite _idle, _happy;
         private readonly SpriteRenderer[] _drops = new SpriteRenderer[4];
         private SpriteRenderer _contact;
@@ -214,6 +215,7 @@ namespace SplashKitty.InGame
         public bool Started { get; private set; }
         public bool IsPlunging => _plunge >= 0;
         public Vector2 TubeCenter => Position + Vector2.up * (TubeLift * Unit);
+        private Vector2 SurfaceCenter => Position + Vector2.up * (TubeRipple.Lift * Unit);
         public Vector2 TubeRadii => TubeHalfSize * Unit;
         public Vector2? AimPoint => _moving ? _current.point : _next.HasValue ? _next.Value.point : null;
 
@@ -262,6 +264,7 @@ namespace SplashKitty.InGame
             _legs = gameObject.AddComponent<PawStrikeView>();
             _legs.Initialize(skin, 5, PawOrder, travel);
             TubeRipple.Attach(transform, _tubeOverride);
+            _wake = gameObject.AddComponent<TubeWake>();
             _contact = PondArt.Layer(transform,"Contact",10);
             PondArt.Place(_contact, PondArt.Get("Ripple"),36,16);
             for (int i=0; i<4; i++)
@@ -379,6 +382,7 @@ namespace SplashKitty.InGame
                 * (_fever ? _feverStrikeTimeScale : 1);
             _elapsed = 0;
             _moving = true;
+            _wake.Begin(SurfaceCenter, _duration);
         }
 
         private void Update()
@@ -459,6 +463,7 @@ namespace SplashKitty.InGame
 
         private void LateUpdate()
         {
+            _wake.Tick(SurfaceCenter, _tubeOverride ? Unit * TubeRipple.SmallTubeScale : Unit, _moving, Min(.08f, Time.deltaTime));
             float t = Time.time, phase = _moving ? Clamp01(_elapsed/_duration) : 0;
             float lift = Sin(phase*PI);
             float reach = _moving ? PawStrikeView.Extension(phase) : PawStrikeView.Recovery(_since);

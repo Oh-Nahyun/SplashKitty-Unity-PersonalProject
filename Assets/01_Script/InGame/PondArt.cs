@@ -8,6 +8,23 @@ namespace SplashKitty.InGame
     {
         private static readonly Dictionary<string, Sprite> Cache = new();
 
+        /// <summary>
+        /// 셰이더가 모양을 그릴 빈 사각형
+        /// </summary>
+        private static Sprite _blank;
+
+        public static Sprite Blank
+        {
+            get
+            {
+                if (_blank) return _blank;
+                Texture2D texture = Texture2D.whiteTexture;
+                _blank = Sprite.Create(texture, new Rect(0, 0, texture.width, texture.height), Vector2.one * .5f, 1, 0,
+                    SpriteMeshType.FullRect);
+                return _blank;
+            }
+        }
+
         public static Sprite Get(string name, int frame = -1)
         {
             string key = frame < 0 ? name : name + ":" + frame;
