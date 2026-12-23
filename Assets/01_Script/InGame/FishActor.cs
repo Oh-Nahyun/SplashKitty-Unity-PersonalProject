@@ -72,6 +72,16 @@ namespace SplashKitty.InGame
         private const string GoldenKey = "fish_golden";
 
         /// <summary>
+        /// 황금 물고기 기본 크기 배율, 크기 등급 배율에 곱함
+        /// </summary>
+        private const float GoldenScale = 1.13f;
+
+        /// <summary>
+        /// 크기 배율 1일 때 몸길이의 절반 (MainCatMotion.Unit 배수)
+        /// </summary>
+        private const float HalfLength = 30f;
+
+        /// <summary>
         /// 무리 중심이 앞이나 뒤에 있을 때 속도를 맞추는 정도
         /// </summary>
         private const float FlockSpeedMatch = .3f;
@@ -199,7 +209,6 @@ namespace SplashKitty.InGame
         private SpriteRenderer _body, _tail, _shade, _shadeTail, _wake, _glow;
         private string _key;
         private Look _look;
-        private bool _golden;
         private Gait _gait;
         private float _effort = 1;
         private int _cycle;
@@ -249,6 +258,16 @@ namespace SplashKitty.InGame
         /// </summary>
         public Vector2 Direction => new(Cos(_heading),-Sin(_heading));
         public int SizeIndex { get; private set; }
+
+        /// <summary>
+        /// 화면에 그리는 크기 배율, 크기 등급과 개체 차이를 함께 반영
+        /// </summary>
+        public float Scale { get; private set; } = 1;
+
+        /// <summary>
+        /// 큰 물고기가 몸집만큼 더 쉽게 맞도록 잡기 반경에 더하는 거리 (월드 좌표), 배율 1 이하는 0
+        /// </summary>
+        public float CatchReach => Max(0,Scale-1)*HalfLength*_cat.Unit;
         public bool IsCatchable => _state == State.Swimming;
         public int Generation { get; private set; }
 
@@ -304,7 +323,7 @@ namespace SplashKitty.InGame
             }
         }
 
-        public void Spawn(FishRow fish, int sizeIndex, int rarityRank, Color? glow, Vector2 position, float lifetime,
+        public void Spawn(FishRow fish, int sizeIndex, float sizeScale, int rarityRank, Color? glow, Vector2 position, float lifetime,
             MainCatMotion cat, float randomA, float randomB)
         {
             Generation++;
@@ -313,7 +332,7 @@ namespace SplashKitty.InGame
             _cat = cat;
             _key = Looks.ContainsKey(fish.spriteKey) ? fish.spriteKey : "fish_pink";
             _look = Looks[_key];
-            _golden = _key == GoldenKey;
+            Scale = sizeScale*(_key == GoldenKey ? GoldenScale : 1);
             _glint.Setup(rarityRank,randomA,60*_look.Crop.y/_look.Crop.x);
             _gait = Gaits[_look.Motion];
             _bend = _look.Motion == FishMotion.Serpentine && BendMaterial() != null;
@@ -354,7 +373,7 @@ namespace SplashKitty.InGame
                 Vector2 pos = Vector2.Lerp(_from,end+Vector2.up*(27*u),k);
                 pos += new Vector2(Sin(k*PI)*42*_sign,4*k*(1-k)*_height)*u;
                 transform.SetPositionAndRotation(pos,PondArt.Rotation(_heading+_sign*k*4.8f));
-                transform.localScale = Vector3.one*(u*(1-k*k));
+                transform.localScale = Vector3.one*(u*Scale*(1-k*k));
                 _tail.transform.localRotation = PondArt.Rotation(.26f*Sin(_phase+k*9));
                 if (_bend) ApplyBend(_phase+k*9,0);
                 return k < 1;
@@ -371,7 +390,7 @@ namespace SplashKitty.InGame
             float stroke = Lerp(1,Clamp(_effort,.25f,2f),_gait.BeatEffort);
             _phase += dt*_look.Beat*(idle?.76f:1)*(1+.14f*Sin(beat))*stroke;
             float alpha = _state == State.Leaving ? Clamp01(1-_timer/.4f) : 1;
-            float size = (_golden ? 1.13f : .84f+_seed*.022f)*Min(1,_age*3+.28f);
+            float size = Scale*Min(1,_age*3+.28f);
             transform.localScale = Vector3.one*(u*size);
             transform.rotation = PondArt.Rotation(_heading+_gait.BodyAmp*Sin(_phase-.85f));
             float sweep = _gait.TailAmp*Sin(_phase)+Clamp(Wrap(_tailHeading-_heading),-.32f,.32f);
@@ -380,7 +399,7 @@ namespace SplashKitty.InGame
             _body.color = _tail.color = new Color(Tint.r,Tint.g,Tint.b,alpha);
             _glow.color = _halo*new Color(1,1,1,alpha);
             float depth = 1+.16f*Sin(Time.time*1.1f+_seed);
-            Vector3 shadow = new Vector3(-6,-9,0)*(depth*u);
+            Vector3 shadow = new Vector3(-6,-9,0)*(depth*u*size);
             _shade.transform.position = _shadeTail.transform.position = _body.transform.position+shadow;
             _shade.color = _shadeTail.color = new Color(.024f,.306f,.376f,.24f/depth*alpha);
             float wave = Repeat(Time.time*.39f+_seed,1);

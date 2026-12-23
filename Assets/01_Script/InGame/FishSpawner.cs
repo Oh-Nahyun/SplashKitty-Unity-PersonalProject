@@ -67,6 +67,11 @@ namespace SplashKitty.InGame
         private const float SchoolSpeedJitter = 0.3f;
 
         /// <summary>
+        /// 같은 크기 등급 안에서 개체마다 크기가 달라지는 정도 (± 비율)
+        /// </summary>
+        private const float SizeJitter = 0.05f;
+
+        /// <summary>
         /// 한 자리에서 함께 등장하는 최대 물고기 수 (무리 / 느슨 / 혼자), 넘치면 다른 자리에 나눔
         /// </summary>
         private const int SchoolGroup = 5;
@@ -283,15 +288,13 @@ namespace SplashKitty.InGame
 
         public void FindCatchablesInRadius(Vector2 point, float radius, List<FishActor> results)
         {
-            float radiusSqr = radius * radius;
-
             results.Clear();
             foreach (FishActor fish in _active)
             {
                 Vector2 delta = (Vector2)fish.transform.position - point;
                 delta.y *= 1.12f;
-                float distanceSqr = delta.sqrMagnitude;
-                if (fish.IsCatchable && distanceSqr <= radiusSqr)
+                float reach = radius + fish.CatchReach;
+                if (fish.IsCatchable && delta.sqrMagnitude <= reach * reach)
                 {
                     results.Add(fish);
                 }
@@ -410,7 +413,8 @@ namespace SplashKitty.InGame
                     float distance = gap.magnitude;
                     // Only fish that spawned together flock, so separate schools of one species stay apart.
                     bool flockmates = a.Social != FishSocial.Solitary && a.GroupId == b.GroupId;
-                    float radius = unit * (!flockmates ? SeparationRadius
+                    // Bigger fish keep more room, smaller ones swim closer together.
+                    float radius = unit * (a.Scale + b.Scale) * .5f * (!flockmates ? SeparationRadius
                         : a.Social == FishSocial.School ? SchoolSeparationRadius : LooseSeparationRadius);
 
                     if (distance < radius)
@@ -528,12 +532,13 @@ namespace SplashKitty.InGame
         private void SpawnFish(FishRow row, Vector2 position, float headingRandom, float speedRandom, int groupId)
         {
             int sizeIndex = _roller.RollSizeIndex();
+            float sizeScale = _context.Tables.SizeGrades[sizeIndex].visualScale * (1f + Jitter(SizeJitter));
             RarityRow rarity = _context.Tables.GetRarity(row.rarityId);
             FishActor fish = _pool.Get();
 
             fish.Tint = _tint;
             fish.GroupId = groupId;
-            fish.Spawn(row, sizeIndex, rarity.rank, GetGlowColor(rarity),
+            fish.Spawn(row, sizeIndex, sizeScale, rarity.rank, GetGlowColor(rarity),
                 position, _lifetime, _cat, headingRandom, speedRandom);
             _active.Add(fish);
         }
