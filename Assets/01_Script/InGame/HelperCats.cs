@@ -148,11 +148,6 @@ namespace SplashKitty.InGame
         private CatchService _catchService;
 
         /// <summary>
-        /// 물보라 효과
-        /// </summary>
-        private SplashEffects _splashes;
-
-        /// <summary>
         /// 연못 영역
         /// </summary>
         private PondArea _pond;
@@ -286,7 +281,7 @@ namespace SplashKitty.InGame
         }
 
         public void Initialize(GameContext context, FishSpawner spawner, CatchService catchService,
-            SplashEffects splashes, PondArea pond, Rect bounds, CatSkin[] skins,
+            PondArea pond, Rect bounds, CatSkin[] skins,
             Sprite ringSprite, MainCatMotion mainCat)
         {
             _mainCat = mainCat;
@@ -295,7 +290,6 @@ namespace SplashKitty.InGame
             _context = context;
             _spawner = spawner;
             _catchService = catchService;
-            _splashes = splashes;
             _pond = pond;
             _bounds = bounds;
             _skins = skins;
@@ -352,7 +346,7 @@ namespace SplashKitty.InGame
 
         private void HandleStruck(MainCatMotion rider, Vector2 point, float radius)
         {
-            _splashes.PlayPawSplash(point, radius);
+            rider.PlaySplash(point, radius, PawSplashStyle.PickCrown());
             _spawner.FindCatchablesInRadius(point, radius, _hits);
             if (_hits.Count == 0) return;
 

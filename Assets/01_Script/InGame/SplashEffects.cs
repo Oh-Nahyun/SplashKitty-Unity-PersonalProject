@@ -8,16 +8,9 @@ namespace SplashKitty.InGame
         private enum Kind
         {
             /// <summary>
-            /// 찰박 가시 물보라
+            /// 공명 가시 물보라
             /// </summary>
             Burst,
-            Drop,
-            Impact,
-
-            /// <summary>
-            /// 찰박 물결
-            /// </summary>
-            Ripple,
 
             /// <summary>
             /// 공명 금빛 고리
@@ -71,25 +64,12 @@ namespace SplashKitty.InGame
             /// 재생 중 여부
             /// </summary>
             public bool IsActive;
-            public Vector2 Origin, Velocity;
-            public float Gravity;
         }
 
         /// <summary>
         /// 효과 렌더러 풀 크기
         /// </summary>
         private const int PoolSize = 192;
-
-        /// <summary>
-        /// 찰박 물보라 재생 시간 (초)
-        /// </summary>
-        private const float PawBurstDuration = .65f;
-
-        /// <summary>
-        /// 찰박 물결 재생 시간 (초)
-        /// </summary>
-        private const float PawRippleDuration = 1.28f;
-
 
         /// <summary>
         /// 대시 출발 물결 크기 (유닛)
@@ -180,11 +160,6 @@ namespace SplashKitty.InGame
         private const float AmbientRippleAlpha = 0.35f;
 
         /// <summary>
-        /// 찰박 물결 최대 알파
-        /// </summary>
-        private const float RippleAlpha = 0.85f;
-
-        /// <summary>
         /// 공명 파동 최대 알파
         /// </summary>
         private const float EchoWaveAlpha = 0.8f;
@@ -205,7 +180,7 @@ namespace SplashKitty.InGame
         private const int EchoRingOrder = 12;
 
         /// <summary>
-        /// 찰박 물결, 공명 파동 정렬 순서 (물 표현 레이어 위 수면)
+        /// 공명 파동 정렬 순서 (물 표현 레이어 위 수면)
         /// </summary>
         private const int WaveOrder = 5;
 
@@ -215,14 +190,9 @@ namespace SplashKitty.InGame
         private const int AmbientOrder = 5;
 
         /// <summary>
-        /// 찰박 물보라 색
+        /// 공명 물보라 색
         /// </summary>
         private static readonly Color SplashColor = new(0.55f, 0.95f, 1f);
-
-        /// <summary>
-        /// 찰박 물결 색
-        /// </summary>
-        private static readonly Color RippleColor = new(0.8f, 1f, 1f);
 
         /// <summary>
         /// 공명 고리 색
@@ -233,11 +203,6 @@ namespace SplashKitty.InGame
         /// 공명 파동 색
         /// </summary>
         private static readonly Color EchoPurple = new(0.72f, 0.5f, 1f);
-
-        /// <summary>
-        /// 찰박 물결 가로, 세로 비율
-        /// </summary>
-        private static readonly Vector3 RippleAspect = new(1f, 0.87f, 1f);
 
         /// <summary>
         /// 공명 파동 가로, 세로 비율
@@ -253,18 +218,12 @@ namespace SplashKitty.InGame
         /// <summary>
         /// 효과 풀
         /// </summary>
-        private readonly Sprite[] _splash = new Sprite[64];
         private readonly Effect[] _effects = new Effect[PoolSize];
 
         /// <summary>
         /// 다음에 쓸 풀 인덱스
         /// </summary>
         private int _next;
-
-        /// <summary>
-        /// 튜브 잔물결 기준이 되는 메인 고양이
-        /// </summary>
-        private MainCatMotion _cat;
 
         /// <summary>
         /// 반짝임이 생기는 월드 영역
@@ -297,32 +256,9 @@ namespace SplashKitty.InGame
             }
         }
 
-        public void Initialize(MainCatMotion cat, Rect sparkleArea)
+        public void Initialize(Rect sparkleArea)
         {
-            _cat = cat;
-            for (int i=0; i<_splash.Length; i++) _splash[i] = PondArt.Get("Splash", i);
             _sparkleArea = sparkleArea;
-        }
-
-        public void PlayPawSplash(Vector2 position, float radius)
-        {
-            float diameter = radius * 2f;
-
-            Spawn(Kind.Impact, position, diameter, PawBurstDuration, 0f);
-            Spawn(Kind.Ripple, position, diameter, PawRippleDuration, 0f);
-            Spawn(Kind.Ripple, position, diameter * .77f, PawRippleDuration, 0);
-            float u = _cat.Unit;
-            for (int i = 0; i < 24; i++)
-            {
-                float a = Random.value * Mathf.PI * 2;
-                float z = Random.Range(.45f, 1.15f) * u;
-                ref Effect drop = ref _effects[_next];
-                Spawn(Kind.Drop, position, z * Random.Range(3.4f, 8f), Random.Range(.34f,.69f), 0);
-                drop.Origin = position;
-                drop.Gravity = 310 * u;
-                drop.Velocity = z * new Vector2(Mathf.Cos(a)*Random.Range(70f,170f),
-                    Random.Range(60f,224f)-Mathf.Sin(a)*36);
-            }
         }
 
         public void PlayWake(Vector2 position) => Spawn(Kind.AmbientRipple, position, WakeSize, WakeDuration, 0f);
@@ -389,24 +325,9 @@ namespace SplashKitty.InGame
 
             switch (fx.Kind)
             {
-                case Kind.Impact:
-                    float width = fx.Size * (160f / 84f);
-                    PondArt.Place(fx.Renderer, _splash[(int)(64*t)], width, width);
-                    fx.Renderer.color = Color.white;
-                    break;
-                case Kind.Drop:
-                    fxTransform.position = fx.Origin + fx.Age * (fx.Velocity - Vector2.up * (fx.Gravity * fx.Age));
-                    fxTransform.localScale = new Vector3(1,1.45f,1)*fx.Size;
-                    fxTransform.rotation = Quaternion.Euler(0,0,fx.Velocity.x * 6);
-                    fx.Renderer.color = new Color(.68f,.96f,1,1-t*t);
-                    break;
                 case Kind.Burst:
                     fxTransform.localScale = Vector3.one * (fx.Size * Mathf.Lerp(0.45f, 1.15f, easeOut));
                     fx.Renderer.color = SplashColor.WithAlpha(1f - t * t);
-                    break;
-                case Kind.Ripple:
-                    fxTransform.localScale = RippleAspect * (fx.Size * (2.55f * Mathf.Pow(Mathf.Clamp01(t * 1.28f / 1.21f), .78f)));
-                    fx.Renderer.color = RippleColor.WithAlpha(RippleAlpha * (1f - t));
                     break;
                 case Kind.EchoRing:
                     fxTransform.localScale = Vector3.one * (fx.Size * Mathf.Lerp(0.15f, 1.05f, easeOut));
@@ -463,7 +384,6 @@ namespace SplashKitty.InGame
 
         private static Sprite GetSprite(Kind kind) => kind switch
         {
-            Kind.Drop => ProceduralSprites.Circle,
             Kind.Burst => ProceduralSprites.SpikyBurst,
             Kind.EchoRing => ProceduralSprites.Ring,
             Kind.Sparkle => ProceduralSprites.Star,
@@ -472,12 +392,9 @@ namespace SplashKitty.InGame
 
         private static int GetSortingOrder(Kind kind) => kind switch
         {
-            Kind.Impact => 10,
-            Kind.Drop => 13,
             Kind.Burst => BurstOrder,
             Kind.EchoRing => EchoRingOrder,
             Kind.EchoWave => WaveOrder,
-            Kind.Ripple => WaveOrder,
             _ => AmbientOrder,
         };
     }

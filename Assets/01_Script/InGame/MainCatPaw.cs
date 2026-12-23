@@ -64,11 +64,6 @@ namespace SplashKitty.InGame
         private CatchService _catchService;
 
         /// <summary>
-        /// 물보라 효과
-        /// </summary>
-        private SplashEffects _splashes;
-
-        /// <summary>
         /// 공명 충전기
         /// </summary>
         private EchoResonance _echo;
@@ -157,7 +152,7 @@ namespace SplashKitty.InGame
         }
 
         public void Initialize(Camera targetCamera, GameContext context, FishSpawner spawner, CatchService catchService,
-            SplashEffects splashes, EchoResonance echo, MainCatMotion rider, Func<Vector2, bool> isPointerOverUi)
+            EchoResonance echo, MainCatMotion rider, Func<Vector2, bool> isPointerOverUi)
         {
             GameTables tables = context.Tables;
 
@@ -165,7 +160,6 @@ namespace SplashKitty.InGame
             _context = context;
             _spawner = spawner;
             _catchService = catchService;
-            _splashes = splashes;
             _echo = echo;
             _rider = rider;
             _isPointerOverUi = isPointerOverUi;
@@ -178,9 +172,11 @@ namespace SplashKitty.InGame
             _rider.Surfaced += HandleSurfaced;
         }
 
-        private void HandlePlunged(Vector2 point) => _splashes.PlayPawSplash(point, PawRadius * PlungeSplashScale);
+        private void HandlePlunged(Vector2 point) => PlaySplash(point, PawRadius * PlungeSplashScale);
 
-        private void HandleSurfaced(Vector2 point) => _splashes.PlayPawSplash(point, PawRadius * SurfaceSplashScale);
+        private void HandleSurfaced(Vector2 point) => PlaySplash(point, PawRadius * SurfaceSplashScale);
+
+        private void PlaySplash(Vector2 point, float radius) => _rider.PlaySplash(point, radius, PawSplashStyle.Foamy);
 
         private bool TryReadClickPoint(out Vector2 point)
         {
@@ -224,7 +220,7 @@ namespace SplashKitty.InGame
 
         private void HandleStruck(Vector2 point, CatchKind kind, float radius)
         {
-            _splashes.PlayPawSplash(point, radius);
+            PlaySplash(point, radius);
             if (kind == CatchKind.Paw)
             {
                 _echo.OnPawSplash(point, radius);

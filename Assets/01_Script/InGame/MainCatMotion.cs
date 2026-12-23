@@ -165,6 +165,7 @@ namespace SplashKitty.InGame
         private static readonly int Gaze = Shader.PropertyToID("_Gaze");
         private PawStrikeView _legs;
         private TubeWake _wake;
+        private PawSplash _splash;
         private Sprite _idle, _happy;
         private readonly SpriteRenderer[] _drops = new SpriteRenderer[4];
         private SpriteRenderer _contact;
@@ -265,6 +266,7 @@ namespace SplashKitty.InGame
             _legs.Initialize(skin, 5, PawOrder, travel);
             TubeRipple.Attach(transform, _tubeOverride);
             _wake = gameObject.AddComponent<TubeWake>();
+            _splash = gameObject.AddComponent<PawSplash>();
             _contact = PondArt.Layer(transform,"Contact",10);
             PondArt.Place(_contact, PondArt.Get("Ripple"),36,16);
             for (int i=0; i<4; i++)
@@ -327,6 +329,11 @@ namespace SplashKitty.InGame
             if (!_rimFront) _rimFront = PondArt.Layer(transform, "TubeFront", 7);
             PondArt.Place(_rimFront, PondArt.GetLower("Ring" + skin + "Empty", RimFrontFraction), 220, 140 * RimFrontFraction);
         }
+
+        /// <summary>
+        /// 앞발로 찰박한 자리에 물보라를 냄
+        /// </summary>
+        internal void PlaySplash(Vector2 point, float radius, PawSplashStyle style) => _splash.Play(point, radius, style);
 
         public void PlayCatch()
         {
@@ -478,6 +485,7 @@ namespace SplashKitty.InGame
             tilt -= _bumpAway.x * bump * BumpTilt;
             transform.position = DepthSorted(Position) + Vector3.up * ((8*lift - 2*Sin(t*3))*Unit)
                 + (Vector3)(_bumpAway * (bump * BumpShift * Unit));
+            _splash.Tick(Min(.08f, Time.deltaTime));
             _contact.enabled = visible && (paddling || reach > .65f);
             float paddleSide = _legs.PaddleDepth(0) > _legs.PaddleDepth(1) ? -1 : 1;
             _contact.transform.localPosition = paddling
