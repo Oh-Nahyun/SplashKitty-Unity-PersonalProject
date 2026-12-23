@@ -278,6 +278,11 @@ namespace SplashKitty.UI
         {
             if (_context == null) return;
 
+            if (Input.GetKeyDown(KeyCode.Escape) && IsOpen(_modalLayer))
+            {
+                CloseModal();
+            }
+
             float dt = Time.unscaledDeltaTime;
 
             _popups.Tick(dt);
