@@ -35,6 +35,11 @@ namespace SplashKitty.UI
         private const string PendingValueClass = "collection-value--pending";
 
         /// <summary>
+        /// 희귀도 배지 USS 클래스 (뒤에 희귀도 ID)
+        /// </summary>
+        private const string RarityClassPrefix = "collection-rarity--";
+
+        /// <summary>
         /// 미발견 물고기 실루엣 색
         /// </summary>
         private static readonly Color SilhouetteColor = new(0f, 0f, 0f, 0.55f);
@@ -110,19 +115,28 @@ namespace SplashKitty.UI
         private void CreateCell(VisualElement grid, FishRow fish)
         {
             VisualElement root = AddChild(grid, new VisualElement(), "collection-cell");
-            VisualElement icon = AddChild(root, new VisualElement(), "collection-icon");
+            VisualElement portrait = AddChild(root, new VisualElement(), "collection-portrait");
+            VisualElement icon = AddChild(portrait, new VisualElement(), "collection-icon");
             VisualElement text = AddChild(root, new VisualElement(), "collection-text");
             Label name = AddChild(text, new Label(), "collection-name");
             List<Label> sizes = CreateSizeLabels(CreateRow(text, "최대 크기"));
             Label count = AddChild(CreateRow(text, "포획 수"), new Label(), "collection-value");
             Label bonus = AddChild(CreateRow(text, "가치"), new Label(), "collection-value");
 
+            CreateRarityBadge(portrait, _context.Tables.GetRarity(fish.rarityId));
             UiSprites.Apply(icon, _art, fish.spriteKey);
             _cells.Add(new CellView
             {
                 Fish = fish, Root = root, Icon = icon, Name = name,
                 Sizes = sizes, Count = count, Bonus = bonus
             });
+        }
+
+        private static void CreateRarityBadge(VisualElement parent, RarityRow rarity)
+        {
+            Label badge = AddChild(parent, new Label(rarity.name), "collection-rarity");
+
+            badge.AddToClassList(RarityClassPrefix + rarity.id);
         }
 
         private static VisualElement CreateRow(VisualElement parent, string title)

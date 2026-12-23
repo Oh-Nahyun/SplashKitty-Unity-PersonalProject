@@ -748,11 +748,17 @@
     -unity-slice-bottom: 24;
 }
 
+/* 물고기 그림과 그 아래 희귀도 배지. 아래 여백은 배지 자리 */
+.collection-portrait {
+    margin-right: 18px;
+    margin-bottom: 28px;
+    flex-shrink: 0;
+    align-items: center;
+}
+
 .collection-icon {
     width: 72px;
     height: 52px;
-    margin-right: 18px;
-    flex-shrink: 0;
     -unity-background-scale-mode: scale-to-fit;
 }
 
@@ -768,8 +774,55 @@
     margin: 0 0 4px 0;
     padding: 0;
     font-size: 20px;
-    white-space: normal;
     color: rgb(84, 56, 34);
+}
+
+/* 희귀도 배지: 종이에 물든 파스텔 배경 + 같은 계열의 진한 글씨. '가치' 줄과 같은 높이 */
+.collection-rarity {
+    position: absolute;
+    top: 67px;
+    margin: 0;
+    padding: 1px 9px 2px 9px;
+    border-radius: 10px;
+    font-size: 13px;
+    background-color: rgb(232, 222, 204);
+    color: rgb(122, 100, 78);
+}
+
+/* 일반: 회갈색 */
+.collection-rarity--common {
+    background-color: rgb(232, 222, 204);
+    color: rgb(122, 100, 78);
+}
+
+/* 고급: 연두 */
+.collection-rarity--uncommon {
+    background-color: rgb(214, 234, 192);
+    color: rgb(62, 100, 44);
+}
+
+/* 희귀: 하늘 */
+.collection-rarity--rare {
+    background-color: rgb(204, 224, 236);
+    color: rgb(48, 88, 122);
+}
+
+/* 영웅: 연보라 */
+.collection-rarity--epic {
+    background-color: rgb(226, 212, 236);
+    color: rgb(98, 64, 126);
+}
+
+/* 전설: 꿀색 */
+.collection-rarity--legendary {
+    background-color: rgb(252, 230, 170);
+    color: rgb(128, 84, 16);
+}
+
+/* 신화: 산호 분홍 */
+.collection-rarity--mythic {
+    background-color: rgb(248, 210, 208);
+    color: rgb(150, 54, 66);
 }
 
 /* 항목 이름은 얇고 연하게, 값은 굵고 진하게. 값의 시작 위치는 줄마다 같음 */
@@ -834,10 +887,16 @@
     margin-top: 0;
 }
 
-.collection-cell--unknown .collection-row {
+.collection-cell--unknown .collection-portrait {
+    margin-bottom: 0;
+}
+
+.collection-cell--unknown .collection-row,
+.collection-cell--unknown .collection-rarity {
     display: none;
 }
 
 .collection-cell--unknown .collection-name {
+    margin-bottom: 0;
     color: rgb(172, 156, 138);
 }
