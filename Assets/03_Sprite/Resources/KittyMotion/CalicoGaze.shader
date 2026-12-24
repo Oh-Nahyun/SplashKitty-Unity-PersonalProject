@@ -27,9 +27,10 @@ Shader "SplashKitty/CalicoGaze"
                 bool calico = _Gaze.z > .5;
                 float2 size = calico ? float2(578,508) : float2(571,503);
                 float2 p = i.texcoord * size;
-                float side = p.x < 289 ? -1 : 1;
-                float2 center = calico ? float2(side < 0 ? 212 : 391,189)
-                                       : float2(side < 0 ? 211 : 388,187);
+                float side = p.x < 289.0 ? -1.0 : 1.0;
+                // Keep the float literals: as ints, WebGL packs them into denormals that the GPU flushes to 0.
+                float2 center = calico ? float2(side < 0 ? 212.0 : 391.0,189.0)
+                                       : float2(side < 0 ? 211.0 : 388.0,187.0);
                 float2 delta = p - center;
                 fixed4 base = SpriteFrag(i);
                 // Convert the prototype's 400-unit face to the cropped 627px source tile.
