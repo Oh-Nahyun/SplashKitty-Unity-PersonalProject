@@ -31,26 +31,6 @@ namespace SplashKitty.UI
         private const string MaxedClass = "upgrade-card--maxed";
 
         /// <summary>
-        /// 효과 설명 한 줄 최대 폭 (한글 글자 수 기준)
-        /// </summary>
-        private const float DescLineWidth = 14.5f;
-
-        /// <summary>
-        /// 한글 대비 숫자, 기호, 공백 글자 폭 비율
-        /// </summary>
-        private const float NarrowGlyphWidth = 0.55f;
-
-        /// <summary>
-        /// 폭을 한 글자로 세는 첫 한글 음절
-        /// </summary>
-        private const char FirstHangul = '\uAC00';
-
-        /// <summary>
-        /// 효과 설명에서 수치 앞에 붙는 기호
-        /// </summary>
-        private const char StatSign = '+';
-
-        /// <summary>
         /// 게임 상태 묶음
         /// </summary>
         private readonly GameContext _context;
@@ -250,62 +230,10 @@ namespace SplashKitty.UI
             bool isAffordable = RefreshPrice(card, upgrades, status);
 
             UiText.SetIfChanged(card.Level, BuildLevelText(upgrades, row, status));
-            UiText.SetIfChanged(card.Description, BreakAtWord(description));
+            UiText.SetIfChanged(card.Description, description);
             card.Root.EnableInClassList(AffordableClass, isAffordable);
             card.Root.EnableInClassList(BreakthroughClass, status == UpgradeStatus.NeedBreakthrough);
             card.Root.EnableInClassList(MaxedClass, status == UpgradeStatus.Maxed);
-        }
-
-        private static string BreakAtWord(string text)
-        {
-            float total = GlyphWidth(text, text.Length);
-
-            if (total <= DescLineWidth) return text;
-
-            int stat = StatLabelStart(text);
-
-            if (stat > 0 && GlyphWidth(text, stat) <= DescLineWidth) return text.Remove(stat, 1).Insert(stat, "\n");
-
-            int split = -1;
-            float bestGap = float.MaxValue;
-
-            for (int i = 0; i < text.Length; i++)
-            {
-                if (text[i] != ' ') continue;
-
-                float gap = Math.Abs(GlyphWidth(text, i) * 2f - total);
-
-                if (gap < bestGap)
-                {
-                    bestGap = gap;
-                    split = i;
-                }
-            }
-
-            return split < 0 ? text : text.Remove(split, 1).Insert(split, "\n");
-        }
-
-        private static int StatLabelStart(string text)
-        {
-            int sign = text.IndexOf(StatSign);
-
-            if (sign < 2) return -1;
-
-            int labelEnd = text.LastIndexOf(' ', sign - 1);
-
-            return labelEnd < 1 ? -1 : text.LastIndexOf(' ', labelEnd - 1);
-        }
-
-        private static float GlyphWidth(string text, int count)
-        {
-            float width = 0f;
-
-            for (int i = 0; i < count; i++)
-            {
-                width += text[i] >= FirstHangul ? 1f : NarrowGlyphWidth;
-            }
-
-            return width;
         }
 
         private bool RefreshPrice(CardView card, UpgradeSystem upgrades, UpgradeStatus status)

@@ -431,7 +431,7 @@
     background-color: rgba(150, 110, 70, 0.13);
     font-size: 14px;
     color: rgb(70, 46, 26);
-    white-space: normal;
+    white-space: nowrap;
     -unity-text-align: middle-center;
 }
 
