@@ -89,6 +89,12 @@
     -unity-background-scale-mode: scale-to-fit;
 }
 
+/* 물고기 그림은 옆으로 길어 같은 칸이면 동전보다 작아 보이므로 조금 더 크게 둠 */
+.stat-pill--fish .pill-icon {
+    width: 44px;
+    height: 44px;
+}
+
 .stat-value {
     font-size: 28px;
     color: rgb(84, 56, 34);
