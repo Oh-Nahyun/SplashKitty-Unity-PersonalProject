@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>찰박냥!</title>
+    <link rel="shortcut icon" href="TemplateData/favicon.ico">
+    <link rel="preload" href="TemplateData/Jua-Loading.woff2" as="font" type="font/woff2" crossorigin>
+    <style>
+      /* 이 페이지 문구와 영문·숫자만 담은 주아. 한글 문구를 바꾸면 글꼴 파일도 다시 만들어야 함 */
+      @font-face { font-family: "Jua"; src: url("TemplateData/Jua-Loading.woff2") format("woff2"); font-display: block; }
+      html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; background: #1fa79c; }
+      #unity-canvas { display: block; width: 100%; height: 100%; outline: none; background: #1fa79c; }
+      #loading { position: absolute; left: 50%; top: 50%; width: min(280px, 60%); transform: translate(-50%, -50%);
+        color: #fffaf0; font: 18px "Jua", sans-serif; text-align: center; }
+      #loading-track { height: 14px; margin-top: 12px; border: 2px solid #fffaf0; border-radius: 9px; overflow: hidden; }
+      #loading-fill { width: 0; height: 100%; background: #f5c860; }
+      #message { position: absolute; left: 50%; top: 5%; max-width: 90%; transform: translateX(-50%); padding: 10px 16px;
+        border-radius: 8px; background: #fffaf0; color: #543822; font: 16px "Jua", sans-serif; display: none; }
+    </style>
+  </head>
+  <body>
+    <canvas id="unity-canvas" tabindex="-1"></canvas>
+    <div id="loading">연못에 물을 채우는 중이다냥...
+      <div id="loading-track"><div id="loading-fill"></div></div>
+    </div>
+    <div id="message"></div>
+    <script>
+      const canvas = document.querySelector("#unity-canvas");
+      const loading = document.querySelector("#loading");
+      const loadingFill = document.querySelector("#loading-fill");
+      const message = document.querySelector("#message");
+
+      function showError(text) {
+        loading.style.display = "none";
+        message.textContent = text;
+        message.style.display = "block";
+      }
+
+      const buildUrl = "Build";
+      const config = {
+        dataUrl: buildUrl + "/{{{ DATA_FILENAME }}}",
+        frameworkUrl: buildUrl + "/{{{ FRAMEWORK_FILENAME }}}",
+#if USE_THREADS
+        workerUrl: buildUrl + "/{{{ WORKER_FILENAME }}}",
+#endif
+#if USE_WASM
+        codeUrl: buildUrl + "/{{{ CODE_FILENAME }}}",
+#endif
+#if SYMBOLS_FILENAME
+        symbolsUrl: buildUrl + "/{{{ SYMBOLS_FILENAME }}}",
+#endif
+        streamingAssetsUrl: "StreamingAssets",
+        companyName: {{{ JSON.stringify(COMPANY_NAME) }}},
+        productName: {{{ JSON.stringify(PRODUCT_NAME) }}},
+        productVersion: {{{ JSON.stringify(PRODUCT_VERSION) }}},
+        showBanner: (text, type) => { if (type === "error") showError(text); else console.warn(text); },
+        // 저장 파일을 브라우저에 남김. 끄면 새로고침할 때 기록이 사라짐
+        autoSyncPersistentDataPath: true,
+      };
+
+      const script = document.createElement("script");
+      script.src = buildUrl + "/{{{ LOADER_FILENAME }}}";
+      script.onload = () => {
+        createUnityInstance(canvas, config, (progress) => { loadingFill.style.width = 100 * progress + "%"; })
+          .then(() => { loading.style.display = "none"; })
+          .catch((error) => showError("게임을 불러오지 못했다냥. 새로고침해달라냥!\n" + error));
+      };
+      script.onerror = () => showError("게임을 불러오지 못했다냥. 새로고침해달라냥!");
+      document.body.appendChild(script);
+    </script>
+  </body>
+</html>

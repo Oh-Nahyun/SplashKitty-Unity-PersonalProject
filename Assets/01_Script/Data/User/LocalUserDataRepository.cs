@@ -30,7 +30,7 @@ namespace SplashKitty.Data
 
         public LocalUserDataRepository(string fileName = GuestFileName)
         {
-            _savePath = Path.Combine(Application.persistentDataPath, fileName);
+            _savePath = SaveFolder.GetPath(fileName);
         }
 
         public Task<UserData> LoadAsync(CancellationToken cancellationToken)
@@ -56,7 +56,7 @@ namespace SplashKitty.Data
 
         public static void DeleteSaveFile()
         {
-            string path = Path.Combine(Application.persistentDataPath, GuestFileName);
+            string path = SaveFolder.GetPath(GuestFileName);
 
             if (File.Exists(path))
             {

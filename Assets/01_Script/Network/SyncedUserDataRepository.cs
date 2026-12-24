@@ -40,6 +40,11 @@ namespace SplashKitty.Network
         /// </summary>
         private const float RetryInterval = 30f;
 
+        /// <summary>
+        /// 서버에 올리는 최소 간격 (초). 기기 저장이 잦아도 서버 요청은 늘지 않게 함
+        /// </summary>
+        private const float UploadInterval = 30f;
+
         [Serializable]
         private class SyncMeta
         {
@@ -96,6 +101,16 @@ namespace SplashKitty.Network
         private Task _upload = Task.CompletedTask;
 
         /// <summary>
+        /// 다음 업로드를 시작할 수 있는 시각 (초)
+        /// </summary>
+        private float _nextUploadTime;
+
+        /// <summary>
+        /// 저장소를 닫는 중인지 여부 (남은 변경을 기다리지 않고 바로 올림)
+        /// </summary>
+        private bool _isClosing;
+
+        /// <summary>
         /// 동기화 상태
         /// </summary>
         public SyncState State { get; private set; } = SyncState.Online;
@@ -117,7 +132,7 @@ namespace SplashKitty.Network
 
             _service = service;
             _local = new LocalUserDataRepository($"userdata_{key}.json");
-            _metaPath = Path.Combine(Application.persistentDataPath, $"sync_{key}.json");
+            _metaPath = SaveFolder.GetPath($"sync_{key}.json");
             _meta = ReadMeta();
         }
 
@@ -175,6 +190,8 @@ namespace SplashKitty.Network
         {
             float end = Time.realtimeSinceStartup + grace;
 
+            _isClosing = true;
+
             while (!_upload.IsCompleted && State == SyncState.Online && Time.realtimeSinceStartup < end)
             {
                 await Awaitable.NextFrameAsync();
@@ -190,6 +207,8 @@ namespace SplashKitty.Network
             {
                 while (_waitingJson != null)
                 {
+                    await WaitUploadTurnAsync(token);
+
                     string json = _waitingJson;
 
                     if (!await TryUploadAsync(json, token))
@@ -198,6 +217,7 @@ namespace SplashKitty.Network
                         continue;
                     }
 
+                    _nextUploadTime = Time.realtimeSinceStartup + UploadInterval;
                     if (!ReferenceEquals(json, _waitingJson)) continue;
 
                     _waitingJson = null;
@@ -216,6 +236,15 @@ namespace SplashKitty.Network
             {
                 Debug.LogError($"[Network] 서버 저장 중 오류\n{e}");
                 SetState(SyncState.Offline);
+            }
+        }
+
+        private async Task WaitUploadTurnAsync(CancellationToken token)
+        {
+            while (!_isClosing && Time.realtimeSinceStartup < _nextUploadTime)
+            {
+                token.ThrowIfCancellationRequested();
+                await Awaitable.NextFrameAsync();
             }
         }
 

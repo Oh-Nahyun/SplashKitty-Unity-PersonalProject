@@ -35,6 +35,11 @@ namespace SplashKitty.InGame
         private const double DefaultAutosaveInterval = 30;
 
         /// <summary>
+        /// 웹의 자동 저장 주기 (초). 탭을 닫을 때는 저장할 기회가 없어 짧게 둠
+        /// </summary>
+        private const float WebAutosaveInterval = 3f;
+
+        /// <summary>
         /// HUD 기준 화면 높이 (px)
         /// </summary>
         private const float HudReferenceHeight = 1080f;
@@ -187,6 +192,7 @@ namespace SplashKitty.InGame
             _context = new GameContext(_session.Tables, _session.Data);
             float autosaveInterval = (float)_session.Tables.GetConst(GameConstKeys.AutosaveInterval, DefaultAutosaveInterval);
 
+            if (Application.platform == RuntimePlatform.WebGLPlayer) autosaveInterval = Mathf.Min(autosaveInterval, WebAutosaveInterval);
             _saver = new UserDataSaver(_session.Repository, _context.Data, autosaveInterval);
 
             BuildScene(targetCamera);
@@ -347,6 +353,15 @@ namespace SplashKitty.InGame
         private void OnApplicationPause(bool paused)
         {
             if (paused && _saver != null)
+            {
+                _saver.SaveIfDirty();
+            }
+        }
+
+        // 다른 탭이나 창으로 옮겨 간 채로 닫는 경우에 대비
+        private void OnApplicationFocus(bool focused)
+        {
+            if (!focused && _saver != null)
             {
                 _saver.SaveIfDirty();
             }

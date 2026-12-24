@@ -66,7 +66,7 @@ namespace SplashKitty.Network
         /// <summary>
         /// 캐시 파일 경로
         /// </summary>
-        private static string CachePath => Path.Combine(Application.persistentDataPath, CacheFileName);
+        private static string CachePath => SaveFolder.GetPath(CacheFileName);
 
         /// <summary>
         /// 마지막 불러오기에서 서버에 닿지 못한 이유 (닿았으면 null)
