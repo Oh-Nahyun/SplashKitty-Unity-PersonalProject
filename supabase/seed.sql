@@ -64,19 +64,19 @@ insert into public.fish ("id", "region_id", "rarity_id", "name", "color", "sprit
     ('R6_mythic', 'R6', 'mythic', '우주 고래', '#F1FAEE', 'fish_ryukin', 36);
 
 insert into public.upgrades ("id", "name", "effect_type", "effect_per_level", "scales_with_tier", "base_cost", "growth_rate", "max_level", "description_format", "icon_key", "sort_order") values
-    ('paw_power', '앞발 힘', 'CatchValue', 5, true, 15, 1.07, 400, '포획 가치 +{0}%', 'upgrade_paw_power', 1),
-    ('paw_size', '넓은 앞발', 'PawRadius', 1, false, 50, 1.12, 100, '판정 범위 +{0}%', 'upgrade_paw_size', 2),
-    ('echo_paw', '메아리 발', 'EchoChance', 0.5, false, 150, 1.13, 200, '자동 찰박 공명 확률 +{0}%', 'upgrade_echo', 3),
-    ('auto_splash', '부지런한 앞발', 'AutoSplash', 5, false, 300, 1.14, 200, '자동 찰박 속도 +{0}%', 'upgrade_auto', 4),
-    ('fish_school', '물고기 떼', 'SchoolSize', 1, false, 120, 1.3, 30, '한 무리당 물고기 수 +{0}마리', 'upgrade_school', 5),
-    ('critical_splash', '월척 예감', 'BigSizeChance', 0.1, false, 200, 1.15, 200, '큰 물고기 등장 확률 +{0}%', 'upgrade_critical', 6),
-    ('helper_hire', '동료 고양이 고용', 'HelperCount', 1, false, 500, 1.35, 30, '파란 튜브 탄 동료 +1마리', 'upgrade_helper_hire', 7),
-    ('helper_skill', '동료 숙련도', 'HelperSpeed', 3, true, 300, 1.1, 300, '자동 포획 속도 +{0}%', 'upgrade_helper_skill', 8),
-    ('pond_expand', '연못 확장', 'MaxFish', 1, false, 100, 1.25, 50, '동시 등장 물고기 수 +{0}마리', 'upgrade_pond', 9),
-    ('water_plants', '물풀 정원', 'SpawnInterval', 0.5, false, 80, 1.11, 150, '등장 간격 -{0}%', 'upgrade_plants', 10),
-    ('bait_research', '미끼 연구', 'RareWeight', 1, true, 1000, 1.14, 250, '희귀 이상 등장 가중치 +{0}%', 'upgrade_bait', 11),
-    ('fish_shop', '생선 가게', 'SellPrice', 4, true, 400, 1.09, 500, '판매가 +{0}%', 'upgrade_shop', 12),
-    ('lucky_bell', '행운의 방울', 'MythicChance', 0.5, true, 50000, 1.2, 100, '신화 등장 가중치 +{0}%', 'upgrade_bell', 13);
+    ('paw_size', '넓은 앞발', 'PawRadius', 1, false, 50, 1.12, 100, '판정 범위 +{0}%', 'upgrade_paw_size', 1),
+    ('echo_paw', '메아리 발', 'EchoChance', 0.5, false, 150, 1.13, 200, '자동 찰박 공명 확률 +{0}%', 'upgrade_echo', 2),
+    ('auto_splash', '부지런한 앞발', 'AutoSplash', 5, false, 300, 1.14, 200, '자동 찰박 속도 +{0}%', 'upgrade_auto', 3),
+    ('helper_hire', '동료 고양이 고용', 'HelperCount', 1, false, 500, 1.35, 30, '파란 튜브 탄 동료 +1마리', 'upgrade_helper_hire', 4),
+    ('helper_skill', '동료 숙련도', 'HelperSpeed', 3, true, 300, 1.1, 300, '자동 포획 속도 +{0}%', 'upgrade_helper_skill', 5),
+    ('fish_school', '물고기 떼', 'SchoolSize', 1, false, 120, 1.3, 30, '한 무리당 물고기 수 +{0}마리', 'upgrade_school', 6),
+    ('water_plants', '물풀 정원', 'SpawnInterval', 0.5, false, 80, 1.11, 150, '물고기 등장 간격 -{0}%', 'upgrade_plants', 7),
+    ('pond_expand', '연못 확장', 'MaxFish', 1, false, 100, 1.25, 50, '동시 등장 물고기 수 +{0}마리', 'upgrade_pond', 8),
+    ('bait_research', '미끼 연구', 'RareWeight', 1, true, 1000, 1.14, 250, '희귀 이상 등장 가중치 +{0}%', 'upgrade_bait', 9),
+    ('lucky_bell', '행운의 방울', 'MythicChance', 0.5, true, 50000, 1.2, 100, '신화 등장 가중치 +{0}%', 'upgrade_bell', 10),
+    ('critical_splash', '월척 예감', 'BigSizeChance', 0.1, false, 200, 1.15, 200, '큰 물고기 등장 확률 +{0}%', 'upgrade_critical', 11),
+    ('fish_shop', '생선 가게', 'SellPrice', 4, true, 400, 1.09, 500, '물고기 판매가 +{0}%', 'upgrade_shop', 12),
+    ('paw_power', '두둑한 주머니', 'CatchValue', 5, true, 15, 1.07, 400, '잡을 때 받는 코인 +{0}%', 'upgrade_paw_power', 13);
 
 insert into public.upgrade_tiers ("tier", "level_max", "cost_multiplier", "material_count", "required_prestige", "material_fish_id", "required_region_id") values
     (1, 25, 1, 0, 0, default, default),
