@@ -228,7 +228,9 @@ namespace SplashKitty.UI
             SetAuthBusy(false);
             if (_authLayer.resolvedStyle.display == DisplayStyle.None) SfxPlayer.PlayUi(SfxPlayer.Open);
             Show(_authLayer, true);
-            _email.Focus();
+
+            // 휴대폰은 칸을 직접 눌러야 키보드가 뜨는데, 미리 골라 두면 눌러도 뜨지 않음
+            if (!Application.isMobilePlatform) _email.Focus();
         }
 
         public void CloseAuth()
