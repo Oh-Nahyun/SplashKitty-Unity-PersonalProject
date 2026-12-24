@@ -740,10 +740,10 @@
     color: rgb(62, 40, 22);
 }
 
-/* 이동할 수 있는 연못: 갈색 */
+/* 이동할 수 있는 연못: 갈색. 주아는 글자가 위로 치우쳐, 이런 배지는 위 여백을 더 크게 둠 */
 .region-status {
     margin: 0;
-    padding: 3px 16px 4px 16px;
+    padding: 5px 16px 2px 16px;
     border-radius: 15px;
     font-size: 18px;
     background-color: rgb(142, 97, 55);
@@ -804,7 +804,7 @@
 /* 단계마다 노란 알약. 초록 알약은 적용 중인 보너스 전용 */
 .collection-guide-step {
     margin-left: 6px;
-    padding: 3px 10px 4px 10px;
+    padding: 4.5px 10px 2.5px 10px;
     flex-direction: row;
     align-items: center;
     border-radius: 14px;
@@ -843,7 +843,7 @@
 
 /* 완성 전: 조건 안내 */
 .collection-region-bonus {
-    padding: 4px 14px 5px 14px;
+    padding: 6px 14px 3px 14px;
     border-radius: 14px;
     background-color: rgba(126, 94, 66, 0.1);
     font-size: 16px;
@@ -889,12 +889,12 @@
     -unity-background-scale-mode: scale-to-fit;
 }
 
-/* 줄 수가 달라도 이름 높이가 같도록 위에서부터 배치 */
+/* 줄 수가 달라도 이름 높이가 같도록 위에서부터 배치. 위 여백은 '가치' 줄이 희귀도 배지와 같은 높이에 오는 값 */
 .collection-text {
     flex-grow: 1;
     flex-shrink: 1;
     align-self: flex-start;
-    margin-top: 13px;
+    margin-top: 19px;
 }
 
 .collection-name {
@@ -909,7 +909,7 @@
     position: absolute;
     top: 67px;
     margin: 0;
-    padding: 1px 9px 2px 9px;
+    padding: 2.5px 9px 0.5px 9px;
     border-radius: 10px;
     font-size: 13px;
     background-color: rgb(232, 222, 204);
@@ -993,7 +993,7 @@
     width: 22px;
     height: 22px;
     margin: 0;
-    padding: 0;
+    padding: 2px 0 0 0;
     border-radius: 11px;
     font-size: 14px;
     -unity-text-align: middle-center;
