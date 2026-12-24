@@ -565,6 +565,7 @@ namespace SplashKitty.InGame
             catchService.BindFever(_fever);
             _fever.Started += () => _mainCat.BeginFever(_fever.StrikeTimeScale, _fever.StrikeCooldown);
             _fever.Ended += _mainCat.EndFever;
+            _fever.Ended += () => catchService.HoldCombo(MainCatMotion.PlungeDuration);
             _hud.BindFever(_fever);
         }
 

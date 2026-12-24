@@ -103,6 +103,11 @@ namespace SplashKitty.InGame
         private const float PlungeEnd = PlungeRisen + .9f;
 
         /// <summary>
+        /// 피버가 끝난 뒤 물에 빠졌다 나와 다시 찰박할 수 있을 때까지 실제로 걸리는 시간 (초)
+        /// </summary>
+        public const float PlungeDuration = PlungeEnd / PlungeSpeed;
+
+        /// <summary>
         /// 빠지기 직전 튜브 구멍 속으로 미끄러져 내려간 깊이 (튜브 좌표)
         /// </summary>
         private const float SlideDepth = 30f;

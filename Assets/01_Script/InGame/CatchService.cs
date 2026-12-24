@@ -116,9 +116,14 @@ namespace SplashKitty.InGame
         private int _combo;
 
         /// <summary>
-        /// 마지막으로 연속을 기록한 시각 (초)
+        /// 이 시각까지 다시 잡으면 연속이 이어짐 (초)
         /// </summary>
-        private float _lastComboTime = float.NegativeInfinity;
+        private float _comboDeadline = float.NegativeInfinity;
+
+        /// <summary>
+        /// 찰박할 수 없는 연출 때문에 연속 시간을 멈춰 두는 끝 시각 (초)
+        /// </summary>
+        private float _comboHoldEnd = float.NegativeInfinity;
 
         /// <summary>
         /// 물고기를 한 번 이상 잡았을 때 알리는 이벤트
@@ -128,7 +133,7 @@ namespace SplashKitty.InGame
         /// <summary>
         /// 시간이 지나 끊긴 경우 0이 되는 현재 연속 수
         /// </summary>
-        private int LiveCombo => Time.time - _lastComboTime <= _comboWindow ? _combo : 0;
+        private int LiveCombo => Time.time <= _comboDeadline ? _combo : 0;
 
         public CatchService(GameContext context)
         {
@@ -142,6 +147,17 @@ namespace SplashKitty.InGame
         }
 
         public void BindFever(FeverTime fever) => _fever = fever;
+
+        /// <summary>
+        /// 찰박할 수 없는 동안 연속이 끊기지 않도록, 이어 갈 시간을 연출이 끝난 뒤부터 다시 셈
+        /// </summary>
+        public void HoldCombo(float seconds)
+        {
+            bool isAlive = LiveCombo > 0;
+
+            _comboHoldEnd = Time.time + seconds;
+            if (isAlive) RenewComboDeadline();
+        }
 
         public int CatchAll(IReadOnlyList<FishActor> fishList, Transform catcher, Vector3 effectPosition,
             CatchKind kind)
@@ -190,9 +206,11 @@ namespace SplashKitty.InGame
         private int AdvanceCombo(int caught)
         {
             _combo = LiveCombo + caught;
-            _lastComboTime = Time.time;
+            RenewComboDeadline();
             return _combo;
         }
+
+        private void RenewComboDeadline() => _comboDeadline = Mathf.Max(Time.time, _comboHoldEnd) + _comboWindow;
 
         private double PayFeverBonus(double value)
         {
