@@ -177,7 +177,7 @@ namespace SplashKitty.Title
 
         private async Task ConnectAsync(CancellationToken token)
         {
-            _view.ShowLoading("연못을 살펴보는 중이다냥…");
+            _view.ShowLoading("연못을 살펴보는 중이다냥...");
             await ClosePreviousSessionAsync();
 
             if (_server == null)
@@ -302,7 +302,7 @@ namespace SplashKitty.Title
 
         private async Task StartGameAsync(CancellationToken token)
         {
-            _view.ShowLoading("물고기를 풀어놓는 중이다냥…");
+            _view.ShowLoading("물고기를 풀어놓는 중이다냥...");
 
             GameSession session = Account != null ? await PrepareAccountOrNullAsync(token) : await PrepareGuestAsync(token);
             if (session == null)

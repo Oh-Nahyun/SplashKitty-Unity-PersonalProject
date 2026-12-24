@@ -11,6 +11,11 @@ namespace SplashKitty.UI
         private const string RuntimeThemePath = "UI/UnityDefaultRuntimeTheme";
 
         /// <summary>
+        /// 글자 설정 Resources 경로. 주아에 없는 글자(·)를 가져올 보조 폰트가 지정돼 있음
+        /// </summary>
+        private const string TextSettingsPath = "UI/RuntimeTextSettings";
+
+        /// <summary>
         /// 패널 가로 세로 맞춤 비율
         /// </summary>
         private const float PanelMatch = 0.5f;
@@ -57,6 +62,7 @@ namespace SplashKitty.UI
             settings.screenMatchMode = PanelScreenMatchMode.MatchWidthOrHeight;
             settings.match = PanelMatch;
             settings.themeStyleSheet = Resources.Load<ThemeStyleSheet>(RuntimeThemePath);
+            settings.textSettings = Resources.Load<PanelTextSettings>(TextSettingsPath);
             return settings;
         }
     }

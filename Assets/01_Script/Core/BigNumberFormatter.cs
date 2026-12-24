@@ -48,7 +48,7 @@ namespace SplashKitty.Core
         public static string Format(double value)
         {
             if (double.IsNaN(value)) return "0";
-            if (double.IsInfinity(value)) return "∞";
+            if (double.IsInfinity(value)) return "무한";
             if (value < 0) return "-" + Format(-value);
             if (value < FractionDisplayLimit) return value.ToString("0.#", CultureInfo.InvariantCulture);
             if (value < UnitStep) return Math.Floor(value).ToString("0", CultureInfo.InvariantCulture);

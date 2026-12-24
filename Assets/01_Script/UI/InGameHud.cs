@@ -445,6 +445,8 @@ namespace SplashKitty.UI
             _accountLabel = _root.Q<Label>("pause-account");
             _titleButton = _root.Q<Button>("title-button");
             _quitButton = _root.Q<Button>("quit-button");
+            // 웹 페이지는 게임이 스스로 닫을 수 없어 종료 버튼을 숨김
+            if (Application.platform == RuntimePlatform.WebGLPlayer) _quitButton.style.display = DisplayStyle.None;
         }
 
         private void RegisterButtons()
@@ -594,7 +596,7 @@ namespace SplashKitty.UI
         {
             _isDirty = false;
             RefreshStats();
-            UiText.SetIfChanged(_regionButton, _context.Regions.Current.name + "  ▾");
+            UiText.SetIfChanged(_regionButton, _context.Regions.Current.name);
             _upgradeBar.Refresh();
             RefreshOpenModal();
         }

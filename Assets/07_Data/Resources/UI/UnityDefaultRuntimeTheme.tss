@@ -1,1 +1,6 @@
 @import url("unity-theme://default");
+
+/* OS 한글 폰트를 쓸 수 없는 환경(웹)에서 물려받는 내장 폰트 */
+:root {
+    -unity-font-definition: url("/Assets/06_Font/Jua-Regular.ttf");
+}

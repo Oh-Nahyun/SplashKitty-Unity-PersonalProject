@@ -157,7 +157,7 @@ namespace SplashKitty.UI
                     else
                     {
                         SfxPlayer.PlayUi(SfxPlayer.Denied);
-                        _showMessage("코인이 부족하다냥…");
+                        _showMessage("코인이 부족하다냥...");
                     }
                     break;
 

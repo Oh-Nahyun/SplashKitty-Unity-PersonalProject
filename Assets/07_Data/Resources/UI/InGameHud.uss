@@ -59,8 +59,23 @@
 .region-pill {
     flex-shrink: 0;
     height: 48px;
-    padding: 0 22px 2px 22px;
+    padding: 1px 48px 0 22px;
     font-size: 19px;
+}
+
+.region-box {
+    flex-shrink: 0;
+    justify-content: center;
+}
+
+/* 누르면 목록이 열린다는 아래쪽 세모: 웹 글꼴(주아)에 ▾가 없어 같은 모양의 그림을 씀 */
+.region-arrow {
+    position: absolute;
+    right: 30px;
+    width: 7px;
+    height: 6.25px;
+    background-image: resource("UI/Arrow_Down");
+    translate: 0 -1px;
 }
 
 .logo {
@@ -101,15 +116,15 @@
     height: 36px;
 }
 
-/* 글꼴의 숫자가 줄 가운데보다 아래에 그려져 칸 가운데에 오도록 올림 */
+/* 주아는 글자가 줄 가운데보다 위에 그려져 칸 가운데에 오도록 내림 */
 .stat-value {
-    translate: 0 -2px;
+    translate: 0 1px;
     font-size: 28px;
     color: rgb(84, 56, 34);
 }
 
 .stat-unit {
-    translate: 0 -1px;
+    translate: 0 0.5px;
     margin-left: 6px;
     font-size: 20px;
     color: rgb(118, 88, 60);
@@ -173,7 +188,7 @@
     top: 0;
     bottom: 0;
     margin: 0;
-    padding: 0 0 2px 0;
+    padding: 2px 0 0 0;
     font-size: 20px;
     color: rgb(84, 56, 34);
     -unity-text-align: middle-center;
@@ -252,7 +267,7 @@
 
 .toast {
     min-height: 50px;
-    padding: 10px 30px 12px 30px;
+    padding: 12px 30px 10px 30px;
     background-image: resource("UI/Ink_Pill");
     -unity-slice-left: 24;
     -unity-slice-right: 24;
@@ -410,7 +425,7 @@
 .card-desc {
     height: 40px;
     margin: 5px 0 5px 0;
-    padding: 0 6px;
+    padding: 2px 6px 0 6px;
     flex-shrink: 0;
     border-radius: 6px;
     background-color: rgba(150, 110, 70, 0.13);
@@ -443,9 +458,7 @@
     -unity-background-scale-mode: scale-to-fit;
 }
 
-/* 글꼴의 숫자가 줄 가운데보다 아래에 그려져 동전과 높이가 맞도록 올림 */
 .card-price-label {
-    translate: 0 -2px;
     font-size: 17px;
     color: rgb(150, 118, 86);
 }
@@ -580,7 +593,7 @@
 .modal-close {
     height: 48px;
     margin: 0;
-    padding: 0 26px 2px 26px;
+    padding: 1px 26px 0 26px;
     border-width: 0;
     border-radius: 0;
     background-color: rgba(0, 0, 0, 0);
@@ -648,7 +661,7 @@
 .pause-choice {
     height: 66px;
     margin: 14px 0 0 0;
-    padding: 0 20px 3px 20px;
+    padding: 2px 20px 0 20px;
     font-size: 24px;
     justify-content: center;
     -unity-text-align: middle-center;

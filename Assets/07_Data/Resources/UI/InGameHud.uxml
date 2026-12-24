@@ -6,7 +6,10 @@
         <ui:VisualElement name="top-bar" class="top-bar" picking-mode="Ignore">
             <ui:VisualElement class="top-left" picking-mode="Ignore">
                 <ui:VisualElement name="logo" class="logo" picking-mode="Ignore" />
-                <ui:Button name="region-button" class="pill region-pill" text="동네 연못" />
+                <ui:VisualElement class="region-box" picking-mode="Ignore">
+                    <ui:Button name="region-button" class="pill region-pill" text="동네 연못" />
+                    <ui:VisualElement class="region-arrow" picking-mode="Ignore" />
+                </ui:VisualElement>
             </ui:VisualElement>
             <ui:VisualElement class="top-center" picking-mode="Ignore">
                 <ui:VisualElement class="pill stat-pill stat-pill--fish" picking-mode="Ignore">
