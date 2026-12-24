@@ -17,12 +17,31 @@
       #loading-fill { width: 0; height: 100%; background: #f5c860; }
       #message { position: absolute; left: 50%; top: 5%; max-width: 90%; transform: translateX(-50%); padding: 10px 16px;
         border-radius: 8px; background: #fffaf0; color: #543822; font: 16px "Jua", sans-serif; display: none; }
+      /* 휴대폰·태블릿을 세로로 들었을 때만 화면을 덮는 안내 */
+      #rotate { position: absolute; inset: 0; display: none; flex-direction: column; align-items: center; justify-content: center;
+        padding: 24px; box-sizing: border-box; background: #1fa79c; color: #fffaf0; font: 26px "Jua", sans-serif; text-align: center; }
+      #rotate p { margin: 8px 0 0; font-size: 17px; }
+      #rotate svg { width: 150px; height: 150px; margin-bottom: 20px; animation: turn 2.8s ease-in-out infinite; }
+      @keyframes turn { 0%, 25% { transform: rotate(0); } 55%, 90% { transform: rotate(90deg); } 100% { transform: rotate(0); } }
+      @media (prefers-reduced-motion: reduce) { #rotate svg { animation: none; transform: rotate(90deg); } }
+      @media (orientation: portrait) and (pointer: coarse) { #rotate { display: flex; } }
     </style>
   </head>
   <body>
     <canvas id="unity-canvas" tabindex="-1"></canvas>
     <div id="loading">연못에 물을 채우는 중이다냥...
       <div id="loading-track"><div id="loading-fill"></div></div>
+    </div>
+    <div id="rotate">
+      <svg viewBox="0 0 150 150" aria-hidden="true" stroke="#543822" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+        <path d="M44 30 L47 8 L66 22 M106 30 L103 8 L84 22" fill="#f5c860"/>
+        <rect x="42" y="20" width="66" height="116" rx="13" fill="#fffaf0"/>
+        <path d="M68 82 q3.5 5 7 0 q3.5 5 7 0" fill="none" stroke-width="3.5"/>
+        <circle cx="61" cy="70" r="4.5" fill="#543822" stroke="none"/><circle cx="89" cy="70" r="4.5" fill="#543822" stroke="none"/>
+        <path d="M68 124 h14" stroke-width="4"/>
+      </svg>
+      가로로 돌려달라냥!
+      <p>세로로는 연못이 다 안 보인다냥.</p>
     </div>
     <div id="message"></div>
     <script>
