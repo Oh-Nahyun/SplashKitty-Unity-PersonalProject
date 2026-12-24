@@ -24,6 +24,7 @@
   { "key": "helper_paw_radius", "value": 0.6 },
   { "key": "school_spread", "value": 0.7 },
   { "key": "fever_gauge_catches", "value": 30 },
+  { "key": "fever_gauge_region_step", "value": 10 },
   { "key": "fever_duration", "value": 10 },
   { "key": "fever_value_multiplier", "value": 2 },
   { "key": "fever_strike_time_scale", "value": 0.7 },

@@ -118,6 +118,7 @@ insert into public.game_const ("key", "value") values
     ('helper_paw_radius', 0.6),
     ('school_spread', 0.7),
     ('fever_gauge_catches', 30),
+    ('fever_gauge_region_step', 10),
     ('fever_duration', 10),
     ('fever_value_multiplier', 2),
     ('fever_strike_time_scale', 0.7),

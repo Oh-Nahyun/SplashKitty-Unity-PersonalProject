@@ -66,6 +66,17 @@ namespace SplashKitty.UI
         private const float FeverPulseScale = 0.025f;
 
         /// <summary>
+        /// 피버 타임이 시작될 때 무작위로 나오는 고양이 대사
+        /// </summary>
+        private static readonly string[] FeverCheers =
+        {
+            "마구마구 잡아보자냥!",
+            "물고기가 잔뜩이다냥!",
+            "앞발이 멈추지 않는다냥!",
+            "지금이 기회다냥!",
+        };
+
+        /// <summary>
         /// 등장할 때 상단 바와 카드 줄이 화면 밖에서 미끄러져 들어오는 거리 (px)
         /// </summary>
         private const float RevealSlide = 70f;
@@ -296,6 +307,16 @@ namespace SplashKitty.UI
         private float _shownFever = -1f;
 
         /// <summary>
+        /// 화면에 표시한 피버 타임까지 남은 포획 수
+        /// </summary>
+        private int _shownFeverCatches = -1;
+
+        /// <summary>
+        /// 지난 피버 타임에 나온 대사 순번
+        /// </summary>
+        private int _lastFeverCheer = -1;
+
+        /// <summary>
         /// 고양이 선택 버튼 클릭 이벤트
         /// </summary>
         public event Action SkinButtonClicked;
@@ -466,8 +487,19 @@ namespace SplashKitty.UI
             string multiplier = _fever.ValueMultiplier.ToString("0.#");
 
             _feverGauge.AddToClassList(FeverActiveClass);
-            _feverLabel.text = $"피버 타임! 포획 가치 ×{multiplier}";
-            ShowToast($"피버 타임! 포획 가치 {multiplier}배다냥!");
+            _feverLabel.text = $"피버 타임! 포획 가치 {multiplier}배다냥!";
+            ShowToast(PickFeverCheer());
+        }
+
+        // 같은 대사가 두 번 이어서 나오지 않게 지난 대사를 빼고 고름
+        private string PickFeverCheer()
+        {
+            int pick = _lastFeverCheer < 0
+                ? UnityEngine.Random.Range(0, FeverCheers.Length)
+                : (_lastFeverCheer + UnityEngine.Random.Range(1, FeverCheers.Length)) % FeverCheers.Length;
+
+            _lastFeverCheer = pick;
+            return FeverCheers[pick];
         }
 
         private void OnFeverEnded()
@@ -489,14 +521,17 @@ namespace SplashKitty.UI
             }
 
             float gauge = _fever.Gauge01;
+            int catchesLeft = _fever.CatchesLeft;
 
-            if (Mathf.Abs(gauge - _shownFever) < FeverRedrawEpsilon) return;
+            // 지역을 옮기면 채운 비율은 같아도 남은 수가 달라짐
+            if (Mathf.Abs(gauge - _shownFever) < FeverRedrawEpsilon && catchesLeft == _shownFeverCatches) return;
 
             _shownFever = gauge;
+            _shownFeverCatches = catchesLeft;
             _feverFill.style.width = Length.Percent(gauge * 100f);
             if (!_fever.IsActive)
             {
-                _feverLabel.text = $"피버 타임까지 {_fever.CatchesLeft}마리";
+                _feverLabel.text = $"피버 타임까지 {catchesLeft}마리";
             }
         }
 

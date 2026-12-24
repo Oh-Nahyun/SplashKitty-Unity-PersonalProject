@@ -127,9 +127,14 @@ namespace SplashKitty.Data
         public const string SchoolSpread = "school_spread";
 
         /// <summary>
-        /// 피버 게이지를 채우는 데 필요한 포획 수 키
+        /// 첫 지역에서 피버 게이지를 채우는 데 필요한 포획 수 키
         /// </summary>
         public const string FeverGaugeCatches = "fever_gauge_catches";
+
+        /// <summary>
+        /// 다음 지역으로 갈 때마다 피버 게이지에 더 필요한 포획 수 키
+        /// </summary>
+        public const string FeverGaugeRegionStep = "fever_gauge_region_step";
 
         /// <summary>
         /// 피버 타임 지속 시간 키
