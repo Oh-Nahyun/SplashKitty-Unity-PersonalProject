@@ -122,9 +122,9 @@ namespace SplashKitty.UI
             if (blocker == RegionLockReason.ComingSoon) return "준비 중";
             if (blocker == RegionLockReason.NeedPrestige) return $"환생 {row.requiredPrestige}회 필요";
             if (blocker == RegionLockReason.NeedPreviousRegion) return "이전 지역 필요";
-            if (blocker == RegionLockReason.NotEnoughCoins) return $"코인 {UiFormat.Coins(row.unlockCost)} 필요";
+            if (blocker == RegionLockReason.NotEnoughCoins) return $"코인 {UiFormat.Price(row.unlockCost)} 필요";
 
-            return $"코인 {UiFormat.Coins(row.unlockCost)}로 해금";
+            return $"코인 {UiFormat.Price(row.unlockCost)}로 해금";
         }
     }
 }

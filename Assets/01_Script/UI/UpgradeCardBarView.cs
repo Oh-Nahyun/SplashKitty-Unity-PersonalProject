@@ -318,11 +318,11 @@ namespace SplashKitty.UI
                 {
                     double cost = upgrades.GetLevelUpCost(row);
 
-                    SetPrice(card, UiFormat.Coins(cost), true);
+                    SetPrice(card, UiFormat.Price(cost), true);
                     return _context.Currency.CanAfford(cost);
                 }
                 case UpgradeStatus.NeedBreakthrough:
-                    SetPrice(card, "돌파 " + UiFormat.Coins(upgrades.GetBreakthroughCost(row)), true);
+                    SetPrice(card, "돌파 " + UiFormat.Price(upgrades.GetBreakthroughCost(row)), true);
                     return upgrades.GetBreakthroughBlockers(row) == BreakthroughBlocker.None;
                 default:
                     SetPrice(card, "MAX", false);

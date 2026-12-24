@@ -6,6 +6,11 @@ namespace SplashKitty.OutGame
     public class CurrencySystem
     {
         /// <summary>
+        /// 가격 비교에서 눈감아 주는 소수 계산 오차 비율 (50이 49.99…9로 저장돼도 살 수 있게)
+        /// </summary>
+        private const double PriceTolerance = 1e-7;
+
+        /// <summary>
         /// 유저 저장 데이터
         /// </summary>
         private readonly UserData _data;
@@ -34,13 +39,13 @@ namespace SplashKitty.OutGame
             Changed?.Invoke();
         }
 
-        public bool CanAfford(double amount) => _data.coins >= amount;
+        public bool CanAfford(double amount) => _data.coins >= amount * (1 - PriceTolerance);
 
         public bool TrySpend(double amount)
         {
             if (amount < 0 || !CanAfford(amount)) return false;
 
-            _data.coins -= amount;
+            _data.coins = Math.Max(0, _data.coins - amount);
             Changed?.Invoke();
             return true;
         }

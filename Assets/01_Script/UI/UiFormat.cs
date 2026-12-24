@@ -13,6 +13,14 @@ namespace SplashKitty.UI
         public static string Effect(double value) =>
             value < SmallEffectLimit ? value.ToString("0.#", CultureInfo.InvariantCulture) : BigNumberFormatter.Format(value);
 
-        public static string Coins(double value) => BigNumberFormatter.Format(value);
+        /// <summary>
+        /// 보유 코인
+        /// </summary>
+        public static string Coins(double value) => BigNumberFormatter.FormatDown(value);
+
+        /// <summary>
+        /// 가격 (보유 코인과 같아 보이면 반드시 살 수 있도록 올려서 표기)
+        /// </summary>
+        public static string Price(double value) => BigNumberFormatter.FormatUp(value);
     }
 }

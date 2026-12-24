@@ -36,6 +36,21 @@ namespace SplashKitty.Core
         private const double OneDecimalLimit = 100d;
 
         /// <summary>
+        /// 소수 첫째 자리까지 표기할 때의 표기 간격
+        /// </summary>
+        private const double FractionStep = 0.1d;
+
+        /// <summary>
+        /// 축약해서 표기할 때 가장 큰 자리 아래로 보여주는 자릿수
+        /// </summary>
+        private const double ShownDigitsBelowTop = 2d;
+
+        /// <summary>
+        /// 표기 간격에 딱 맞는 값으로 보는 소수 계산 오차
+        /// </summary>
+        private const double SnapTolerance = 1e-6;
+
+        /// <summary>
         /// 알파벳 글자 수
         /// </summary>
         private const int AlphabetCount = 26;
@@ -54,6 +69,31 @@ namespace SplashKitty.Core
             if (value < UnitStep) return Math.Floor(value).ToString("0", CultureInfo.InvariantCulture);
 
             return FormatWithSuffix(value);
+        }
+
+        /// <summary>
+        /// 실제보다 크게 보이지 않도록 내려서 표기 (보유 코인용)
+        /// </summary>
+        public static string FormatDown(double value) => Format(SnapToShownStep(value, false));
+
+        /// <summary>
+        /// 실제보다 작게 보이지 않도록 올려서 표기 (가격용)
+        /// </summary>
+        public static string FormatUp(double value) => Format(SnapToShownStep(value, true));
+
+        private static double SnapToShownStep(double value, bool isUp)
+        {
+            if (!(value > 0) || double.IsInfinity(value)) return value;
+
+            double step = value < FractionDisplayLimit
+                ? FractionStep
+                : Math.Pow(10, Math.Floor(Math.Log10(value)) - ShownDigitsBelowTop);
+            double count = value / step;
+            double nearest = Math.Round(count);
+
+            if (Math.Abs(count - nearest) > SnapTolerance) nearest = isUp ? Math.Ceiling(count) : Math.Floor(count);
+
+            return nearest * step;
         }
 
         private static string FormatWithSuffix(double value)
