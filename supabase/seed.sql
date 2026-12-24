@@ -72,9 +72,9 @@ insert into public.upgrades ("id", "name", "effect_type", "effect_per_level", "s
     ('fish_school', '물고기 떼', 'SchoolSize', 1, false, 120, 1.3, 30, '한 무리당 물고기 수 +{0}마리', 'upgrade_school', 6),
     ('water_plants', '물풀 정원', 'SpawnInterval', 0.5, false, 80, 1.11, 150, '물고기 등장 간격 -{0}%', 'upgrade_plants', 7),
     ('pond_expand', '연못 확장', 'MaxFish', 1, false, 100, 1.25, 50, '동시 등장 물고기 수 +{0}마리', 'upgrade_pond', 8),
-    ('bait_research', '미끼 연구', 'RareWeight', 1, true, 1000, 1.14, 250, '희귀 이상 등장 가중치 +{0}%', 'upgrade_bait', 9),
-    ('lucky_bell', '행운의 방울', 'MythicChance', 0.5, true, 50000, 1.2, 100, '신화 등장 가중치 +{0}%', 'upgrade_bell', 10),
-    ('critical_splash', '월척 예감', 'BigSizeChance', 0.1, false, 200, 1.15, 200, '큰 물고기 등장 확률 +{0}%', 'upgrade_critical', 11),
+    ('critical_splash', '월척 예감', 'BigSizeChance', 0.1, false, 200, 1.15, 200, '큰 물고기 등장 확률 +{0}%', 'upgrade_critical', 9),
+    ('bait_research', '미끼 연구', 'RareWeight', 1, true, 1000, 1.14, 250, '희귀 이상 등장 가중치 +{0}%', 'upgrade_bait', 10),
+    ('lucky_bell', '행운의 방울', 'MythicChance', 0.5, true, 50000, 1.2, 100, '신화 등장 가중치 +{0}%', 'upgrade_bell', 11),
     ('fish_shop', '생선 가게', 'SellPrice', 4, true, 400, 1.09, 500, '물고기 판매가 +{0}%', 'upgrade_shop', 12),
     ('paw_power', '두둑한 주머니', 'CatchValue', 5, true, 15, 1.07, 400, '잡을 때 받는 코인 +{0}%', 'upgrade_paw_power', 13);
 
