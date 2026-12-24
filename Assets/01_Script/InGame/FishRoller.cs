@@ -20,12 +20,12 @@ namespace SplashKitty.InGame
         /// <summary>
         /// 크기 보너스 중 큰 등급으로 옮기는 비율
         /// </summary>
-        private const float LargeShare = 0.8f;
+        private const float LargeShare = 1f - LargestShare;
 
         /// <summary>
-        /// 크기 보너스 중 가장 큰 등급으로 옮기는 비율
+        /// 크기 보너스 중 가장 큰 등급으로 옮기는 비율 (높이면 도감의 최대 크기가 금방 모두 왕이 됨)
         /// </summary>
-        private const float LargestShare = 0.2f;
+        private const float LargestShare = 0.005f;
 
         /// <summary>
         /// 크기 보너스를 적용하는 최소 크기 등급 수

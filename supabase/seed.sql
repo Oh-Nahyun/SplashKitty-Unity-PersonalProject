@@ -21,9 +21,9 @@ insert into public.rarities ("id", "name", "rank", "weight", "value_multiplier",
 
 insert into public.size_grades ("id", "name", "probability", "value_multiplier", "visual_scale", "sort_order") values
     ('S', '소', 70, 0.8, 0.94, 1),
-    ('M', '중', 22, 1, 1, 2),
+    ('M', '중', 22.9, 1, 1, 2),
     ('L', '대', 7, 1.5, 1.1, 3),
-    ('K', '왕', 1, 3, 1.22, 4);
+    ('K', '왕', 0.1, 3, 1.22, 4);
 
 insert into public.fish ("id", "region_id", "rarity_id", "name", "color", "sprite_key", "sort_order") values
     ('R1_common', 'R1', 'common', '송사리', '#C9D6DF', 'fish_medaka', 1),
