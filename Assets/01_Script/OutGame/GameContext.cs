@@ -93,9 +93,12 @@ namespace SplashKitty.OutGame
             SubscribeSystemChanges();
         }
 
-        public CatchResult ResolveCatch(FishRow fish, int sizeIndex)
+        /// <summary>
+        /// 잡은 물고기의 코인을 지급하고 도감, 재료에 기록 (isDirect는 직접 찰박이나 그 공명으로 잡았는지 여부)
+        /// </summary>
+        public CatchResult ResolveCatch(FishRow fish, int sizeIndex, bool isDirect)
         {
-            double value = CalculateValue(fish, sizeIndex);
+            double value = CalculateValue(fish, sizeIndex, isDirect);
             bool isNewSpecies = Collection.Register(fish.id, sizeIndex);
 
             Inventory.AddOne(fish.id);
@@ -118,11 +121,11 @@ namespace SplashKitty.OutGame
 
         private void RaiseChanged() => Changed?.Invoke();
 
-        private double CalculateValue(FishRow fish, int sizeIndex)
+        private double CalculateValue(FishRow fish, int sizeIndex, bool isDirect)
         {
             double value = CalculateBaseValue(fish, sizeIndex);
 
-            value *= ToMultiplier(Upgrades.GetEffect(UpgradeEffectType.CatchValue));
+            if (isDirect) value *= ToMultiplier(Upgrades.GetEffect(UpgradeEffectType.CatchValue));
             value *= ToMultiplier(Upgrades.GetEffect(UpgradeEffectType.SellPrice));
             value *= ToMultiplier(Collection.GetTotalBonusPercent(fish));
             return value;

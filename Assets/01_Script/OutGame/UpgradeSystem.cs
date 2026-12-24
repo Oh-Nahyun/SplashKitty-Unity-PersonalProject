@@ -7,7 +7,7 @@ namespace SplashKitty.OutGame
     public static class UpgradeEffectType
     {
         /// <summary>
-        /// 포획 가치 증가 (%)
+        /// 직접 찰박(공명 포함)으로 잡은 물고기 가치 증가 (%). 자동 찰박과 동료에게는 적용하지 않음
         /// </summary>
         public const string CatchValue = "CatchValue";
 

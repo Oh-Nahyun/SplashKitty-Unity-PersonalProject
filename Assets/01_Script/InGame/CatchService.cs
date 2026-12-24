@@ -162,13 +162,14 @@ namespace SplashKitty.InGame
         public int CatchAll(IReadOnlyList<FishActor> fishList, Transform catcher, Vector3 effectPosition,
             CatchKind kind)
         {
-            int count = SendFishToCatcher(fishList, catcher, out double total);
+            bool isDirect = kind == CatchKind.Paw || kind == CatchKind.Echo;
+            int count = SendFishToCatcher(fishList, catcher, isDirect, out double total);
             int combo = 0;
             double bonus = 0;
 
             if (count == 0) return 0;
 
-            if (kind == CatchKind.Paw || kind == CatchKind.Echo)
+            if (isDirect)
             {
                 combo = AdvanceCombo(count);
                 bonus = PayComboBonus(total, combo);
@@ -184,7 +185,7 @@ namespace SplashKitty.InGame
             return count;
         }
 
-        private int SendFishToCatcher(IReadOnlyList<FishActor> fishList, Transform catcher, out double total)
+        private int SendFishToCatcher(IReadOnlyList<FishActor> fishList, Transform catcher, bool isDirect, out double total)
         {
             int count = 0;
 
@@ -193,7 +194,7 @@ namespace SplashKitty.InGame
             {
                 if (fish == null || !fish.IsCatchable) continue;
 
-                CatchResult result = _context.ResolveCatch(fish.Fish, fish.SizeIndex);
+                CatchResult result = _context.ResolveCatch(fish.Fish, fish.SizeIndex, isDirect);
 
                 total += result.Value;
                 count++;

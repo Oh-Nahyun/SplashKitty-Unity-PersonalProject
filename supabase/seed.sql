@@ -67,7 +67,7 @@ insert into public.upgrades ("id", "name", "effect_type", "effect_per_level", "s
     ('paw_size', '넓은 앞발', 'PawRadius', 1, false, 50, 1.12, 100, '판정 범위 +{0}%', 'upgrade_paw_size', 1),
     ('echo_paw', '메아리 발', 'EchoChance', 0.5, false, 150, 1.13, 200, '자동 찰박 공명 확률 +{0}%', 'upgrade_echo', 2),
     ('auto_splash', '부지런한 앞발', 'AutoSplash', 5, false, 300, 1.14, 200, '자동 찰박 속도 +{0}%', 'upgrade_auto', 3),
-    ('paw_power', '두둑한 주머니', 'CatchValue', 5, true, 15, 1.07, 400, '잡을 때 받는 코인 +{0}%', 'upgrade_paw_power', 4),
+    ('paw_power', '두둑한 주머니', 'CatchValue', 5, true, 15, 1.07, 400, '직접 잡은 물고기 코인 +{0}%', 'upgrade_paw_power', 4),
     ('fish_shop', '생선 가게', 'SellPrice', 4, true, 400, 1.09, 500, '물고기 판매가 +{0}%', 'upgrade_shop', 5),
     ('fish_school', '물고기 떼', 'SchoolSize', 1, false, 120, 1.3, 30, '한 무리당 물고기 수 +{0}마리', 'upgrade_school', 6),
     ('water_plants', '물풀 정원', 'SpawnInterval', 0.5, false, 130, 1.11, 150, '물고기 등장 간격 -{0}%', 'upgrade_plants', 7),
