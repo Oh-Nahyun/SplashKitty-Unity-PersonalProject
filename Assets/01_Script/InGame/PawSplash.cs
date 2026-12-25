@@ -109,6 +109,16 @@ namespace SplashKitty.InGame
         private const float RingDuration = .5f;
 
         /// <summary>
+        /// 물방울을 덮는 사각형의 크기 (물방울 반지름 배율)
+        /// </summary>
+        private const float DropExtent = 3.6f;
+
+        /// <summary>
+        /// 갈래가 물막과 부드럽게 이어지느라 제 굵기보다 멀리 영향을 주는 거리 (찰박 반경 배율)
+        /// </summary>
+        private const float TongueReach = .25f;
+
+        /// <summary>
         /// 튀는 물을 그리는 사각형의 여유 (찰박 반경 배율)
         /// </summary>
         private const float AirMargin = .3f;
@@ -156,6 +166,11 @@ namespace SplashKitty.InGame
         private static Material _surfaceMaterial, _airMaterial;
 
         /// <summary>
+        /// 겹마다 셰이더에 값을 넘기는 상자. 그릴 때마다 모두 새로 채우므로 모든 물보라가 함께 씀
+        /// </summary>
+        private static MaterialPropertyBlock _surfaceBlock, _airBlock;
+
+        /// <summary>
         /// 찰박 한 번이 남기는 물보라
         /// </summary>
         private sealed class Splash
@@ -169,19 +184,14 @@ namespace SplashKitty.InGame
             public bool IsActive;
 
             /// <summary>
-            /// 갈래와 물방울이 시작하는 각도 (rad)
+            /// 갈래마다 뻗는 방향(xy)과 높이를 정하는 무작위 값(z)
             /// </summary>
-            public float Spin;
+            public readonly Vector3[] Tongues = new Vector3[MaxTongues];
 
             /// <summary>
-            /// 갈래마다 다른 무작위 값 (x: 각도, y: 높이)
+            /// 물방울마다 날아가는 길
             /// </summary>
-            public readonly Vector2[] Tongues = new Vector2[MaxTongues];
-
-            /// <summary>
-            /// 물방울마다 다른 무작위 값 (x: 각도와 크기, y: 높이와 수명, z: 거리)
-            /// </summary>
-            public readonly Vector3[] Drops = new Vector3[MaxDrops];
+            public readonly DropPath[] Drops = new DropPath[MaxDrops];
         }
 
         /// <summary>
@@ -189,28 +199,28 @@ namespace SplashKitty.InGame
         /// </summary>
         private readonly struct DropPath
         {
-            public readonly Vector2 Direction;
-            public readonly float Reach, Height, Life;
+            public readonly Vector2 Direction, Landing;
+            public readonly float Reach, Height, Life, Size;
+            public readonly bool IsFront;
 
-            public DropPath(Splash splash, int index)
+            // random: 물방울마다 다른 무작위 값 (x: 각도와 크기, y: 높이와 수명, z: 거리)
+            public DropPath(PawSplashStyle style, int index, float spin, Vector3 random)
             {
-                Vector3 random = splash.Drops[index];
-                PawSplashStyle style = splash.Style;
-                float angle = (index * DropTurn + random.x * .09f) * Mathf.PI * 2 + splash.Spin * 2;
+                float angle = (index * DropTurn + random.x * .09f) * Mathf.PI * 2 + spin * 2;
 
                 Direction = new Vector2(Mathf.Cos(angle), Mathf.Sin(angle) * SurfaceAspect);
                 Reach = Mathf.Lerp(DropReachRange.x, DropReachRange.y, random.z) * Mathf.Lerp(1, style.Width, .6f);
                 Height = Mathf.Lerp(DropHeightRange.x, DropHeightRange.y, random.y)
                     * Mathf.Lerp(.62f, .95f, (style.Height - .45f) * 1.8f);
                 Life = Mathf.Lerp(DropLifeRange.x, DropLifeRange.y, random.y);
+                Size = style.DropSize * Mathf.Lerp(.65f, 1.25f, random.x * random.x + random.z * .3f);
+                Landing = Direction * Reach;
+                IsFront = Landing.y < FrontDropLimit;
+                if (IsFront) Height *= FrontDropHeight;
             }
-
-            public Vector2 Landing => Direction * Reach;
-            public bool IsFront => Landing.y < FrontDropLimit;
         }
 
         private readonly List<Splash> _splashes = new();
-        private MaterialPropertyBlock _block;
 
         /// <summary>
         /// 물보라를 냄. point: 찰박한 자리, radius: 찰박 반경 (월드)
@@ -225,10 +235,19 @@ namespace SplashKitty.InGame
             splash.Radius = radius;
             splash.Age = 0;
             splash.Seed = Random.Range(0f, 40f);
-            splash.Spin = Random.Range(0f, Mathf.PI * 2);
             splash.IsActive = true;
-            for (int i = 0; i < MaxTongues; i++) splash.Tongues[i] = new Vector2(Random.value, Random.value);
-            for (int i = 0; i < MaxDrops; i++) splash.Drops[i] = new Vector3(Random.value, Random.value, Random.value);
+
+            // 갈래와 물방울이 시작하는 각도 (rad)
+            float spin = Random.Range(0f, Mathf.PI * 2);
+            for (int i = 0; i < style.Tongues; i++)
+            {
+                float angle = (i + .6f * Random.value) / style.Tongues * Mathf.PI * 2 + spin;
+                splash.Tongues[i] = new Vector3(Mathf.Cos(angle), Mathf.Sin(angle), Random.value);
+            }
+            for (int i = 0; i < style.Drops; i++)
+            {
+                splash.Drops[i] = new DropPath(style, i, spin, new Vector3(Random.value, Random.value, Random.value));
+            }
         }
 
         /// <summary>
@@ -245,12 +264,9 @@ namespace SplashKitty.InGame
                 bool isAirborne = splash.Age < Mathf.Max(FrothDuration, DropLifeRange.y);
 
                 splash.Surface.enabled = splash.IsActive;
-                splash.Back.enabled = splash.Front.enabled = isAirborne;
+                splash.Front.enabled = isAirborne && DrawAir(splash, true);
+                splash.Back.enabled = isAirborne && DrawAir(splash, false);
                 if (splash.IsActive) DrawSurface(splash);
-                if (!isAirborne) continue;
-
-                DrawAir(splash, true);
-                DrawAir(splash, false);
             }
         }
 
@@ -262,7 +278,7 @@ namespace SplashKitty.InGame
 
             for (int i = 0; i < splash.Style.Drops; i++)
             {
-                DropPath path = new(splash, i);
+                ref readonly DropPath path = ref splash.Drops[i];
                 float k = (splash.Age - path.Life) / RingDuration;
                 if (k is <= 0 or >= 1) continue;
 
@@ -273,31 +289,41 @@ namespace SplashKitty.InGame
             }
 
             Place(splash.Surface, splash, Vector2.zero, new Vector2(extent, extent * SurfaceAspect) * 2, SurfaceDepth);
-            Begin(splash.Surface, splash);
-            _block.SetVectorArray(RingsId, Rings);
-            _block.SetFloat(RingCountId, count);
-            splash.Surface.SetPropertyBlock(_block);
+            Begin(_surfaceBlock, splash);
+            _surfaceBlock.SetVectorArray(RingsId, Rings);
+            _surfaceBlock.SetFloat(RingCountId, count);
+            splash.Surface.SetPropertyBlock(_surfaceBlock);
         }
 
-        private void DrawAir(Splash splash, bool isFront)
+        // 그릴 것이 없으면 false
+        private bool DrawAir(Splash splash, bool isFront)
         {
             SpriteRenderer layer = isFront ? splash.Front : splash.Back;
-            // 부서지는 물살이 퍼지는 넓이
-            Bounds area = new(Vector3.zero, new Vector3(3.2f, isFront ? 2.2f : 0));
+            Bounds area = default;
 
-            area.Encapsulate(new Vector3(0, isFront ? 0 : 1.1f));
-            Begin(layer, splash);
-            _block.SetFloat(SideId, isFront ? 1 : -1);
+            Begin(_airBlock, splash);
+            _airBlock.SetFloat(SideId, isFront ? 1 : -1);
+            bool hasDrops = AddDrops(splash, isFront, ref area);
             AddCrown(splash, isFront, ref area);
-            AddDrops(splash, isFront, ref area);
+            if (splash.Age < FrothDuration)
+            {
+                // 부서지는 물살이 퍼지는 넓이
+                area.Encapsulate(new Vector3(-1.6f, isFront ? -1.1f : 0));
+                area.Encapsulate(new Vector3(1.6f, 1.1f));
+            }
+            else if (!hasDrops)
+            {
+                return false;
+            }
             area.Expand(AirMargin);
 
             float depth = isFront ? 0 : transform.position.z - BackDepthOffset;
             Place(layer, splash, area.center, area.size, depth);
-            layer.SetPropertyBlock(_block);
+            layer.SetPropertyBlock(_airBlock);
+            return true;
         }
 
-        private void AddCrown(Splash splash, bool isFront, ref Bounds area)
+        private static void AddCrown(Splash splash, bool isFront, ref Bounds area)
         {
             PawSplashStyle style = splash.Style;
             float k = splash.Age / style.Duration;
@@ -313,73 +339,72 @@ namespace SplashKitty.InGame
                 float wall = height * CrownWall;
                 float opacity = style.Opacity * (1 - Mathf.SmoothStep(0, 1, Mathf.InverseLerp(.7f, 1, k)));
 
-                _block.SetVector(CrownId, new Vector4(radius, wall, Mathf.Lerp(1, .6f, k), opacity));
+                _airBlock.SetVector(CrownId, new Vector4(radius, wall, Mathf.Lerp(1, .6f, k), opacity));
                 area.Encapsulate(new Vector3(radius * 1.2f, isFront ? -radius * SurfaceAspect : wall + radius * SurfaceAspect * 1.2f));
                 area.Encapsulate(new Vector3(-radius * 1.2f, 0));
                 for (int i = 0; i < style.Tongues; i++)
                 {
-                    Vector2 random = splash.Tongues[i];
-                    float angle = (i + .6f * random.x) / style.Tongues * Mathf.PI * 2 + splash.Spin;
-                    Vector2 direction = new(Mathf.Cos(angle), Mathf.Sin(angle));
+                    Vector3 direction = splash.Tongues[i];
                     if (direction.y < FrontTongueLimit != isFront) continue;
 
                     Vector2 rim = new(direction.x * radius, direction.y * radius * SurfaceAspect);
-                    float reach = height * Mathf.Lerp(.65f, 1.2f, random.y) * (1 - .35f * Mathf.Clamp01(-direction.y));
+                    float reach = height * Mathf.Lerp(.65f, 1.2f, direction.z) * (1 - .35f * Mathf.Clamp01(-direction.y));
                     Vector2 root = rim * 1.08f + Vector2.up * (wall * .7f);
                     Vector2 tip = rim * (1.22f + .38f * k) + Vector2.up * (wall * .5f + reach);
                     Vector2 middle = (root + tip) * .5f + new Vector2(-direction.x * .05f, .02f);
 
                     Tongues[count] = new Vector4(root.x, root.y, tip.x, tip.y);
-                    TongueShapes[count] = new Vector4(middle.x, middle.y, .052f * Mathf.Lerp(.8f, 1.3f, random.y));
+                    TongueShapes[count] = new Vector4(middle.x, middle.y, .052f * Mathf.Lerp(.8f, 1.3f, direction.z),
+                        Mathf.Max(Vector2.Distance(root, middle), Vector2.Distance(tip, middle)) + TongueReach);
                     area.Encapsulate(tip);
                     count++;
                 }
             }
             else
             {
-                _block.SetVector(CrownId, Vector4.zero);
+                _airBlock.SetVector(CrownId, Vector4.zero);
             }
 
-            _block.SetVectorArray(TonguesId, Tongues);
-            _block.SetVectorArray(TongueShapesId, TongueShapes);
-            _block.SetFloat(TongueCountId, count);
+            _airBlock.SetVectorArray(TonguesId, Tongues);
+            _airBlock.SetVectorArray(TongueShapesId, TongueShapes);
+            _airBlock.SetFloat(TongueCountId, count);
         }
 
-        private void AddDrops(Splash splash, bool isFront, ref Bounds area)
+        private static bool AddDrops(Splash splash, bool isFront, ref Bounds area)
         {
             int count = 0;
 
             for (int i = 0; i < splash.Style.Drops; i++)
             {
-                DropPath path = new(splash, i);
+                ref readonly DropPath path = ref splash.Drops[i];
                 float k = splash.Age / path.Life;
                 if (k is <= .03f or >= 1 || path.IsFront != isFront) continue;
 
                 const float start = .35f;
-                float height = path.Height * (isFront ? FrontDropHeight : 1) * 4;
+                float height = path.Height * 4;
                 Vector2 place = path.Direction * Mathf.Lerp(start, path.Reach, k) + Vector2.up * (height * k * (1 - k));
                 Vector2 velocity = path.Direction * (path.Reach - start) + Vector2.up * (height * (1 - 2 * k));
-                Vector3 random = splash.Drops[i];
-                float size = splash.Style.DropSize * Mathf.Lerp(.65f, 1.25f, random.x * random.x + random.z * .3f)
-                    * Mathf.SmoothStep(0, 1, k / .16f) * (1 - .25f * k);
+                float speed = velocity.magnitude, stretch = Mathf.Clamp01(speed / 4.5f);
+                float size = path.Size * Mathf.SmoothStep(0, 1, k / .16f) * (1 - .25f * k);
+                Bounds drop = new(place, Vector3.one * (size * DropExtent));
 
-                Drops[count] = new Vector4(place.x, place.y, size, Mathf.Clamp01(velocity.magnitude / 4.5f));
-                DropDirections[count] = velocity.normalized;
-                area.Encapsulate(place);
-                count++;
+                Drops[count] = new Vector4(place.x, place.y, size, stretch);
+                DropDirections[count] = new Vector4(velocity.x / speed, velocity.y / speed,
+                    (1 + .6f * stretch) / (1 - .25f * stretch));
+                if (count++ == 0) area = drop;
+                else area.Encapsulate(drop);
             }
 
-            _block.SetVectorArray(DropsId, Drops);
-            _block.SetVectorArray(DropDirectionsId, DropDirections);
-            _block.SetFloat(DropCountId, count);
+            _airBlock.SetVectorArray(DropsId, Drops);
+            _airBlock.SetVectorArray(DropDirectionsId, DropDirections);
+            _airBlock.SetFloat(DropCountId, count);
+            return count > 0;
         }
 
-        private void Begin(SpriteRenderer layer, Splash splash)
+        private static void Begin(MaterialPropertyBlock block, Splash splash)
         {
-            _block ??= new MaterialPropertyBlock();
-            layer.GetPropertyBlock(_block);
-            _block.SetVector(OriginId, new Vector4(splash.Point.x, splash.Point.y, splash.Radius));
-            _block.SetVector(SplashId, new Vector4(splash.Age, splash.Style.Foam, splash.Seed));
+            block.SetVector(OriginId, new Vector4(splash.Point.x, splash.Point.y, splash.Radius));
+            block.SetVector(SplashId, new Vector4(splash.Age, splash.Style.Foam, splash.Seed));
         }
 
         // center, size: 찰박 반경 배율. 고양이에 붙은 겹도 월드 크기와 방향이 같도록 되돌림
@@ -426,6 +451,7 @@ namespace SplashKitty.InGame
 
         private static bool Prepare()
         {
+            SplashNoise.Prepare();
             if (_surfaceMaterial && _airMaterial) return true;
 
             Shader surface = Resources.Load<Shader>(SurfaceShaderPath);
@@ -434,6 +460,8 @@ namespace SplashKitty.InGame
 
             _surfaceMaterial = new Material(surface);
             _airMaterial = new Material(air);
+            _surfaceBlock ??= new MaterialPropertyBlock();
+            _airBlock ??= new MaterialPropertyBlock();
             return true;
         }
 

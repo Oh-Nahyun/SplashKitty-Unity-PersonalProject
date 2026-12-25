@@ -32,12 +32,12 @@ Shader "SplashKitty/PawSplashAir"
             float4 _Crown;
             // xy: 갈래가 시작하는 자리, zw: 끝
             float4 _Tongues[TONGUE_COUNT];
-            // xy: 갈래 가운데, z: 끝에 맺힌 방울 반지름
+            // xy: 갈래 가운데, z: 끝에 맺힌 방울 반지름, w: 갈래가 왕관 모양에 닿는 반지름
             float4 _TongueShapes[TONGUE_COUNT];
             float _TongueCount;
             // xy: 자리, z: 반지름, w: 늘어난 정도
             float4 _Drops[DROP_COUNT];
-            // xy: 날아가는 방향
+            // xy: 날아가는 방향, z: 뾰족하게 늘어난 배율
             float4 _DropDirections[DROP_COUNT];
             float _DropCount;
 
@@ -83,25 +83,34 @@ Shader "SplashKitty/PawSplashAir"
             }
 
             // 얇은 물막과 갈래를 합친 왕관까지의 거리. mask는 이쪽(앞 또는 뒤)에 속하는 정도
-            float Crown(float2 p, out float mask)
+            float Crown(float2 p, float soft, out float mask)
             {
                 float radius = _Crown.x, wall = _Crown.y, thin = _Crown.z;
-                float2 middle = float2(p.x, (p.y - wall * 0.5) / ASPECT);
-                float wobble = (Fbm(middle / max(length(middle), 1e-3) * 2.4 + Seed()) - 0.5) * 0.14;
-                // 물막의 아래 둘레와 위 둘레 사이에 있으면 안쪽
-                float low = length(float2(p.x, p.y / ASPECT)) - radius + wobble;
-                float high = length(float2(p.x, (p.y - wall) / ASPECT)) - radius * 1.16 + wobble * 2;
-                float nearest = min(abs(low), abs(high)) * 0.74;
-                float film = (low * high < 0 ? -nearest : nearest) - 0.034 * thin;
-
                 float tongues = 9;
                 for (int n = 0; n < (int)_TongueCount; n++)
                 {
                     float4 tongue = _Tongues[n], shape = _TongueShapes[n];
+                    float2 away = p - shape.xy;
+                    if (dot(away, away) > shape.w * shape.w) continue;
+
                     float stream = min(Stream(p, tongue.xy, shape.xy, 0.085 * thin, 0.044 * thin),
                         Stream(p, shape.xy, tongue.zw, 0.044 * thin, 0.036));
                     tongues = min(tongues, min(stream, length(p - tongue.zw) - shape.z));
                 }
+
+                // 물막의 아래 둘레와 위 둘레 사이에 있으면 안쪽
+                float low = length(float2(p.x, p.y / ASPECT)) - radius;
+                float high = length(float2(p.x, (p.y - wall) / ASPECT)) - radius * 1.16;
+                // 갈래가 없고 둘레가 가장 많이 일그러져도 물막이 닿지 않는 자리
+                mask = 0;
+                if (tongues > 8 && low * high > 0 && min(abs(low) - 0.07, abs(high) - 0.14) * 0.74 > soft + 0.034) return 1;
+
+                float2 middle = float2(p.x, (p.y - wall * 0.5) / ASPECT);
+                float wobble = (Fbm(middle / max(length(middle), 1e-3) * 2.4 + Seed()) - 0.5) * 0.14;
+                low += wobble;
+                high += wobble * 2;
+                float nearest = min(abs(low), abs(high)) * 0.74;
+                float film = (low * high < 0 ? -nearest : nearest) - 0.034 * thin;
 
                 mask = max(smoothstep(0.02, -0.02, (p.y - wall * 0.5) * _Side), smoothstep(0.05, -0.01, tongues));
                 return Join(film, tongues, 0.11);
@@ -114,16 +123,18 @@ Shader "SplashKitty/PawSplashAir"
                 float r = length(e);
                 float front = (0.28 + 0.92 * (1 - exp(-6.5 * t))) * lerp(1, amount, 0.4);
                 float width = lerp(0.20, 0.27, saturate(t * 2));
-                // 물살이 닿을 수 없는 자리는 무늬를 계산하지 않음
-                if (abs(r - front) > width * 2.6 + 0.375) return 0;
+                float limit = (0.5 + 0.5 * saturate(t * 1.7)) / amount;
+                // 무늬가 가장 진해도 문턱을 넘지 못하는 자리는 계산하지 않음
+                if (abs(r - front) > width * BandReach((limit - 0.53) / 1.25) + 0.375) return 0;
 
                 float ray = Fbm(e / max(r, 1e-3) * 4.4 + float2(r * 1.2, -r) + Seed());
                 float x = (r + (ray - 0.5) * 0.75 - front) / width;
-                float band = exp(-x * x * 0.5);
+                float band = exp(-x * x * 0.5) * (0.55 + ray * 0.7);
+                if (band < limit - 0.53) return 0;
+
                 float fine = Noise(e * 11 + Seed()) * 0.5 + Noise(e * 23 + Seed() + 5) * 0.5;
                 float web = abs(Fbm(e * 4.2 + Seed() + 20 + t * 0.8) - 0.5) * 2;
-                float body = band * (0.55 + ray * 0.7) + (fine - 0.5) * 0.62 - web * lerp(0.05, 0.55, saturate(t * 2.6));
-                float limit = (0.5 + 0.5 * saturate(t * 1.7)) / amount;
+                float body = band + (fine - 0.5) * 0.62 - web * lerp(0.05, 0.55, saturate(t * 2.6));
                 return (smoothstep(limit - 0.03, limit + 0.14, body) * 0.72
                     + smoothstep(limit - 0.22, limit + 0.1, body) * 0.28) * (1 - smoothstep(0.28, 0.58, t));
             }
@@ -136,14 +147,15 @@ Shader "SplashKitty/PawSplashAir"
                 {
                     float size = _Drops[n].z, stretch = _Drops[n].w;
                     float2 q = p - _Drops[n].xy, forward = _DropDirections[n].xy;
+                    float reach = (size + soft) * _DropDirections[n].z;
+                    if (dot(q, q) > reach * reach) continue;
+
                     float2 body = float2(dot(q, float2(-forward.y, forward.x)), dot(q, forward));
                     // 날아가는 쪽은 둥글고 뒤쪽은 뾰족함
                     body.y /= 1 + 0.6 * stretch;
                     body.x *= 1 + 1.1 * stretch * saturate(-body.y / size);
                     if (body.y < 0) body.y *= 1 - 0.25 * stretch;
                     float r = length(body) / size;
-                    if (r > 1.4) continue;
-
                     float inside = smoothstep(soft, -soft, (r - 1) * size);
                     float side = dot(q / size, float2(-0.6, 0.8));
                     Over(result, lerp(wet, 1, 0.35), inside * (0.15 + 0.12 * r * r * r));
@@ -166,7 +178,7 @@ Shader "SplashKitty/PawSplashAir"
                 float froth = 0;
                 float half_ = smoothstep(0.03, -0.03, p.y * _Side);
                 UNITY_BRANCH
-                if (half_ > 0) froth = Froth(p - float2(0, _Side > 0 ? 0.03 : 0.05), t, _Splash.y) * half_;
+                if (half_ > 0 && t < 0.58) froth = Froth(p - float2(0, _Side > 0 ? 0.03 : 0.05), t, _Splash.y) * half_;
 
                 // 뒤쪽은 물살 앞에 왕관이, 앞쪽은 왕관 앞에 물살이 옴
                 if (_Side < 0) Over(result, 1, froth * 0.62);
@@ -175,7 +187,7 @@ Shader "SplashKitty/PawSplashAir"
                 if (_Crown.w > 0)
                 {
                     float mask;
-                    float d = Crown(p, mask);
+                    float d = Crown(p, soft, mask);
                     float inside = smoothstep(soft, -soft, d);
                     float alpha = inside * mask * _Crown.w;
                     UNITY_BRANCH

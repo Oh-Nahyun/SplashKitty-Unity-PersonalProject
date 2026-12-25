@@ -419,6 +419,7 @@ namespace SplashKitty.InGame
 
         private static bool Prepare()
         {
+            SplashNoise.Prepare();
             if (_surfaceMaterial && _frontMaterial) return true;
 
             Shader surface = Resources.Load<Shader>(SurfaceShaderPath);
