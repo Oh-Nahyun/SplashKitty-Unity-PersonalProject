@@ -54,6 +54,11 @@ namespace SplashKitty.InGame
         private const float FrothDuration = .58f;
 
         /// <summary>
+        /// 물보라가 많이 겹쳤을 때 빨리 흩어지기 시작하는 시점 (초). 그 전의 튀어 오르는 모습은 늘 같은 속도로 보임
+        /// </summary>
+        private const float CrowdFadeStart = .4f;
+
+        /// <summary>
         /// 고양이 한 마리가 동시에 낼 수 있는 물보라 수 (넘으면 가장 오래된 것을 다시 씀)
         /// </summary>
         private const int MaxSplashes = 8;
@@ -220,6 +225,11 @@ namespace SplashKitty.InGame
             }
         }
 
+        /// <summary>
+        /// 모든 고양이의 보이는 물보라 수
+        /// </summary>
+        private static int _activeCount;
+
         private readonly List<Splash> _splashes = new();
 
         /// <summary>
@@ -235,6 +245,7 @@ namespace SplashKitty.InGame
             splash.Radius = radius;
             splash.Age = 0;
             splash.Seed = Random.Range(0f, 40f);
+            if (!splash.IsActive) _activeCount++;
             splash.IsActive = true;
 
             // 갈래와 물방울이 시작하는 각도 (rad)
@@ -259,8 +270,9 @@ namespace SplashKitty.InGame
             {
                 if (!splash.IsActive) continue;
 
-                splash.Age += deltaTime;
+                splash.Age += splash.Age < CrowdFadeStart ? deltaTime : deltaTime * WaterCrowd.FadeSpeed(_activeCount);
                 splash.IsActive = splash.Age < SurfaceDuration;
+                if (!splash.IsActive) _activeCount--;
                 bool isAirborne = splash.Age < Mathf.Max(FrothDuration, DropLifeRange.y);
 
                 splash.Surface.enabled = splash.IsActive;
@@ -469,6 +481,7 @@ namespace SplashKitty.InGame
         {
             foreach (Splash splash in _splashes)
             {
+                if (splash.IsActive) _activeCount--;
                 if (splash.Surface) Destroy(splash.Surface.gameObject);
                 if (splash.Front) Destroy(splash.Front.gameObject);
             }

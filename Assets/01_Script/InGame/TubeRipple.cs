@@ -86,6 +86,7 @@ namespace SplashKitty.InGame
 
         private static bool Prepare()
         {
+            SplashNoise.Prepare();
             if (_material) return true;
 
             Shader shader = Resources.Load<Shader>(ShaderPath);

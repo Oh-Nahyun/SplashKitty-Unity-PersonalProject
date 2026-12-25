@@ -139,8 +139,10 @@ Shader "SplashKitty/PawSplashSurface"
                 // 가장 많이 흔들린 호도 닿지 않는 자리
                 if (shape.y <= 0 || abs(r - shape.x) > 0.3 + soft) return 0;
 
-                float angle = atan2(e.y, e.x);
                 float sway = (Fbm(e / max(r, 1e-3) * 1.7 + Seed()) - 0.5) * 0.26;
+                if (abs(r - shape.x - sway) > 0.17 + soft) return 0;
+
+                float angle = atan2(e.y, e.x);
                 for (int arc = 0; arc < 4; arc++)
                 {
                     float a = Hash(float2(ring * 3.7 + arc, _Splash.z + 5.1));

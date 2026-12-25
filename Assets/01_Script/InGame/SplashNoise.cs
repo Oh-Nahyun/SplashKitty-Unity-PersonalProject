@@ -3,7 +3,7 @@ using UnityEngine;
 namespace SplashKitty.InGame
 {
     /// <summary>
-    /// 물보라와 공명 셰이더가 함께 쓰는 무늬 텍스처. 픽셀마다 하던 난수 계산을 처음 한 번만 하고 구워 둠
+    /// 물 효과(물살, 튜브 물결, 물보라, 공명) 셰이더가 함께 쓰는 무늬 텍스처. 픽셀마다 하던 난수 계산을 처음 한 번만 하고 구워 둠
     /// </summary>
     internal static class SplashNoise
     {

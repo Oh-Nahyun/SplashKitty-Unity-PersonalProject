@@ -39,7 +39,11 @@ Shader "SplashKitty/TubeRipple"
             #define INNER 72.0
             #define OUTER 192.0
 
+            // 격자점마다 난수를 구워 둔 반복 텍스처 (SplashNoise.cs)
+            #define NOISE_SIZE 256
+
             sampler2D _TubeRippleWater;
+            sampler2D _SplashNoise;
             float4 _Size;
             float _Seed;
             float _Bend;
@@ -81,8 +85,8 @@ Shader "SplashKitty/TubeRipple"
             {
                 float2 i = floor(p), f = frac(p);
                 f = f * f * f * (f * (f * 6 - 15) + 10);
-                return lerp(lerp(Hash(i), Hash(i + float2(1, 0)), f.x),
-                    lerp(Hash(i + float2(0, 1)), Hash(i + float2(1, 1)), f.x), f.y);
+                // 네 격자점의 값을 섞는 일은 텍스처의 선형 보간에 맡김
+                return tex2Dlod(_SplashNoise, float4((i + f + 0.5) / NOISE_SIZE, 0, 0)).r;
             }
 
             float Fbm(float2 p)
@@ -90,9 +94,16 @@ Shader "SplashKitty/TubeRipple"
                 return Noise(p) * 0.62 + Noise(p * 2.13 + 7.7) * 0.38;
             }
 
-            // 물결 높이. 방향마다 반지름과 세기가 달라 자로 그은 원이 되지 않음
-            float Height(float2 p, float spacing, float rough)
+            // 자리마다의 일렁임. 방향마다 반지름과 세기가 달라 자로 그은 원이 되지 않음
+            struct Ripple
             {
+                float radius, warp, strength, chop, fade;
+            };
+
+            // strength: 가까운 자리끼리는 거의 같아 가운데에서 구한 값을 넘겨받음
+            Ripple Sample(float2 p, float strength)
+            {
+                Ripple o;
                 float2 e = float2(p.x, p.y / ASPECT);
                 float r = length(e);
                 float2 dir = e / max(r, 1e-3);
@@ -100,22 +111,37 @@ Shader "SplashKitty/TubeRipple"
                 float t = _Time.y;
                 float2 flow = float2(cos(t * 0.5), sin(t * 0.5)) * 0.15;
 
-                float warp = (Fbm(dir * 1.7 + seed + flow) - 0.5) * 30 * rough
-                    + (Noise(e * 0.045 + seed - flow * 2) - 0.5) * 16 * rough;
-                float strength = 0.35 + smoothstep(0.25, 0.7, Fbm(dir * 1.5 + seed + 11 - flow));
-                float fade = smoothstep(74, 98, r) * (1 - smoothstep(112, 186, r));
-                float phase = ((r + warp) / spacing - t * 0.8) * TAU;
-                float wave = sin(phase) * 0.8 + sin(phase * 2 + 1.2) * 0.2;
-                float chop = (Noise(float2(e.x * 0.055 + t * 0.35, e.y * 0.075 - t * 0.3) + seed) - 0.5) * 1.3 * rough;
-                return (wave * strength + chop) * fade;
+                o.radius = r;
+                o.warp = (Fbm(dir * 1.7 + seed + flow) - 0.5) * 30 + (Noise(e * 0.045 + seed - flow * 2) - 0.5) * 16;
+                o.strength = strength;
+                o.chop = (Noise(float2(e.x * 0.055 + t * 0.35, e.y * 0.075 - t * 0.3) + seed) - 0.5) * 1.3;
+                o.fade = smoothstep(74, 98, r) * (1 - smoothstep(112, 186, r));
+                return o;
             }
 
-            float2 Slope(float2 p, float spacing, float rough)
+            float Strength(float2 p)
             {
-                const float gap = 1.5;
-                float h = Height(p, spacing, rough);
-                return float2(Height(p + float2(gap, 0), spacing, rough) - h,
-                    Height(p + float2(0, gap), spacing, rough) - h) / gap * spacing / TAU;
+                float2 e = float2(p.x, p.y / ASPECT);
+                float t = _Time.y;
+                return 0.35 + smoothstep(0.25, 0.7, Fbm(e / max(length(e), 1e-3) * 1.5 + _Seed * float2(7.7, 3.1) + 11
+                    - float2(cos(t * 0.5), sin(t * 0.5)) * 0.15));
+            }
+
+            // 물결 높이
+            float Height(Ripple s, float spacing, float rough)
+            {
+                float phase = ((s.radius + s.warp * rough) / spacing - _Time.y * 0.8) * TAU;
+                float wave = sin(phase) * 0.8 + sin(phase * 2 + 1.2) * 0.2;
+                return (wave * s.strength + s.chop * rough) * s.fade;
+            }
+
+            // 일렁임은 세 자리에서 한 번씩만 구하고, 굵기가 다른 두 물결이 함께 씀
+            #define GAP 1.5
+
+            float2 Slope(Ripple center, Ripple right, Ripple up, float spacing, float rough)
+            {
+                float h = Height(center, spacing, rough);
+                return float2(Height(right, spacing, rough) - h, Height(up, spacing, rough) - h) / GAP * spacing / TAU;
             }
 
             // 끝이 가늘어지는 반투명한 호 여러 가닥이 퍼지며 옅어짐
@@ -128,6 +154,9 @@ Shader "SplashKitty/TubeRipple"
                     float k = frac(cycle);
                     float id = floor(cycle) * 4 + ring + _Seed;
                     float life = smoothstep(0, 0.15, k) * (1 - smoothstep(0.55, 1, k));
+                    // 가장 많이 흔들린 호(가닥 4.5, 휨 5, 굵기 5)도 닿지 않는 자리
+                    if (life <= 0 || abs(r - 84 - 88 * k - sway) > 15 + soft) continue;
+
                     float turn = id * 1.9 + t * 0.10 * (ring % 2 ? 1 : -1);
                     for (int arc = 0; arc < 4; arc++)
                     {
@@ -153,16 +182,20 @@ Shader "SplashKitty/TubeRipple"
                 // 튜브 좌표 1만큼이 화면에서 차지하는 크기
                 float2 perUnit = float2(ddx(grab.x) / ddx(p.x), ddy(grab.y) / ddy(p.y));
                 float soft = max(fwidth(r), 0.6);
-                clip(min(r - INNER, OUTER - r));
+                // 튜브에 가린 안쪽과 물결이 닿지 않는 바깥은 계산하지 않음
+                if (r <= INNER || r >= OUTER) return 0;
 
                 // 튜브 바로 옆이 가장 진하고, 멀어질수록 투명해짐
                 float cover = smoothstep(INNER, 84, r) * pow(saturate((OUTER - r) / (OUTER - 88)), _Falloff);
 
                 // 물 아래는 완만한 물결로만 굽혀, 지나가는 물고기가 꺾여 보이지 않게 함
-                float2 bend = -Slope(p, 46, 0.45) * _Bend * cover;
+                float strength = Strength(p);
+                Ripple center = Sample(p, strength), right = Sample(p + float2(GAP, 0), strength),
+                    up = Sample(p + float2(0, GAP), strength);
+                float2 bend = -Slope(center, right, up, 46, 0.45) * _Bend * cover;
                 float3 color = tex2Dlod(_TubeRippleWater, float4(grab + bend * perUnit, 0, 0)).rgb;
 
-                float2 slope = Slope(p, 30, 1);
+                float2 slope = Slope(center, right, up, 30, 1);
                 float light = dot(slope, normalize(float2(0.45, -1)));
                 // 연못마다 물색이 달라도 어울리도록 물색에서 밝기만 바꿈
                 float3 bright = saturate(color * 1.18 + 0.26);

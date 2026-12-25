@@ -107,6 +107,7 @@ namespace SplashKitty.InGame
         private static readonly int HeadId = Shader.PropertyToID("_Head");
         private static readonly int DashId = Shader.PropertyToID("_Dash");
         private static readonly int DropletsId = Shader.PropertyToID("_Droplets");
+        private static readonly int DropletCountId = Shader.PropertyToID("_DropletCount");
         private static readonly int SweepPathId = Shader.PropertyToID("_SweepPath");
         private static readonly int SweepShapeId = Shader.PropertyToID("_SweepShape");
         private static readonly int SweepCountId = Shader.PropertyToID("_SweepCount");
@@ -203,7 +204,8 @@ namespace SplashKitty.InGame
             {
                 if (!trail.Renderer.enabled) continue;
 
-                trail.Age += deltaTime;
+                // 도착한 뒤에는 물살이 많이 겹칠수록 빨리 흩어짐
+                trail.Age += trail.Age < trail.Duration ? deltaTime : deltaTime * WaterCrowd.FadeSpeed(Visible.Count);
                 trail.Unit = unit;
                 if (trail.Age < trail.Duration + FadeTime) Draw(trail);
                 else Hide(trail);
@@ -238,7 +240,7 @@ namespace SplashKitty.InGame
             _block.SetVector(OriginId, new Vector4(trail.Start.x, trail.Start.y, unit));
             _block.SetVector(HeadId, surface);
             _block.SetVector(DashId, new Vector4(trail.Age, trail.Duration, trail.Seed));
-            PlaceDroplets(trail, length);
+            _block.SetFloat(DropletCountId, PlaceDroplets(trail, length));
             _block.SetVectorArray(DropletsId, Droplets);
             _block.SetFloat(SweepCountId, CollectSweeps(trail));
             _block.SetVectorArray(SweepPathId, SweepPaths);
@@ -270,8 +272,12 @@ namespace SplashKitty.InGame
             return count;
         }
 
-        private static void PlaceDroplets(Trail trail, float length)
+        /// <summary>
+        /// 떠 있는 물방울의 자리를 앞에서부터 채우고 수를 돌려줌
+        /// </summary>
+        private static int PlaceDroplets(Trail trail, float length)
         {
+            int count = 0;
             for (int i = 0; i < DropCount; i++)
             {
                 Vector3 random = trail.Drops[i];
@@ -279,16 +285,14 @@ namespace SplashKitty.InGame
                 // 튜브는 천천히 출발해 천천히 멈추므로, 그 자리를 지난 시각을 거꾸로 구함
                 float passed = .5f - Mathf.Sin(Mathf.Asin(1 - 2 * Mathf.Clamp01(path)) / 3);
                 float k = (trail.Age - passed * trail.Duration) / Mathf.Lerp(DropLifeRange.x, DropLifeRange.y, random.y);
-                if (k < 0 || k > 1)
-                {
-                    Droplets[i] = Vector4.zero;
-                    continue;
-                }
+                if (k is < 0 or >= 1) continue;
 
                 float side = DropSide + Mathf.Lerp(DropThrowRange.x, DropThrowRange.y, random.z) * (1 - (1 - k) * (1 - k));
-                Droplets[i] = new Vector4(i % 2 == 0 ? -side : side, path * length + DropDrift * k,
+                Droplets[count++] = new Vector4(i % 2 == 0 ? -side : side, path * length + DropDrift * k,
                     Mathf.Lerp(DropRadiusRange.x, DropRadiusRange.y, random.y) * (1 - k * k));
             }
+
+            return count;
         }
 
         private Trail Rent()
@@ -316,6 +320,7 @@ namespace SplashKitty.InGame
 
         private static bool Prepare()
         {
+            SplashNoise.Prepare();
             if (_material) return true;
 
             Shader shader = Resources.Load<Shader>(ShaderPath);
