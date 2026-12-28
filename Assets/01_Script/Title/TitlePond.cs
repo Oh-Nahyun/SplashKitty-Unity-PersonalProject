@@ -23,14 +23,14 @@ namespace SplashKitty.Title
         private const int ExtraFish = 9;
 
         /// <summary>
-        /// 검은 고양이 크기 배율
+        /// 검은 고양이 크기 배율 (인게임과 같은 크기. 물고기 크기도 이 배율을 따름)
         /// </summary>
-        private const float MainCatSize = 1.2f;
+        private const float MainCatSize = 1f;
 
         /// <summary>
-        /// 삼색 고양이 크기 배율
+        /// 삼색 고양이 크기 배율 (인게임 동료 고양이와 같은 크기)
         /// </summary>
-        private const float FriendCatSize = .85f;
+        private const float FriendCatSize = HelperCats.HelperScale;
 
         /// <summary>
         /// 배경 연못 영역 (배경 그림이 없을 때만 쓰임)
@@ -38,19 +38,24 @@ namespace SplashKitty.Title
         private static readonly PondArea FallbackArea = new(Vector2.zero, new Vector2(7f, 4f));
 
         /// <summary>
-        /// 검은 고양이 위치
+        /// 검은 고양이와 삼색 고양이의 높이 (월드 좌표). 가로 위치는 튜브 크기에 맞춰 정함
         /// </summary>
-        private static readonly Vector2 MainCatPosition = new(-.9f, -1.55f);
+        private const float MainCatHeight = -1.55f, FriendCatHeight = -1.05f;
 
         /// <summary>
-        /// 삼색 고양이 위치
+        /// 두 튜브 사이에 띄우는 간격 (월드 좌표)
         /// </summary>
-        private static readonly Vector2 FriendCatPosition = new(1.9f, -1.05f);
+        private const float TubeGap = .15f;
 
         /// <summary>
         /// 연못 표시
         /// </summary>
         private PondView _pond;
+
+        /// <summary>
+        /// 검은 고양이와 삼색 고양이
+        /// </summary>
+        private MainCatMotion _cat, _friend;
 
         public Color WaterColor => _pond.WaterColor;
 
@@ -72,12 +77,32 @@ namespace SplashKitty.Title
 
             ArtCatalog art = Resources.Load<ArtCatalog>(ArtCatalog.ResourcePath);
             Sprite blueRing = art != null ? art.Get(ArtCatalog.Keys.SwimRingBlue) : null;
-            MainCatMotion friend = CreateChild<MainCatMotion>("CalicoCat");
-            friend.Build(targetCamera, spawner, 1, Color.white, FriendCatSize, tube: blueRing, start: FriendCatPosition);
+            _friend = CreateChild<MainCatMotion>("CalicoCat");
+            _friend.Build(targetCamera, spawner, 1, Color.white, FriendCatSize, tube: blueRing);
 
-            MainCatMotion cat = CreateChild<MainCatMotion>("BlackCat");
-            cat.Build(targetCamera, spawner, 0, Color.white, MainCatSize, start: MainCatPosition);
-            spawner.BindCat(cat);
+            _cat = CreateChild<MainCatMotion>("BlackCat");
+            _cat.Build(targetCamera, spawner, 0, Color.white, MainCatSize);
+            _cat.IsBackdrop = true;
+            PlaceCats();
+            spawner.BindCat(_cat);
+        }
+
+        // 화면 비율이 바뀌면 튜브 크기도 달라질 수 있어 계속 맞춤
+        private void Update()
+        {
+            if (_cat != null) PlaceCats();
+        }
+
+        /// <summary>
+        /// 두 튜브가 겹치지 않게 나란히 놓고, 한 쌍을 화면 가운데에 맞춤
+        /// </summary>
+        private void PlaceCats()
+        {
+            float cat = _cat.TubeRadii.x, friend = _friend.TubeRadii.x;
+            float half = cat + friend + TubeGap * .5f;
+
+            _cat.Place(new Vector2(cat - half, MainCatHeight));
+            _friend.Place(new Vector2(half - friend, FriendCatHeight));
         }
 
         private T CreateChild<T>(string childName) where T : Component

@@ -37,7 +37,7 @@ namespace SplashKitty.InGame
         /// <summary>
         /// 메인 고양이 대비 동료 고양이 크기 배율
         /// </summary>
-        private const float HelperScale = .65f;
+        internal const float HelperScale = .65f;
         private const float HelperTravel = 30f;
 
         private const float ArcStartDeg = -60f;

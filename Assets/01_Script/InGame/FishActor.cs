@@ -379,9 +379,9 @@ namespace SplashKitty.InGame
                 return k < 1;
             }
 
-            bool idle = !_cat.Started;
+            bool idle = !_cat.Started && !_cat.IsBackdrop;
             _age += dt;
-            if (!idle) _life += dt;
+            if (_cat.Started) _life += dt;
             if (_life >= _lifetime) BeginLeave();
             float beat = Time.time*.78f+_seed;
             _effort = idle ? 1 : Effort(beat);

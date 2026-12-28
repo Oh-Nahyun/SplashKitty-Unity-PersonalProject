@@ -241,6 +241,12 @@ namespace SplashKitty.InGame
         private bool IsPaddling => _fever && (_paddle > 0 || _moving);
         public bool IsDashing => _moving || _next.HasValue;
         public bool Started { get; private set; }
+
+        /// <summary>
+        /// 타이틀 배경용인지 여부. 배경에서는 첫 찰박을 기다리지 않고 물고기가 헤엄쳐 다니며, 시간이 지나도 사라지지 않음
+        /// </summary>
+        public bool IsBackdrop { get; set; }
+
         public bool IsPlunging => _plunge >= 0;
         public Vector2 TubeCenter => Position + Vector2.up * (TubeLift * Unit);
         private Vector2 SurfaceCenter => Position + Vector2.up * (TubeRipple.Lift * Unit);
@@ -268,6 +274,11 @@ namespace SplashKitty.InGame
             if (_moving) _start += moved - Position;
             Position = moved;
         }
+
+        /// <summary>
+        /// 지정한 자리로 바로 옮김
+        /// </summary>
+        public void Place(Vector2 position) => Position = position;
 
         // 같은 정렬 순서의 고양이와 갈대끼리는 카메라 거리로 겹침이 정해지므로, 화면 아래쪽일수록 가깝게 둠
         internal static Vector3 DepthSorted(Vector2 position) => DepthSorted(position, position.y);
