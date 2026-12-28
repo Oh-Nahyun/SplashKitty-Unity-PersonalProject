@@ -8,6 +8,11 @@ namespace SplashKitty.InGame
     public sealed class MainCatMotion : MonoBehaviour
     {
         /// <summary>
+        /// 고양이와 물고기 크기의 기준 화면 높이와, 그 화면에서 튜브 좌표 1이 차지하는 픽셀. 화면이 커지거나 작아져도 같은 비율로 보임
+        /// </summary>
+        private const float ReferenceScreenHeight = 1080f, UnitPixels = 1.68f;
+
+        /// <summary>
         /// 허탕 뒤 앞발 털기가 끝날 때까지 앞발을 바라보는 시간
         /// </summary>
         private const float MissWatchDuration = .68f;
@@ -304,7 +309,7 @@ namespace SplashKitty.InGame
         {
             float h = 2 * _camera.orthographicSize, w = h * _camera.aspect;
             Vector2 center = _camera.transform.position;
-            Unit = Min(1.68f * h / _camera.pixelHeight, Min(w / 454, h / 492));
+            Unit = Min(UnitPixels * h / ReferenceScreenHeight, w / 454);
             float margin = Max(.113f * w, 57 * Unit);
             Water = Rect.MinMaxRect(center.x - w/2 + margin, center.y - h*.343f + 26*Unit,
                 center.x + w/2 - margin, center.y + h*.398f - 140*Unit);
